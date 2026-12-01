@@ -1,0 +1,407 @@
+{
+ "tris": 224657,
+ "objects": 214,
+ "images": 325,
+ "baked": {
+  "5F zone BED-501": 512,
+  "5F zone WC-501": 256,
+  "5F zone HALL": 256,
+  "5F zone LDK-501": 512,
+  "5F zone ROOFBAL-N": 512,
+  "5F zone ROOFBAL-W": 512,
+  "5F solid DECK-N": 512,
+  "5F solid DECK-NW": 512,
+  "5F solid DECK-W": 512,
+  "5F fixture BASIN-501": 512,
+  "5F fixture TOILET-501 paper roll": 128,
+  "5F fixture KITCHEN-501": 512,
+  "5F furniture 05 sofa-2": 512,
+  "5F opening D-BED": 128,
+  "5F opening D-WASH": 128,
+  "5F opening D-LDK": 128,
+  "5F opening D-SR": 128,
+  "5F opening D-WC": 128,
+  "5F opening D-STAIR": 128,
+  "5F guest KITCHEN-501 run": 256,
+  "5F guest KITCHEN-501 backsplash": 256,
+  "5F stage D-BED door": 256,
+  "5F stage D-BED casing": 128,
+  "5F stage D-WASH leaf": 256,
+  "5F stage D-WASH casing": 128,
+  "5F stage baseboard": 256,
+  "5F guest BED-501 headboard": 512,
+  "5F stage D-LDK door": 256,
+  "5F stage D-LDK casing": 128,
+  "5F stage baseboard.001": 256,
+  "5F stage W-LDK501-W drape L": 128,
+  "5F stage W-LDK501-W drape R": 128,
+  "5F stage W-LDK501-W sheer": 128,
+  "5F stage W-LDK501-S drape L": 128,
+  "5F stage W-LDK501-S drape R": 128,
+  "5F stage W-LDK501-S sheer": 128,
+  "5F stage rug": 256,
+  "5F stage decor 6 dish-towel": 128,
+  "5F stage decor 11 paperback": 128,
+  "5F stage decor 12 wall-art": 128,
+  "5F stage D-WC door": 256,
+  "5F stage D-WC casing": 128,
+  "5F guest TOILET-501 panel": 128,
+  "5F guest TOILET-501 shelf": 128,
+  "5F guest TOILET-501 stool": 128,
+  "5F stage D-STAIR casing": 128,
+  "5F stage D-STAIR door": 256,
+  "5F stage decor 0 notice-sheet": 128
+ },
+ "flat": {
+  "Weaving part_Baked": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "exterior": [
+   0.5743,
+   0.5454,
+   0.4881
+  ],
+  "mirror wet": [
+   0.8388,
+   0.855,
+   0.8631
+  ],
+  "stone #bcb8b0 60x30 @6719,3836": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "chrome": [
+   0.8228,
+   0.8228,
+   0.8388
+  ],
+  "walnut": [
+   0.1388,
+   0.0846,
+   0.0563
+  ],
+  "guest paint #d7d4cd": [
+   0.64,
+   0.6201,
+   0.575
+  ],
+  "shower wall": [
+   0.7991,
+   0.7835,
+   0.7305
+  ],
+  "wallpaper": [
+   0.7921,
+   0.7689,
+   0.7238
+  ],
+  "hall paint warm white": [
+   0.688,
+   0.64,
+   0.5625
+  ],
+  "Chrome.Vent": [
+   0.5137,
+   0.5137,
+   0.5137
+  ],
+  "alu": [
+   0.4199,
+   0.4246,
+   0.4142
+  ],
+  "shower pan": [
+   0.552,
+   0.5271,
+   0.5029
+  ],
+  "hall paint core": [
+   0.4352,
+   0.3737,
+   0.3
+  ],
+  "shower accent": [
+   0.3254,
+   0.2769,
+   0.2216
+  ],
+  "basin": [
+   0.7605,
+   0.7913,
+   0.8069
+  ],
+  "stone #bcb8b0 60x30": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "rete": [
+   0.3592,
+   0.3383,
+   0.2988
+  ],
+  "washer pan": [
+   0.7759,
+   0.7759,
+   0.7454
+  ]
+ },
+ "cameras": [
+  {
+   "name": "Cam BED-501 a",
+   "mode": "5F",
+   "pos": [
+    5.45,
+    13.4,
+    5.25
+   ],
+   "fwd": [
+    -0.7849,
+    0.0,
+    -0.6196
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam BED-501 b",
+   "mode": "5F",
+   "pos": [
+    4.02,
+    13.2,
+    5.25
+   ],
+   "fwd": [
+    -0.0,
+    0.0,
+    -1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.75,
+   "th": 0.5,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam LDK-501 a",
+   "mode": "5F",
+   "pos": [
+    5.9,
+    13.4,
+    8.7
+   ],
+   "fwd": [
+    -0.8427,
+    -0.0,
+    0.5384
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam LDK-501 b",
+   "mode": "5F",
+   "pos": [
+    2.25,
+    13.4,
+    11.3
+   ],
+   "fwd": [
+    0.7546,
+    0.0,
+    -0.6562
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASH-501 a",
+   "mode": "5F",
+   "pos": [
+    6.1,
+    13.65,
+    5.35
+   ],
+   "fwd": [
+    0.5843,
+    0.0,
+    -0.8115
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.72,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASH-501 sr",
+   "mode": "5F",
+   "pos": [
+    7.15,
+    13.7,
+    3.64
+   ],
+   "fwd": [
+    -0.6736,
+    0.0,
+    -0.7391
+   ],
+   "up": [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.72,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WC-501 a",
+   "mode": "5F",
+   "pos": [
+    5.78,
+    13.6,
+    6.34
+   ],
+   "fwd": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.67765,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam HALL a",
+   "mode": "5F",
+   "pos": [
+    4.74,
+    13.45,
+    6.08
+   ],
+   "fwd": [
+    0.4689,
+    -0.0,
+    0.8833
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam ROOFBAL-N a",
+   "mode": "5F",
+   "pos": [
+    0.7,
+    13.5,
+    2.2
+   ],
+   "fwd": [
+    0.9928,
+    0.0,
+    -0.1198
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam ROOFBAL-N b",
+   "mode": "5F",
+   "pos": [
+    4.55,
+    13.5,
+    0.75
+   ],
+   "fwd": [
+    0.9782,
+    0.0,
+    0.2079
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam ROOFBAL-W a",
+   "mode": "5F",
+   "pos": [
+    1.15,
+    13.5,
+    10.9
+   ],
+   "fwd": [
+    -0.0,
+    0.0,
+    -1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  }
+ ]
+}

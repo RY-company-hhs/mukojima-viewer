@@ -1,0 +1,576 @@
+{
+ "tris": 280792,
+ "objects": 315,
+ "images": 352,
+ "baked": {
+  "4F zone BED-401": 512,
+  "4F zone LDK-401": 512,
+  "4F zone WC-401": 256,
+  "4F zone EVHALL": 256,
+  "4F zone DK-402": 512,
+  "4F zone BALCONY-402": 512,
+  "4F fixture KITCHEN-401": 512,
+  "4F fixture BASIN-401": 512,
+  "4F fixture TOILET-401 paper roll": 128,
+  "4F fixture TOILET-402 paper roll": 128,
+  "4F fixture BASIN-402": 512,
+  "4F fixture KITCHEN-402": 512,
+  "4F fixture RACK-402": 256,
+  "4F furniture 07 sofa-2": 512,
+  "4F furniture 09 dining-table-4": 256,
+  "ryokan tatami KOAGARI-401": 512,
+  "ryokan kamachi KOAGARI-401": 512,
+  "4F opening D401-WASHITSU": 256,
+  "4F opening D401-BED": 128,
+  "4F opening D-401": 128,
+  "4F opening D401-WASH": 128,
+  "4F opening D401-SR": 128,
+  "4F opening D401-WC": 128,
+  "4F opening D-402": 128,
+  "4F opening D402-WASH": 128,
+  "4F opening D402-SR": 128,
+  "4F guest KITCHEN-401 run": 256,
+  "4F guest KITCHEN-401 backsplash": 256,
+  "4F guest KITCHEN-402 run": 256,
+  "4F guest KITCHEN-402 backsplash": 128,
+  "4F stage D401-WASHITSU leaf 0": 256,
+  "4F stage D401-WASHITSU leaf 1": 256,
+  "4F stage D401-WASHITSU leaf 2": 256,
+  "4F stage D401-WASHITSU leaf 3": 256,
+  "4F stage D401-WASHITSU casing": 128,
+  "4F stage baseboard": 128,
+  "4F stage D401-BED leaf": 256,
+  "4F stage D401-BED casing": 128,
+  "4F stage baseboard.001": 256,
+  "4F guest BED-401 headboard": 512,
+  "4F stage D-401 casing": 128,
+  "4F stage D-401 door": 256,
+  "4F stage D401-WASH leaf": 256,
+  "4F stage D401-WASH casing": 128,
+  "4F stage baseboard.002": 256,
+  "4F stage W-LDK401-W drape L": 128,
+  "4F stage W-LDK401-W drape R": 128,
+  "4F stage W-LDK401-W sheer": 128,
+  "4F stage rug": 256,
+  "4F stage decor 6 dish-towel": 128,
+  "4F stage decor 7 notice-sheet": 128,
+  "4F stage decor 10 paperback": 128,
+  "4F stage decor 12 wall-art": 128,
+  "4F stage D401-WC leaf": 256,
+  "4F stage D401-WC casing": 128,
+  "4F guest TOILET-401 panel": 128,
+  "4F guest TOILET-401 shelf": 128,
+  "4F guest TOILET-401 stool": 128,
+  "4F stage D-402 casing": 128,
+  "4F stage D-402 door": 256,
+  "4F stage D402-WASH leaf": 256,
+  "4F stage D402-WASH casing": 128,
+  "4F stage baseboard.005": 256,
+  "4F stage W-BAL402 drape L": 128,
+  "4F stage W-BAL402 drape R": 128,
+  "4F stage W-BAL402 sheer": 128,
+  "4F stage decor 0 tent-card": 128,
+  "4F stage decor 6 dish-towel.001": 128,
+  "4F stage decor 8 notice-sheet": 128,
+  "4F guest DK-402 headboard": 512,
+  "4F guest TOILET-402 panel": 256,
+  "4F guest TOILET-402 shelf": 128
+ },
+ "flat": {
+  "stone #bcb8b0 60x30 @-600,7239": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "rete": [
+   0.3592,
+   0.3383,
+   0.2988
+  ],
+  "hall paint warm white": [
+   0.688,
+   0.64,
+   0.5625
+  ],
+  "stone #bcb8b0 60x30 @6718,3887": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "walnut chair": [
+   0.0979,
+   0.0597,
+   0.037
+  ],
+  "Chrome.Vent": [
+   0.5137,
+   0.5137,
+   0.5137
+  ],
+  "exterior": [
+   0.5743,
+   0.5454,
+   0.4881
+  ],
+  "walnut": [
+   0.1388,
+   0.0846,
+   0.0563
+  ],
+  "Plywoodclair": [
+   0.0971,
+   0.0568,
+   0.0356
+  ],
+  "hall paint core": [
+   0.4352,
+   0.3737,
+   0.3
+  ],
+  "shower wall": [
+   0.7991,
+   0.7835,
+   0.7305
+  ],
+  "alu": [
+   0.4199,
+   0.4246,
+   0.4142
+  ],
+  "wallpaper": [
+   0.7921,
+   0.7689,
+   0.7238
+  ],
+  "Plywoodclair.001": [
+   0.0971,
+   0.0568,
+   0.0356
+  ],
+  "shower pan": [
+   0.552,
+   0.5271,
+   0.5029
+  ],
+  "stair wood": [
+   0.1279,
+   0.0517,
+   0.0224
+  ],
+  "basin": [
+   0.7605,
+   0.7913,
+   0.8069
+  ],
+  "stone #bcb8b0 60x30": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "chrome": [
+   0.8228,
+   0.8228,
+   0.8388
+  ],
+  "shower accent": [
+   0.3254,
+   0.2769,
+   0.2216
+  ],
+  "rete.001": [
+   0.3592,
+   0.3383,
+   0.2988
+  ],
+  "guest paint #d7d4cd": [
+   0.64,
+   0.6201,
+   0.575
+  ],
+  "mirror wet": [
+   0.8388,
+   0.855,
+   0.8631
+  ],
+  "washer pan": [
+   0.7759,
+   0.7759,
+   0.7454
+  ],
+  "Chrome.Vent.001": [
+   0.5137,
+   0.5137,
+   0.5137
+  ]
+ },
+ "cameras": [
+  {
+   "name": "Cam WASHITSU-401 a",
+   "mode": "4F",
+   "pos": [
+    3.15,
+    10.67,
+    2.45
+   ],
+   "fwd": [
+    -0.8345,
+    0.0,
+    -0.5511
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASHITSU-401 b",
+   "mode": "4F",
+   "pos": [
+    3.15,
+    10.67,
+    0.45
+   ],
+   "fwd": [
+    -0.8094,
+    -0.0,
+    0.5872
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam BED-401 a",
+   "mode": "4F",
+   "pos": [
+    3.75,
+    10.47,
+    2.55
+   ],
+   "fwd": [
+    0.8137,
+    0.0,
+    -0.5812
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam BED-401 b",
+   "mode": "4F",
+   "pos": [
+    5.243,
+    10.27,
+    2.55
+   ],
+   "fwd": [
+    -0.0,
+    0.0,
+    -1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.75,
+   "th": 0.5,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam LDK-401 a",
+   "mode": "4F",
+   "pos": [
+    5.15,
+    10.47,
+    5.55
+   ],
+   "fwd": [
+    -0.8513,
+    0.0,
+    -0.5247
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam LDK-401 b",
+   "mode": "4F",
+   "pos": [
+    4.75,
+    10.47,
+    3.15
+   ],
+   "fwd": [
+    -0.901,
+    0.0,
+    0.4338
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASH-401 a",
+   "mode": "4F",
+   "pos": [
+    6.15,
+    10.72,
+    5.7
+   ],
+   "fwd": [
+    0.493,
+    0.0,
+    -0.87
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.72,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASH-401 sr",
+   "mode": "4F",
+   "pos": [
+    7.15,
+    10.77,
+    3.7
+   ],
+   "fwd": [
+    -0.674,
+    0.0,
+    -0.7387
+   ],
+   "up": [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.72,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WC-401 a",
+   "mode": "4F",
+   "pos": [
+    6.08,
+    10.67,
+    6.3
+   ],
+   "fwd": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.67765,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam DK-402 a",
+   "mode": "4F",
+   "pos": [
+    5.25,
+    10.47,
+    8.7
+   ],
+   "fwd": [
+    -0.7659,
+    0.0,
+    0.6429
+   ],
+   "up": [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam DK-402 b",
+   "mode": "4F",
+   "pos": [
+    0.6,
+    10.47,
+    8.75
+   ],
+   "fwd": [
+    0.9094,
+    0.0,
+    0.416
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASH-402 a",
+   "mode": "4F",
+   "pos": [
+    0.6,
+    10.72,
+    8.2
+   ],
+   "fwd": [
+    -0.4679,
+    -0.0,
+    -0.8838
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.72,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASH-402 sr",
+   "mode": "4F",
+   "pos": [
+    1.35,
+    10.77,
+    6.65
+   ],
+   "fwd": [
+    -0.6097,
+    0.0,
+    -0.7926
+   ],
+   "up": [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.72,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam EVHALL stair",
+   "mode": "4F",
+   "pos": [
+    5.4,
+    10.52,
+    7.0
+   ],
+   "fwd": [
+    -0.9999,
+    0.0,
+    -0.0167
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam EVHALL landing",
+   "mode": "4F",
+   "pos": [
+    2.75,
+    12.22,
+    7.75
+   ],
+   "fwd": [
+    0.9406,
+    0.0,
+    -0.3396
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 1.05882,
+   "th": 0.70588,
+   "ox": 0.0,
+   "oy": 0.21176
+  },
+  {
+   "name": "Cam EVHALL a",
+   "mode": "4F",
+   "pos": [
+    4.72,
+    10.52,
+    6.06
+   ],
+   "fwd": [
+    0.4728,
+    0.0,
+    0.8812
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  }
+ ]
+}

@@ -1,0 +1,580 @@
+{
+ "tris": 283986,
+ "objects": 317,
+ "images": 351,
+ "baked": {
+  "3F zone BED-301": 512,
+  "3F zone LDK-301": 512,
+  "3F zone EVHALL": 256,
+  "3F zone DK-302": 512,
+  "3F zone BALCONY-302": 512,
+  "3F fixture KITCHEN-301": 512,
+  "3F fixture BASIN-301": 512,
+  "3F fixture TOILET-301 paper roll": 128,
+  "3F fixture TOILET-302 paper roll": 128,
+  "3F fixture BASIN-302": 512,
+  "3F fixture KITCHEN-302": 512,
+  "3F fixture RACK-302": 256,
+  "3F furniture 07 sofa-2": 512,
+  "3F furniture 09 dining-table-4": 256,
+  "ryokan tatami KOAGARI-301": 512,
+  "ryokan kamachi KOAGARI-301": 512,
+  "3F opening D301-WASHITSU": 256,
+  "3F opening D301-BED": 128,
+  "3F opening D-301": 128,
+  "3F opening D301-WASH": 128,
+  "3F opening D301-SR": 128,
+  "3F opening D301-WC": 128,
+  "3F opening D-302": 128,
+  "3F opening D302-WASH": 128,
+  "3F opening D302-SR": 128,
+  "3F guest KITCHEN-301 run": 256,
+  "3F guest KITCHEN-301 backsplash": 256,
+  "3F guest KITCHEN-302 run": 256,
+  "3F guest KITCHEN-302 backsplash": 256,
+  "3F stage D301-WASHITSU leaf 0": 256,
+  "3F stage D301-WASHITSU leaf 1": 256,
+  "3F stage D301-WASHITSU leaf 2": 256,
+  "3F stage D301-WASHITSU leaf 3": 256,
+  "3F stage D301-WASHITSU casing": 128,
+  "3F stage baseboard": 128,
+  "3F stage D301-BED leaf": 256,
+  "3F stage D301-BED casing": 128,
+  "3F stage baseboard.001": 256,
+  "3F guest BED-301 headboard": 512,
+  "3F stage D-301 casing": 128,
+  "3F stage D-301 door": 256,
+  "3F stage D301-WASH leaf": 256,
+  "3F stage D301-WASH casing": 128,
+  "3F stage baseboard.002": 256,
+  "3F stage W-LDK301-W drape L": 128,
+  "3F stage W-LDK301-W drape R": 128,
+  "3F stage W-LDK301-W sheer": 128,
+  "3F stage rug": 256,
+  "3F stage decor 6 dish-towel": 128,
+  "3F stage decor 7 wall-art": 128,
+  "3F stage decor 8 notice-sheet": 128,
+  "3F stage decor 11 paperback": 128,
+  "3F stage D301-WC leaf": 256,
+  "3F stage D301-WC casing": 128,
+  "3F guest TOILET-301 panel": 128,
+  "3F guest TOILET-301 shelf": 128,
+  "3F guest TOILET-301 stool": 128,
+  "3F stage D-302 casing": 128,
+  "3F stage D-302 door": 256,
+  "3F stage D302-WASH leaf": 256,
+  "3F stage D302-WASH casing": 128,
+  "3F stage baseboard.005": 256,
+  "3F stage W-BAL302 drape L": 128,
+  "3F stage W-BAL302 drape R": 128,
+  "3F stage W-BAL302 sheer": 128,
+  "3F stage decor 0 tent-card": 128,
+  "3F stage decor 6 dish-towel.001": 128,
+  "3F stage decor 8 notice-sheet.001": 128,
+  "3F guest DK-302 headboard": 512,
+  "3F guest TOILET-302 panel": 256,
+  "3F guest TOILET-302 shelf": 128
+ },
+ "flat": {
+  "shower accent": [
+   0.3254,
+   0.2769,
+   0.2216
+  ],
+  "stone #bcb8b0 60x30": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "rete.001": [
+   0.3592,
+   0.3383,
+   0.2988
+  ],
+  "stone #bcb8b0 60x30 @6719,3887": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "basin": [
+   0.7605,
+   0.7913,
+   0.8069
+  ],
+  "chrome": [
+   0.8228,
+   0.8228,
+   0.8388
+  ],
+  "washer pan": [
+   0.7759,
+   0.7759,
+   0.7454
+  ],
+  "mirror wet": [
+   0.8388,
+   0.855,
+   0.8631
+  ],
+  "guest paint #d7d4cd": [
+   0.64,
+   0.6201,
+   0.575
+  ],
+  "stone #bcb8b0 60x30 @5987,6299": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "rete": [
+   0.3592,
+   0.3383,
+   0.2988
+  ],
+  "hall paint warm white": [
+   0.688,
+   0.64,
+   0.5625
+  ],
+  "walnut chair": [
+   0.0979,
+   0.0597,
+   0.037
+  ],
+  "Plywoodclair.001": [
+   0.0971,
+   0.0568,
+   0.0356
+  ],
+  "hall paint core": [
+   0.4352,
+   0.3737,
+   0.3
+  ],
+  "Chrome.Vent.001": [
+   0.5137,
+   0.5137,
+   0.5137
+  ],
+  "shower wall": [
+   0.7991,
+   0.7835,
+   0.7305
+  ],
+  "walnut": [
+   0.1388,
+   0.0846,
+   0.0563
+  ],
+  "exterior": [
+   0.5743,
+   0.5454,
+   0.4881
+  ],
+  "stone #bcb8b0 60x30 @-598,7239": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "Plywoodclair": [
+   0.0971,
+   0.0568,
+   0.0356
+  ],
+  "Chrome.Vent": [
+   0.5137,
+   0.5137,
+   0.5137
+  ],
+  "stair wood": [
+   0.1279,
+   0.0517,
+   0.0224
+  ],
+  "wallpaper": [
+   0.7921,
+   0.7689,
+   0.7238
+  ],
+  "shower pan": [
+   0.552,
+   0.5271,
+   0.5029
+  ],
+  "alu": [
+   0.4199,
+   0.4246,
+   0.4142
+  ]
+ },
+ "cameras": [
+  {
+   "name": "Cam WASHITSU-301 a",
+   "mode": "3F",
+   "pos": [
+    3.15,
+    7.54,
+    2.45
+   ],
+   "fwd": [
+    -0.8345,
+    0.0,
+    -0.5511
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASHITSU-301 b",
+   "mode": "3F",
+   "pos": [
+    3.15,
+    7.54,
+    0.45
+   ],
+   "fwd": [
+    -0.8094,
+    -0.0,
+    0.5872
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam BED-301 a",
+   "mode": "3F",
+   "pos": [
+    3.75,
+    7.34,
+    2.55
+   ],
+   "fwd": [
+    0.8137,
+    0.0,
+    -0.5812
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam BED-301 b",
+   "mode": "3F",
+   "pos": [
+    5.244,
+    7.14,
+    2.55
+   ],
+   "fwd": [
+    -0.0,
+    0.0,
+    -1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.75,
+   "th": 0.5,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam LDK-301 a",
+   "mode": "3F",
+   "pos": [
+    5.15,
+    7.34,
+    5.55
+   ],
+   "fwd": [
+    -0.8513,
+    0.0,
+    -0.5247
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam LDK-301 b",
+   "mode": "3F",
+   "pos": [
+    4.75,
+    7.34,
+    3.15
+   ],
+   "fwd": [
+    -0.901,
+    0.0,
+    0.4338
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASH-301 a",
+   "mode": "3F",
+   "pos": [
+    6.15,
+    7.59,
+    5.7
+   ],
+   "fwd": [
+    0.493,
+    0.0,
+    -0.87
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.72,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASH-301 sr",
+   "mode": "3F",
+   "pos": [
+    7.15,
+    7.64,
+    3.7
+   ],
+   "fwd": [
+    -0.674,
+    0.0,
+    -0.7387
+   ],
+   "up": [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.72,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WC-301 a",
+   "mode": "3F",
+   "pos": [
+    6.08,
+    7.54,
+    6.3
+   ],
+   "fwd": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.67765,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam DK-302 a",
+   "mode": "3F",
+   "pos": [
+    5.25,
+    7.34,
+    8.7
+   ],
+   "fwd": [
+    -0.7659,
+    0.0,
+    0.6429
+   ],
+   "up": [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam DK-302 b",
+   "mode": "3F",
+   "pos": [
+    0.6,
+    7.34,
+    8.75
+   ],
+   "fwd": [
+    0.9094,
+    0.0,
+    0.416
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASH-302 a",
+   "mode": "3F",
+   "pos": [
+    0.6,
+    7.59,
+    8.2
+   ],
+   "fwd": [
+    -0.4679,
+    -0.0,
+    -0.8838
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.72,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASH-302 sr",
+   "mode": "3F",
+   "pos": [
+    1.35,
+    7.64,
+    6.65
+   ],
+   "fwd": [
+    -0.6097,
+    0.0,
+    -0.7926
+   ],
+   "up": [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.72,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam EVHALL stair",
+   "mode": "3F",
+   "pos": [
+    5.4,
+    7.39,
+    7.0
+   ],
+   "fwd": [
+    -0.9999,
+    0.0,
+    -0.0167
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam EVHALL landing",
+   "mode": "3F",
+   "pos": [
+    2.75,
+    9.09,
+    7.75
+   ],
+   "fwd": [
+    0.7788,
+    0.0,
+    -0.6273
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam EVHALL a",
+   "mode": "3F",
+   "pos": [
+    4.72,
+    7.39,
+    6.06
+   ],
+   "fwd": [
+    0.4737,
+    0.0,
+    0.8807
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  }
+ ]
+}

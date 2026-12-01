@@ -215,6 +215,9 @@ function clipMaterial(m) {
 // panorama, never the model from where it stands
 const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
 const loader = new GLTFLoader().setDRACOLoader(draco);
+// a part of the group "landmark" (a far-off tower to tell the way by) is seen in the exterior only, out beyond the
+// map: fetched after the first frame, left out of the building's box, casting no shadow
+const LANDMARK = 'landmark';
 const models = data.models.map((m) => ({ ...m, base: m.modes.includes(EXTERIOR), root: null, job: null, got: 0, failed: false }));
 const own = (mode) => models.find((m) => !m.base && m.modes.includes(mode));  // a floor's own model
 const ready = (mode) => !!own(mode)?.root;
@@ -266,7 +269,7 @@ async function addModel(m, root) {
           roughness: Math.min(mat.roughness, 0.08) });
       }
       if (m.base) clipMaterial(o.material);  // a floor's own model comes cut (and its railings a little higher)
-      o.castShadow = !(mat.transmission > 0 || mat.transparent);
+      o.castShadow = !(mat.transmission > 0 || mat.transparent || m.modes.includes(LANDMARK));
       o.receiveShadow = true;
     }
   });
@@ -335,10 +338,11 @@ Object.assign(sc, { left: -span, right: span, top: span, bottom: -span, near: 0.
 sc.updateProjectionMatrix();
 
 // ---- the map under the whole building, drawn here from GSI's vector tiles (国土地理院最適化ベクトルタイル, read live
-// from GSI and credited on the page): the land a light tint, the roads white at their width, water blue, the
-// buildings' footprints and the road edges in ink; sharp however near. Laid by where the scene's origin lies
+// from GSI and credited on the page): the land a light tint, the roads white at their width, water blue, the railways,
+// the buildings' footprints and the road edges in ink; sharp however near. Laid by where the scene's origin lies
 // (data.geo), turned to north, fading out round the building. It is drawn first, straight to the screen, so it keeps
-// its own colours (no tone mapping); the scene goes over it, the building's shadow on it
+// its own colours (no tone mapping); the scene goes over it, the building's shadow on it. The place names are labels
+// over it (placeNames)
 const MAP = {
   tiles: 'https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/{z}/{x}/{y}.pbf', z: 16,
   // m from the building where a layer starts fading and where it is gone: the buildings and road edges close round,
@@ -347,9 +351,23 @@ const MAP = {
   credit: '国土地理院​最適化ベクトルタイル', link: 'https://github.com/gsi-cyberjapan/optimal_bvmap',
   // the road centre lines' width class -> m drawn
   roadWidth: { '3m未満': 2.5, '3m-5.5m未満': 4.2, '5.5m-13m未満': 8, '13m-19.5m未満': 16, '19.5m以上': 24 },
+  rail: [2.4, 7],  // m drawn: a railway above ground, its stations
+  // the place names (GSI's 注記 by vt_code), in the order they keep their place where two would overlap; the rest of
+  // GSI's names (police boxes, post offices, ...) are left out
+  names: [
+    ['water', [321, 322, 341, 345, 820, 840]],  // rivers, lakes, the sea
+    ['station', [422]],
+    ['place', [511, 532, 681]],  // towers, monuments, landmark buildings
+    ['place', [534, 870]],  // parks
+    ['place', [413]],  // bridges, tunnels
+    ['town', [800]],  // 町・丁目
+    ['poi', [631, 661, 662, 885, 886, 887, 889]],  // universities, shrines, temples, schools, hospitals, post, museums
+  ],
+  nameFade: [420, 600],  // m from the building where the names start fading and where they are left out
 };
 const INK_HEX = '#20264f';
 const mapScene = new THREE.Scene();
+const places = [];  // the place names' labels, the ones that keep their place first
 let mapReady = false;
 const mapFade = { value: 0 };  // comes in
 function mapMaterial(color, alpha, [r0, r1], ref) {  // a flat colour, faded out from r0 to r1 round the building
@@ -393,14 +411,28 @@ async function loadMap() {
   if (missing === got.length) throw new Error('no tile came');
   if (missing) console.warn(`map: ${missing} of ${got.length} tiles missing`);
 
-  const buildings = [], water = [], roads = [], edges = [], streams = [];
+  const buildings = [], water = [], roads = [], edges = [], streams = [], rails = [], platforms = [], names = [];
   const far = (pts, [, r]) => pts.every((p) => Math.hypot(p.x - cE, p.y - cN) > r + 30);
   for (const { value: t } of got.filter((g) => g.status === 'fulfilled')) {
     for (const l of t.layers) {
       const at = ([px, py]) => new THREE.Vector2(
         (lonOf(t.x + px / l.extent) - lon) * m_lon, (latOf(t.y + py / l.extent) - lat) * m_lat);
       for (const f of l.features) {
-        if (f.type === 3 && (l.name === 'BldA' || l.name === 'WA')) {
+        if (l.name === 'Anno') {
+          const tier = MAP.names.findIndex(([, codes]) => codes.includes(f.props.vt_code));
+          if (tier >= 0 && f.props.vt_text) {
+            names.push({ text: f.props.vt_text, tier, pts: f.rings[0].map(at), down: f.props.vt_arrng === 2 });
+          }
+        } else if (l.name === 'RailCL') {  // above ground, the stations wider; every station's platforms for its name
+          const station = f.props.vt_sngldbl === '駅部分';
+          for (const line of f.rings) {
+            const pts = line.map(at);
+            if (station) platforms.push(...pts);
+            if (f.props.vt_railstate !== '地下' && f.props.vt_rtcode !== '側線' && !far(pts, MAP.wide)) {
+              rails.push({ pts, w: MAP.rail[station ? 1 : 0] });
+            }
+          }
+        } else if (f.type === 3 && (l.name === 'BldA' || l.name === 'WA')) {
           // rings: an outer one (clockwise in the tile) and its holes after it
           let shape = null;
           for (const ring of f.rings) {
@@ -434,8 +466,10 @@ async function loadMap() {
   if (water.length) add(new THREE.ShapeGeometry(water, 1), mapMaterial('#5b8fc4', 0.55, MAP.wide, 3), 1);
   if (streams.length) add(lines(streams), mapMaterial('#5b8fc4', 0.75, MAP.wide), 1, THREE.LineSegments);
   if (roads.length) add(ribbons(roads.filter((r) => r.w)), mapMaterial('#ffffff', 0.95, MAP.wide, 2), 2);
-  if (buildings.length) add(new THREE.ShapeGeometry(buildings, 1), mapMaterial(INK_HEX, 0.26, MAP.near, 1), 3);
-  if (edges.length) add(lines(edges), mapMaterial(INK_HEX, 0.22, MAP.near), 4, THREE.LineSegments);
+  if (rails.length) add(ribbons(rails), mapMaterial(INK_HEX, 0.4, MAP.wide, 5), 3);
+  if (buildings.length) add(new THREE.ShapeGeometry(buildings, 1), mapMaterial(INK_HEX, 0.26, MAP.near, 1), 4);
+  if (edges.length) add(lines(edges), mapMaterial(INK_HEX, 0.22, MAP.near), 5, THREE.LineSegments);
+  placeNames(names, platforms, new THREE.Vector2(cE, cN), toScene);
   mapReady = true;
   Object.assign($('credit'), { textContent: MAP.credit, href: MAP.link });
   show();
@@ -467,6 +501,50 @@ function ribbons(list) {  // lines as bands of their width, round at the joints 
     }
   }
   return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+}
+// the names as labels on the ground (m east and north; c the building). A name is where GSI puts it, a line's (a river,
+// a bridge) at its middle and along it; GSI starts a station's name well off along the line, so a station's name goes
+// on its platforms: the station nearest where the name starts, the way it is written (down or across). A name once,
+// where it is nearest the building
+function placeNames(names, platforms, c, toScene) {
+  const hubs = clusters(platforms, 120).map((g) => g.reduce((s, p) => s.add(p), new THREE.Vector2()).divideScalar(g.length));
+  const best = new Map();
+  for (const n of names) {
+    let at = n.pts.reduce((s, p) => s.clone().add(p)).divideScalar(n.pts.length);
+    if (MAP.names[n.tier][0] === 'station') {
+      const s = n.pts[0], way = new THREE.Vector2(...(n.down ? [0, -1] : [1, 0]));
+      const on = (h) => { const d = h.clone().sub(s), a = d.dot(way); return a > -100 && a < n.text.length * 80 && Math.abs(d.cross(way)) < 100; };
+      at = hubs.filter(on).sort((a, b) => a.distanceTo(s) - b.distanceTo(s))[0];
+      if (!at) continue;
+    }
+    const r = at.distanceTo(c);
+    const o = 1 - THREE.MathUtils.smoothstep(r, ...MAP.nameFade);
+    if (o < 0.3) continue;
+    if (!(best.get(n.text)?.r < r)) best.set(n.text, { ...n, at, r, o });
+  }
+  for (const n of [...best.values()].sort((a, b) => a.tier - b.tier || a.r - b.r)) {
+    const el = Object.assign(document.createElement('div'), { className: `place ${MAP.names[n.tier][0]}` });
+    html('span', { textContent: n.text }, el);
+    el.style.setProperty('--o', n.o.toFixed(2));
+    const o = new CSS2DObject(el);
+    o.position.set(n.at.x, n.at.y, 0).applyMatrix4(toScene);
+    const d = n.pts.at(-1).clone().sub(n.pts[0]);
+    if (d.lengthSq() > 1) o.userData.along = new V3(d.x, d.y, 0).transformDirection(toScene);
+    o.visible = false;
+    scene.add(o);
+    places.push(o);
+  }
+}
+function clusters(pts, gap) {  // the points in groups, each within gap of another in its group
+  const groups = [];
+  for (const p of pts) {
+    const near = groups.filter((g) => g.some((q) => q.distanceTo(p) < gap));
+    const g = near[0] || [];
+    if (!near.length) groups.push(g);
+    for (const o of near.slice(1)) { g.push(...o); groups.splice(groups.indexOf(o), 1); }
+    g.push(p);
+  }
+  return groups;
 }
 // a Mapbox vector tile (protocol buffers): each layer's name, extent and features (type 2 lines, 3 polygons; the
 // geometry as lists of points in the tile's own units; the attributes as props)
@@ -860,15 +938,18 @@ function overview(view, mode = state.mode) {
   return fitPoints(cornersOf(modeBox(mode)), top ? TOP_DIR : ext ? EXT_DIR : PLAN_DIR, top ? TOP_FOV : FOV, mode, ext ? 1.08 : 1.02);
 }
 
+const farSpan = new V3();
 function applyProjection() {
   camera.aspect = W / H;
   if (pano.view) {
     camera.near = 0.05;
     camera.far = 100;
-  } else {  // near and far follow the distance: Top looks from far away and needs the depth's precision there
+  } else {  // near and far follow the distance: Top looks from far away and needs the depth's precision there; out
+    // to the landmarks' far side in the exterior
     const d = camera.position.distanceTo(controls.target);
+    const lm = state.mode === EXTERIOR && boxes.get(LANDMARK);
     camera.near = THREE.MathUtils.clamp(d * 0.02, 0.05, 20);
-    camera.far = d * 3 + 300;
+    camera.far = Math.max(d * 3 + 300, lm ? lm.distanceToPoint(camera.position) + lm.getSize(farSpan).length() : 0);
   }
   const f = state.frame;
   if (!f) {
@@ -909,11 +990,12 @@ function show() {
   const cut = !!f && !eye;
   // the whole building: the exterior part alone, its floors white (as the exterior renders show them); a floor: only
   // that floor, its own model once it is there (the white one until then), with the building's skin from its slab
-  // up to the cut
+  // up to the cut; the landmarks with the whole building only
   const mine = ready(m);
   for (const [g, nodes] of groups) {
     for (const n of nodes) {
-      n.visible = m === EXTERIOR ? n.userData.base
+      n.visible = g === LANDMARK ? m === EXTERIOR
+        : m === EXTERIOR ? n.userData.base
         : g === EXTERIOR ? !!f
         : g === m ? (n.userData.base ? !mine : true)
         : false;
@@ -939,6 +1021,10 @@ function show() {
   tags.forEach((l) => {  // a label of a scene that is not drawn stays where it was: hide the element too
     l.visible = !!(cut && state.labels && l.userData.floor === m);
     l.element.style.visibility = l.visible ? '' : 'hidden';
+  });
+  places.forEach((p) => {
+    p.visible = mapReady && m === EXTERIOR && !eye;
+    p.element.style.visibility = p.visible ? '' : 'hidden';
   });
   for (const s of sheets.values()) if (m !== STACK) s.tag.element.style.display = 'none';
   setWhiteBalance(f ? 7500 : null);  // the cut floors as the plugin's plan renders: daylight, white balance 7500 K
@@ -2003,17 +2089,49 @@ if (new URLSearchParams(location.search).has('debug')) {  // for checking agains
 $('app').classList.remove('booting');
 panelEnter();
 if (data.geo && north) loadMap().catch((e) => console.warn('map', e));
+for (const m of models.filter((m) => m.modes.includes(LANDMARK))) {
+  fetchModel(m, () => {}).then((root) => addModel(m, root)).then(show).catch((e) => console.warn('landmark', e));
+}
 
-// room names that would overlap: the one drawn later steps back, once the view has settled
+// names that would overlap: the one drawn later steps back, once the view has settled; a place name also where it
+// would lie on the building, under the page's controls or across the screen's edge
 let settle = 0;
+const corner = new V3();
+const CONTROLS = ['.tabs', '.tools', '#storeys', '#dock', '#hint', '#panel', '#credit'];
 function declutter() {
   const kept = [];
-  for (const t of tags) {
+  const over = (r, list) => list.some((k) => r.left < k.right + 4 && r.right > k.left - 4 && r.top < k.bottom + 2 && r.bottom > k.top - 2);
+  const box = stage.getBoundingClientRect();
+  const busy = CONTROLS.map((s) => document.querySelector(s)).filter((e) => e?.offsetParent).map((e) => e.getBoundingClientRect());
+  const b = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };  // the building on the screen
+  for (let i = 0; i < 8; i++) {
+    corner.set(i & 1 ? all.max.x : all.min.x, i & 2 ? all.max.y : all.min.y, i & 4 ? all.max.z : all.min.z).project(camera);
+    const x = box.left + ((corner.x + 1) / 2) * box.width, y = box.top + ((1 - corner.y) / 2) * box.height;
+    Object.assign(b, { left: Math.min(b.left, x), right: Math.max(b.right, x), top: Math.min(b.top, y), bottom: Math.max(b.bottom, y) });
+  }
+  busy.push(b);
+  for (const t of [...places, ...tags]) {
     if (!t.visible) continue;
-    const r = t.element.getBoundingClientRect();
-    const hit = kept.some((k) => r.left < k.right + 4 && r.right > k.left - 4 && r.top < k.bottom + 2 && r.bottom > k.top - 2);
+    const r = (t.element.firstElementChild || t.element).getBoundingClientRect();
+    const hit = over(r, kept) || (places.includes(t) && (over(r, busy)
+      || r.left < box.left + 4 || r.right > box.right - 4 || r.top < box.top + 4 || r.bottom > box.bottom - 4));
     t.element.style.visibility = hit ? 'hidden' : '';
     if (!hit) kept.push(r);
+  }
+}
+
+const nameEnds = [new V3(), new V3()];
+function turnNames() {  // a river's or a bridge's name along it on the screen, never upside down
+  const [w, h] = size();
+  for (const p of places) {
+    if (!p.visible || !p.userData.along) continue;
+    const [a, b] = nameEnds;
+    a.copy(p.position).project(camera);
+    b.copy(p.position).addScaledVector(p.userData.along, 10).project(camera);
+    let r = Math.atan2((a.y - b.y) * h, (b.x - a.x) * w);
+    if (r > Math.PI / 2) r -= Math.PI;
+    else if (r < -Math.PI / 2) r += Math.PI;
+    p.element.firstElementChild.style.transform = `rotate(${r.toFixed(3)}rad)`;
   }
 }
 
@@ -2028,6 +2146,7 @@ renderer.setAnimationLoop((now) => {
     if (state.mode === STACK && moving) renderer.shadowMap.needsUpdate = true;
     draw();
     labelRenderer.render(state.mode === STACK ? stackScene : scene, camera);
+    turnNames();
     clearTimeout(settle);
     if (state.mode !== STACK) settle = setTimeout(declutter, 120);
     if (north) {

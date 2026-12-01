@@ -103,6 +103,34 @@ button {
   opacity: var(--rooms, 1);
   transition: opacity 0.3s;
 }
+/* the place names on the map: text on the ground, as maps write it (no chip), a light halo to read over the map and
+   the model; the kind sets the weight: water blue and spaced, stations with their mark, towns and small places quiet */
+.place span {
+  display: block;
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  white-space: nowrap;
+  opacity: calc(0.4 + 0.6 * var(--o, 1));
+  text-shadow: 0 0 1px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 5px rgb(255 255 255 / 0.9);
+  animation: place-in 0.6s ease both;
+}
+.place.water span { color: #2459a0; letter-spacing: 0.3em; }
+.place.station span::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-radius: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1.5px #fff;
+}
+.place.town span, .place.poi span { font-size: 11px; font-weight: 500; color: var(--ink-2); }
+.place.town span { letter-spacing: 0.12em; }
+@keyframes place-in { from { opacity: 0; } }
 
 /* the stack's floors: a level mark with a leader to its sheet */
 .sheet-tag {

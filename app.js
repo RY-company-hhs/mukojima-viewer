@@ -334,71 +334,198 @@ const span = extent.length() * 0.62;
 Object.assign(sc, { left: -span, right: span, top: span, bottom: -span, near: 0.5, far: extent.length() * 4 });
 sc.updateProjectionMatrix();
 
-// ---- the map under the whole building: GSI's pale map (地理院タイル, read live from GSI, credited on the page) of the
-// place round it, laid by where the scene's origin lies (data.geo) and turned to north, fading out round the building.
-// It is drawn first, straight to the screen, so it keeps its own colours (no tone mapping); the scene goes over it,
-// the building's shadow on it
-const MAP = { tiles: 'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', z: 18, reach: 260, clear: 120,
-  strength: 0.55,  // laid thin over the page, so the building leads
-  credit: '地理院タイル', link: 'https://maps.gsi.go.jp/development/ichiran.html' };
+// ---- the map under the whole building, drawn here from GSI's vector tiles (国土地理院最適化ベクトルタイル, read live
+// from GSI and credited on the page): the land a light tint, the roads white at their width, water blue, the
+// buildings' footprints and the road edges in ink; sharp however near. Laid by where the scene's origin lies
+// (data.geo), turned to north, fading out round the building. It is drawn first, straight to the screen, so it keeps
+// its own colours (no tone mapping); the scene goes over it, the building's shadow on it
+const MAP = {
+  tiles: 'https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/{z}/{x}/{y}.pbf', z: 16,
+  // m from the building where a layer starts fading and where it is gone: the buildings and road edges close round,
+  // the land, roads and water further, so a river or a main road nearby still shows
+  near: [200, 450], wide: [260, 620],
+  credit: '国土地理院​最適化ベクトルタイル', link: 'https://github.com/gsi-cyberjapan/optimal_bvmap',
+  // the road centre lines' width class -> m drawn
+  roadWidth: { '3m未満': 2.5, '3m-5.5m未満': 4.2, '5.5m-13m未満': 8, '13m-19.5m未満': 16, '19.5m以上': 24 },
+};
+const INK_HEX = '#20264f';
 const mapScene = new THREE.Scene();
-let mapPlane = null;
+let mapReady = false;
+const mapFade = { value: 0 };  // comes in
+function mapMaterial(color, alpha, [r0, r1], ref) {  // a flat colour, faded out from r0 to r1 round the building
+  return new THREE.ShaderMaterial({
+    uniforms: { col: { value: new THREE.Color(color) }, k: { value: alpha }, fade: mapFade,
+      c: { value: new THREE.Vector2(center.x, center.z) }, r: { value: new THREE.Vector2(r0, r1) } },
+    vertexShader: 'varying vec2 vW; void main() { vec4 p = modelMatrix * vec4(position, 1.0); vW = p.xz;' +
+      ' gl_Position = projectionMatrix * viewMatrix * p; }',
+    fragmentShader: `uniform vec3 col; uniform float k; uniform float fade; uniform vec2 c; uniform vec2 r; varying vec2 vW;
+      void main() {
+        gl_FragColor = vec4(col, k * fade * (1.0 - smoothstep(r.x, r.y, distance(vW, c))));
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+    // a layer's shapes lie over each other (a tile's run on past its edge, the roads' joints): the first one drawn
+    // keeps the pixel, so the overlaps never show darker
+    ...(ref && { stencilWrite: true, stencilRef: ref, stencilFunc: THREE.NotEqualStencilFunc,
+      stencilZPass: THREE.ReplaceStencilOp }),
+  });
+}
 async function loadMap() {
   const { lat, lon, m_lat, m_lon } = data.geo;
   const n = 2 ** MAP.z;
-  const tx = (lo) => Math.floor(((lo + 180) / 360) * n);
-  const ty = (la) => Math.floor(((1 - Math.asinh(Math.tan(rad(la))) / Math.PI) / 2) * n);
   const lonOf = (x) => (x / n) * 360 - 180;
   const latOf = (y) => THREE.MathUtils.radToDeg(Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))));
   const east = new V3(-north.z, 0, north.x);
-  const cLat = lat + center.dot(north) / m_lat, cLon = lon + center.dot(east) / m_lon;  // the building's middle
-  const x0 = tx(cLon - MAP.reach / m_lon), x1 = tx(cLon + MAP.reach / m_lon);
-  const y0 = ty(cLat + MAP.reach / m_lat), y1 = ty(cLat - MAP.reach / m_lat);
-  const cv = document.createElement('canvas');
-  cv.width = (x1 - x0 + 1) * 256;
-  cv.height = (y1 - y0 + 1) * 256;
-  const ctx = cv.getContext('2d');
-  const jobs = [];
-  for (let y = y0; y <= y1; y++) {
-    for (let x = x0; x <= x1; x++) {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.src = MAP.tiles.replace('{z}', MAP.z).replace('{x}', x).replace('{y}', y);
-      jobs.push(img.decode().then(() => ctx.drawImage(img, (x - x0) * 256, (y - y0) * 256)));
+  const cE = center.dot(east), cN = center.dot(north);  // the building's middle, m east and north of the origin
+  const cLat = lat + cN / m_lat, cLon = lon + cE / m_lon;
+  const tx = (lo) => Math.floor(((lo + 180) / 360) * n);
+  const ty = (la) => Math.floor(((1 - Math.asinh(Math.tan(rad(la))) / Math.PI) / 2) * n);
+  const cells = [];
+  const R = MAP.wide[1];
+  for (let y = ty(cLat + R / m_lat); y <= ty(cLat - R / m_lat); y++) {
+    for (let x = tx(cLon - R / m_lon); x <= tx(cLon + R / m_lon); x++) cells.push([x, y]);
+  }
+  const got = await Promise.allSettled(cells.map(([x, y]) =>
+    fetch(MAP.tiles.replace('{z}', MAP.z).replace('{x}', x).replace('{y}', y))
+      .then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.arrayBuffer(); })
+      .then((b) => ({ x, y, layers: readTile(new Uint8Array(b)) }))));
+  const missing = got.filter((r) => r.status === 'rejected').length;
+  if (missing === got.length) throw new Error('no tile came');
+  if (missing) console.warn(`map: ${missing} of ${got.length} tiles missing`);
+
+  const buildings = [], water = [], roads = [], edges = [], streams = [];
+  const far = (pts, [, r]) => pts.every((p) => Math.hypot(p.x - cE, p.y - cN) > r + 30);
+  for (const { value: t } of got.filter((g) => g.status === 'fulfilled')) {
+    for (const l of t.layers) {
+      const at = ([px, py]) => new THREE.Vector2(
+        (lonOf(t.x + px / l.extent) - lon) * m_lon, (latOf(t.y + py / l.extent) - lat) * m_lat);
+      for (const f of l.features) {
+        if (f.type === 3 && (l.name === 'BldA' || l.name === 'WA')) {
+          // rings: an outer one (clockwise in the tile) and its holes after it
+          let shape = null;
+          for (const ring of f.rings) {
+            const pts = ring.map(at);
+            if (ringArea(ring) > 0) {
+              shape = far(pts, l.name === 'BldA' ? MAP.near : MAP.wide) ? null : new THREE.Shape(pts);
+              if (shape) (l.name === 'BldA' ? buildings : water).push(shape);
+            } else if (shape) shape.holes.push(new THREE.Path(pts));
+          }
+        } else if (f.type === 2) {
+          const into = { RdCL: roads, RdEdg: edges, WL: streams }[l.name];
+          if (!into) continue;
+          for (const line of f.rings) {
+            const pts = line.map(at);
+            if (!far(pts, into === edges ? MAP.near : MAP.wide)) into.push({ pts, w: MAP.roadWidth[f.props.vt_rnkwidth] });
+          }
+        }
+      }
     }
   }
-  const missing = (await Promise.allSettled(jobs)).filter((r) => r.status === 'rejected').length;
-  if (missing === jobs.length) throw new Error('no tile came');
-  if (missing) console.warn(`map: ${missing} of ${jobs.length} tiles missing`);
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  // the tiles' edges in metres from the scene's origin, east and north
-  const w = lonOf(x0), e = lonOf(x1 + 1), nn = latOf(y0), s = latOf(y1 + 1);
-  const mE = ((w + e) / 2 - lon) * m_lon, mN = ((nn + s) / 2 - lat) * m_lat;
-  const fade = { value: 0 };  // comes in to MAP.strength
-  mapPlane = new THREE.Mesh(new THREE.PlaneGeometry((e - w) * m_lon, (nn - s) * m_lat).rotateX(-Math.PI / 2),
-    new THREE.ShaderMaterial({
-      uniforms: { map: { value: tex }, c: { value: new THREE.Vector2(center.x, center.z) },
-        r: { value: new THREE.Vector2(MAP.clear, MAP.reach) }, fade },
-      vertexShader: 'varying vec2 vUv; varying vec2 vW; void main() { vUv = uv; vec4 p = modelMatrix * vec4(position, 1.0);' +
-        ' vW = p.xz; gl_Position = projectionMatrix * viewMatrix * p; }',
-      fragmentShader: `uniform sampler2D map; uniform vec2 c; uniform vec2 r; uniform float fade; varying vec2 vUv; varying vec2 vW;
-        void main() {
-          vec4 t = texture2D(map, vUv);
-          gl_FragColor = vec4(t.rgb, t.a * fade * (1.0 - smoothstep(r.x, r.y, distance(vW, c))));
-          #include <colorspace_fragment>
-        }`,
-      transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
-    }));
-  mapPlane.rotation.y = Math.atan2(-north.x, -north.z);  // the image's up to north
-  mapPlane.position.copy(east).multiplyScalar(mE).addScaledVector(north, mN).setY(groundY);
-  mapScene.add(mapPlane);
+  // metres east and north of the scene's origin -> the scene, on the ground
+  const toScene = new THREE.Matrix4().set(east.x, north.x, 0, 0, 0, 0, 1, groundY, east.z, north.z, 0, 0, 0, 0, 0, 1);
+  const add = (geo, mat, order, Kind = THREE.Mesh) => {
+    const o = new Kind(geo.applyMatrix4(toScene), mat);
+    o.renderOrder = order;
+    mapScene.add(o);
+  };
+  const lines = (list) => new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(
+    list.flatMap(({ pts }) => pts.slice(1).flatMap((p, i) => [pts[i].x, pts[i].y, 0, p.x, p.y, 0])), 3));
+  add(new THREE.CircleGeometry(MAP.wide[1], 96).translate(cE, cN, 0), mapMaterial(INK_HEX, 0.06, MAP.wide), 0);  // the land
+  if (water.length) add(new THREE.ShapeGeometry(water, 1), mapMaterial('#5b8fc4', 0.55, MAP.wide, 3), 1);
+  if (streams.length) add(lines(streams), mapMaterial('#5b8fc4', 0.75, MAP.wide), 1, THREE.LineSegments);
+  if (roads.length) add(ribbons(roads.filter((r) => r.w)), mapMaterial('#ffffff', 0.95, MAP.wide, 2), 2);
+  if (buildings.length) add(new THREE.ShapeGeometry(buildings, 1), mapMaterial(INK_HEX, 0.26, MAP.near, 1), 3);
+  if (edges.length) add(lines(edges), mapMaterial(INK_HEX, 0.22, MAP.near), 4, THREE.LineSegments);
+  mapReady = true;
   Object.assign($('credit'), { textContent: MAP.credit, href: MAP.link });
   show();
-  animate(500, (k) => { fade.value = MAP.strength * easeIO(k); });
+  animate(500, (k) => { mapFade.value = easeIO(k); });
 }
-const mapOn = () => !!mapPlane && state.mode === EXTERIOR && !pano.view;
+const ringArea = (r) => r.reduce((s, [x, y], i) => { const [u, v] = r[(i + 1) % r.length]; return s + x * v - u * y; }, 0);
+function ribbons(list) {  // lines as bands of their width, round at the joints and ends
+  const pos = [];
+  const tri = (a, b, c) => pos.push(a.x, a.y, 0, b.x, b.y, 0, c.x, c.y, 0);
+  const dot = (p, h) => {
+    for (let i = 0; i < 12; i++) {
+      const a0 = (i / 12) * 2 * Math.PI, a1 = ((i + 1) / 12) * 2 * Math.PI;
+      tri(p, { x: p.x + h * Math.cos(a0), y: p.y + h * Math.sin(a0) }, { x: p.x + h * Math.cos(a1), y: p.y + h * Math.sin(a1) });
+    }
+  };
+  for (const { pts, w } of list) {
+    const h = w / 2;
+    pts.forEach((p) => dot(p, h));
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      const d = b.clone().sub(a);
+      if (d.lengthSq() < 1e-6) continue;
+      d.normalize().multiplyScalar(h);
+      const s = { x: -d.y, y: d.x };
+      const a1 = { x: a.x + s.x, y: a.y + s.y }, a2 = { x: a.x - s.x, y: a.y - s.y };
+      const b1 = { x: b.x + s.x, y: b.y + s.y }, b2 = { x: b.x - s.x, y: b.y - s.y };
+      tri(a1, a2, b2);
+      tri(a1, b2, b1);
+    }
+  }
+  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+}
+// a Mapbox vector tile (protocol buffers): each layer's name, extent and features (type 2 lines, 3 polygons; the
+// geometry as lists of points in the tile's own units; the attributes as props)
+function readTile(buf) {
+  let i = 0;
+  const varint = () => { let v = 0, s = 0, c; do { c = buf[i++]; v += (c & 0x7f) * 2 ** s; s += 7; } while (c & 0x80); return v; };
+  const fields = (end, on) => {
+    while (i < end) {
+      const key = varint(), f = Math.floor(key / 8), t = key & 7;
+      if (t === 2) { const len = varint(), stop = i + len; on(f, t, stop); i = stop; }
+      else if (t === 0) on(f, t, varint());
+      else { on(f, t, i); i += t === 5 ? 4 : 8; }
+    }
+  };
+  const text = (stop) => new TextDecoder().decode(buf.subarray(i, stop));
+  const zz = (v) => (v % 2 ? -(v + 1) / 2 : v / 2);
+  const layers = [];
+  fields(buf.length, (f, t, stop) => {
+    if (f !== 3) return;
+    const l = { name: '', extent: 4096, features: [] };
+    const keys = [], vals = [], tags = [];
+    fields(stop, (lf, lt, v) => {
+      if (lf === 1) l.name = text(v);
+      else if (lf === 5) l.extent = v;
+      else if (lf === 3) keys.push(text(v));
+      else if (lf === 4) {  // a value: only strings and whole numbers are read
+        let val = null;
+        fields(v, (vf, vt, w) => { val = vf === 1 ? text(w) : vt === 0 ? w : val; });
+        vals.push(val);
+      } else if (lf === 2) {
+        const feat = { type: 0, rings: [], props: {} };
+        const tg = [];
+        fields(v, (ff, ft, w) => {
+          if (ff === 3) feat.type = w;
+          else if (ff === 2) while (i < w) tg.push(varint());
+          else if (ff === 4) {
+            let x = 0, y = 0, cur = null;
+            while (i < w) {
+              const c = varint(), cmd = c & 7, cnt = c >> 3;
+              if (cmd === 7) continue;  // close: a ring's last point is its first
+              for (let k = 0; k < cnt; k++) {
+                x += zz(varint());
+                y += zz(varint());
+                if (cmd === 1) { cur = []; feat.rings.push(cur); }
+                cur.push([x, y]);
+              }
+            }
+          }
+        });
+        tags.push([feat, tg]);
+        l.features.push(feat);
+      }
+    });
+    for (const [feat, tg] of tags) for (let k = 0; k < tg.length; k += 2) feat.props[keys[tg[k]]] = vals[tg[k + 1]];
+    layers.push(l);
+  });
+  return layers;
+}
+const mapOn = () => mapReady && state.mode === EXTERIOR && !pano.view;
 
 // room labels: the plan's rooms where there is a plan, the drawing's labels otherwise
 const tags = [];
@@ -822,7 +949,7 @@ function show() {
   sectionFill.color.copy(capSheet.material.color);
   ground.visible = m === EXTERIOR;
   ground.position.y = groundY;
-  $('credit').hidden = !(mapPlane && m === EXTERIOR);
+  $('credit').hidden = !(mapReady && m === EXTERIOR);
   grid.visible = cut;
   if (f) grid.position.y = f.elev - 0.32;
   gtao.enabled = !touch && m === EXTERIOR;
@@ -1805,9 +1932,18 @@ function renderUi() {
 
 $('go-exterior').addEventListener('click', () => toExterior());
 $('go-stack').addEventListener('click', () => toStack());
-$('compass').addEventListener('click', () => {  // back to where this place is seen from
+$('home').addEventListener('click', () => {  // back to where this place is seen from
   if (pano.view || state.busy || !state.view?.kind) return;
   goTo(state.view, 'morph');
+});
+$('compass').addEventListener('click', () => {  // north to the top of the screen, the view's height and distance kept
+  if (pano.view || state.busy || !state.view?.kind || !north) return;
+  const t = controls.target.clone();
+  const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(t));
+  s.phi = Math.max(s.phi, 1e-4);  // straight down the turn still shows
+  s.theta = Math.atan2(-north.x, -north.z);
+  morphTo({ pos: t.clone().add(new V3().setFromSpherical(s)), target: t, fov: state.fov }, 600);
+  state.moved = true;
 });
 $('labels-toggle').addEventListener('click', () => { state.labels = !state.labels; show(); renderUi(); });
 $('render-toggle').addEventListener('click', () => { if (state.view && state.view.img) openRender(state.view); });
@@ -1899,6 +2035,7 @@ renderer.setAnimationLoop((now) => {
       const a = Math.atan2(look.x, -look.z) - Math.atan2(north.x, -north.z);
       $('needle').style.transform = `rotate(${-a}rad)`;
     }
+    $('home').classList.toggle('away', state.moved);  // there is a view to go back to
     updateMinimapCamera();
     state.dirty = false;
   }

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=d807335b61">
+<link rel="stylesheet" href="style.css?v=f2b6ec8551">
 <script type="importmap">
 {"imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -37,15 +37,20 @@
       </nav>
       <button type="button" class="chip glass toggle" id="labels-toggle" aria-pressed="true" hidden>部屋名</button>
     </div>
-    <button type="button" class="compass glass" id="compass" aria-label="視点を元に戻す" title="視点を元に戻す">
-      <svg viewBox="0 0 40 40" aria-hidden="true">
-        <g id="needle">
-          <text x="20" y="7" class="nl">N</text>
-          <path d="M20 12.5 L24.2 22 L15.8 22 Z" class="n"/>
-          <path d="M20 31.5 L24.2 22 L15.8 22 Z" class="s"/>
-        </g>
-      </svg>
-    </button>
+    <div class="tools glass" role="group" aria-label="視点">
+      <button type="button" class="tool compass" id="compass" aria-label="北を上にする" title="北を上にする">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <g id="needle">
+            <text x="20" y="7" class="nl">N</text>
+            <path d="M20 12.5 L24.2 22 L15.8 22 Z" class="n"/>
+            <path d="M20 31.5 L24.2 22 L15.8 22 Z" class="s"/>
+          </g>
+        </svg>
+      </button>
+      <button type="button" class="tool" id="home" aria-label="最初の視点に戻す" title="最初の視点に戻す">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.2v3.5H8"/></svg>
+      </button>
+    </div>
   </header>
   <p class="fetch glass" id="fetch" role="status" hidden><span class="bar"><span id="fetch-bar"></span></span><span id="fetch-text"></span></p>
 
@@ -115,6 +120,6 @@
   </section>
 </div>
 
-<script type="module" src="app.js?v=517b2a0f43"></script>
+<script type="module" src="app.js?v=2e8031cc46"></script>
 </body>
 </html>

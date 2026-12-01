@@ -130,7 +130,7 @@ button {
 .sheet-tag:focus-visible { outline: none; }
 .sheet-tag:focus-visible b { text-decoration: underline; text-underline-offset: 4px; }
 
-/* ---- top: the two ways in, and the north mark (a tap brings the view back) */
+/* ---- top: the two ways in and the room names; the view's tools at the right */
 .top {
   position: absolute;
   z-index: 4;
@@ -197,19 +197,30 @@ button {
   transition: transform 0.5s var(--ease), width 0.5s var(--ease), opacity var(--t-fast);
 }
 
-.compass {
-  width: var(--tap);
+/* the view's tools at the top right, a column as wide as the floors below it: north (a tap turns it to the top) and
+   the way back to where this place is first seen */
+.tools { display: flex; flex-direction: column; padding: 3px; border-radius: var(--r); }
+.tool {
+  position: relative;
+  width: 50px;
   height: var(--tap);
-  border-radius: var(--r);
+  border-radius: 9px;
   display: grid;
   place-items: center;
+  color: var(--ink);
+  transition: background var(--t-fast);
 }
+.tool + .tool::before { content: ""; position: absolute; top: 0; left: 11px; right: 11px; height: 1px; background: var(--line); }
+.tool:hover { background: var(--tint); }
+#home { color: var(--ink-3); }  /* quiet while the view is where it starts */
+#home.away { color: var(--ink); }
+.tool:active { transform: scale(0.94); }
+.tool .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .compass svg { width: 40px; height: 40px; overflow: visible; }
 .compass .n { fill: var(--ink); }
 .compass .s { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; }
 .compass .nl { fill: var(--ink); font-size: 9.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
 #needle { transform-origin: 20px 20px; }
-.compass:active { transform: scale(0.94); }
 
 /* a floor's own model on its way (the white model stands in meanwhile) */
 .fetch {
@@ -240,7 +251,7 @@ button {
   position: absolute;
   z-index: 3;
   right: var(--gap);
-  --t-h: calc(var(--sat) + var(--gap) + var(--tap));
+  --t-h: calc(var(--sat) + 2 * var(--gap) + 2 * var(--tap) + 6px);  /* below the view's tools */
   --b-h: calc(var(--sab) + var(--peek) + 2 * var(--gap) + var(--tap));
   top: calc(var(--t-h) + (100dvh - var(--t-h) - var(--b-h)) / 2);
   transform: translateY(-50%);
@@ -397,10 +408,13 @@ button {
   z-index: 2;
   right: var(--gap);
   bottom: calc(var(--sab) + var(--peek) + var(--gap));
+  max-width: calc(50vw - 84px);  /* beside the view buttons centred on a phone: a long source goes onto two lines */
   padding: 1px 6px;
   border-radius: 4px;
   font-size: 10px;
   line-height: 1.5;
+  text-align: right;
+  word-break: keep-all;  /* only where the source gives a break */
   color: var(--ink-3);
   background: rgb(251 251 248 / 0.75);
   text-decoration: none;

@@ -391,6 +391,24 @@ button {
 .hint.gone { opacity: 0; transform: translate(-50%, 6px); }
 .in-pano .hint { bottom: calc(var(--sab) + var(--gap) + 92px); }
 
+/* the map's source, in its corner as maps credit theirs */
+.credit {
+  position: absolute;
+  z-index: 2;
+  right: var(--gap);
+  bottom: calc(var(--sab) + var(--peek) + var(--gap));
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  background: rgb(251 251 248 / 0.75);
+  text-decoration: none;
+}
+.credit:hover { color: var(--ink); }
+.credit[hidden] { display: none; }
+.in-pano .credit { opacity: 0; pointer-events: none; }
+
 /* ---- the sheet: on a phone it lies along the bottom, its head always in sight */
 .sheet {
   position: absolute;

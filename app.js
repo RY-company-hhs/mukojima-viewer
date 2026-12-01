@@ -174,7 +174,10 @@ const wb = new ShaderPass({
     'void main() { vec4 c = texture2D(tDiffuse, vUv); gl_FragColor = vec4(c.rgb * gain, c.a); }',
 });
 composer.addPass(wb);
-composer.addPass(new OutputPass());
+const outputPass = new OutputPass();
+// over what is already on the screen (the map): the picture comes premultiplied (its background cleared to nothing)
+Object.assign(outputPass.material, { transparent: true, premultipliedAlpha: true });
+composer.addPass(outputPass);
 function kelvin(t) {  // a black body's colour, linear RGB (Tanner Helland's fit)
   const k = t / 100;
   const r = k <= 66 ? 255 : 329.698727446 * (k - 60) ** -0.1332047592;
@@ -330,6 +333,72 @@ const sc = sun.shadow.camera;
 const span = extent.length() * 0.62;
 Object.assign(sc, { left: -span, right: span, top: span, bottom: -span, near: 0.5, far: extent.length() * 4 });
 sc.updateProjectionMatrix();
+
+// ---- the map under the whole building: GSI's pale map (地理院タイル, read live from GSI, credited on the page) of the
+// place round it, laid by where the scene's origin lies (data.geo) and turned to north, fading out round the building.
+// It is drawn first, straight to the screen, so it keeps its own colours (no tone mapping); the scene goes over it,
+// the building's shadow on it
+const MAP = { tiles: 'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', z: 18, reach: 260, clear: 120,
+  strength: 0.55,  // laid thin over the page, so the building leads
+  credit: '地理院タイル', link: 'https://maps.gsi.go.jp/development/ichiran.html' };
+const mapScene = new THREE.Scene();
+let mapPlane = null;
+async function loadMap() {
+  const { lat, lon, m_lat, m_lon } = data.geo;
+  const n = 2 ** MAP.z;
+  const tx = (lo) => Math.floor(((lo + 180) / 360) * n);
+  const ty = (la) => Math.floor(((1 - Math.asinh(Math.tan(rad(la))) / Math.PI) / 2) * n);
+  const lonOf = (x) => (x / n) * 360 - 180;
+  const latOf = (y) => THREE.MathUtils.radToDeg(Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))));
+  const east = new V3(-north.z, 0, north.x);
+  const cLat = lat + center.dot(north) / m_lat, cLon = lon + center.dot(east) / m_lon;  // the building's middle
+  const x0 = tx(cLon - MAP.reach / m_lon), x1 = tx(cLon + MAP.reach / m_lon);
+  const y0 = ty(cLat + MAP.reach / m_lat), y1 = ty(cLat - MAP.reach / m_lat);
+  const cv = document.createElement('canvas');
+  cv.width = (x1 - x0 + 1) * 256;
+  cv.height = (y1 - y0 + 1) * 256;
+  const ctx = cv.getContext('2d');
+  const jobs = [];
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = MAP.tiles.replace('{z}', MAP.z).replace('{x}', x).replace('{y}', y);
+      jobs.push(img.decode().then(() => ctx.drawImage(img, (x - x0) * 256, (y - y0) * 256)));
+    }
+  }
+  const missing = (await Promise.allSettled(jobs)).filter((r) => r.status === 'rejected').length;
+  if (missing === jobs.length) throw new Error('no tile came');
+  if (missing) console.warn(`map: ${missing} of ${jobs.length} tiles missing`);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  // the tiles' edges in metres from the scene's origin, east and north
+  const w = lonOf(x0), e = lonOf(x1 + 1), nn = latOf(y0), s = latOf(y1 + 1);
+  const mE = ((w + e) / 2 - lon) * m_lon, mN = ((nn + s) / 2 - lat) * m_lat;
+  const fade = { value: 0 };  // comes in to MAP.strength
+  mapPlane = new THREE.Mesh(new THREE.PlaneGeometry((e - w) * m_lon, (nn - s) * m_lat).rotateX(-Math.PI / 2),
+    new THREE.ShaderMaterial({
+      uniforms: { map: { value: tex }, c: { value: new THREE.Vector2(center.x, center.z) },
+        r: { value: new THREE.Vector2(MAP.clear, MAP.reach) }, fade },
+      vertexShader: 'varying vec2 vUv; varying vec2 vW; void main() { vUv = uv; vec4 p = modelMatrix * vec4(position, 1.0);' +
+        ' vW = p.xz; gl_Position = projectionMatrix * viewMatrix * p; }',
+      fragmentShader: `uniform sampler2D map; uniform vec2 c; uniform vec2 r; uniform float fade; varying vec2 vUv; varying vec2 vW;
+        void main() {
+          vec4 t = texture2D(map, vUv);
+          gl_FragColor = vec4(t.rgb, t.a * fade * (1.0 - smoothstep(r.x, r.y, distance(vW, c))));
+          #include <colorspace_fragment>
+        }`,
+      transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+    }));
+  mapPlane.rotation.y = Math.atan2(-north.x, -north.z);  // the image's up to north
+  mapPlane.position.copy(east).multiplyScalar(mE).addScaledVector(north, mN).setY(groundY);
+  mapScene.add(mapPlane);
+  Object.assign($('credit'), { textContent: MAP.credit, href: MAP.link });
+  show();
+  animate(500, (k) => { fade.value = MAP.strength * easeIO(k); });
+}
+const mapOn = () => !!mapPlane && state.mode === EXTERIOR && !pano.view;
 
 // room labels: the plan's rooms where there is a plan, the drawing's labels otherwise
 const tags = [];
@@ -753,6 +822,7 @@ function show() {
   sectionFill.color.copy(capSheet.material.color);
   ground.visible = m === EXTERIOR;
   ground.position.y = groundY;
+  $('credit').hidden = !(mapPlane && m === EXTERIOR);
   grid.visible = cut;
   if (f) grid.position.y = f.elev - 0.32;
   gtao.enabled = !touch && m === EXTERIOR;
@@ -921,7 +991,12 @@ function draw() {
   else if (pano.view) renderer.clear();  // the panorama is on its way (the last view is held over it)
   else if (state.mode === STACK) renderer.render(stackScene, camera);
   else {
+    if (mapOn()) {  // the map first, the scene over it
+      renderer.render(mapScene, camera);
+      renderer.autoClear = false;
+    }
     composer.render();
+    renderer.autoClear = true;
     if (overlay.visible && drawT.value > 0) {  // the drawing on top, after the tone mapping
       renderer.autoClear = false;
       renderer.render(overlayScene, camera);
@@ -1791,6 +1866,7 @@ if (new URLSearchParams(location.search).has('debug')) {  // for checking agains
 // the model is in: it comes up out of the paper (a fade, nothing else to draw) and the controls come with it
 $('app').classList.remove('booting');
 panelEnter();
+if (data.geo && north) loadMap().catch((e) => console.warn('map', e));
 
 // room names that would overlap: the one drawn later steps back, once the view has settled
 let settle = 0;

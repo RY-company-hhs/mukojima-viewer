@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=ccde4171e0">
+<link rel="stylesheet" href="style.css?v=1d42221a32">
 <script type="importmap">
 {"imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -29,11 +29,14 @@
   <span class="probe" id="probe" aria-hidden="true"></span>
 
   <header class="top" id="top">
-    <nav class="tabs glass" aria-label="表示">
-      <span class="tab-thumb" aria-hidden="true"></span>
-      <button type="button" id="go-exterior">外観</button>
-      <button type="button" id="go-stack">間取り</button>
-    </nav>
+    <div class="top-left">
+      <nav class="tabs glass" aria-label="表示">
+        <span class="tab-thumb" aria-hidden="true"></span>
+        <button type="button" id="go-exterior">外観</button>
+        <button type="button" id="go-stack">間取り</button>
+      </nav>
+      <button type="button" class="chip glass toggle" id="labels-toggle" aria-pressed="true" hidden>部屋名</button>
+    </div>
     <button type="button" class="compass glass" id="compass" aria-label="視点を元に戻す" title="視点を元に戻す">
       <svg viewBox="0 0 40 40" aria-hidden="true">
         <g id="needle">
@@ -107,14 +110,10 @@
         <h2>部屋</h2>
         <ul class="rooms" id="p-rooms"></ul>
       </section>
-      <section class="sec" id="sec-show">
-        <h2>表示</h2>
-        <label class="switch"><span>部屋名</span><button type="button" role="switch" id="labels-toggle" aria-checked="true" aria-label="部屋名を表示"></button></label>
-      </section>
     </div>
   </section>
 </div>
 
-<script type="module" src="app.js?v=dcd820631d"></script>
+<script type="module" src="app.js?v=80a62e7548"></script>
 </body>
 </html>

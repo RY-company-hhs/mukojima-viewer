@@ -1718,8 +1718,8 @@ function renderUi() {
       b.addEventListener('click', () => { setSheet('peek'); goRoom(f, r); });
     }
   }
-  $('sec-show').hidden = !f;
-  $('labels-toggle').setAttribute('aria-checked', state.labels);
+  $('labels-toggle').hidden = !f || inPano;  // the room names are on a floor's cut only
+  $('labels-toggle').setAttribute('aria-pressed', state.labels);
   panelMode = m;
   if ($('minimap').dataset.mode !== m) {
     $('minimap').dataset.mode = m;

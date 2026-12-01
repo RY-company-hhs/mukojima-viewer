@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2ee">
+<meta name="robots" content="noindex, nofollow">
+<title>3D ビューア</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%2320264f' stroke-width='2'%3E%3Cpath d='M6 24l10 4 10-4M6 18l10 4 10-4M6 12l10 4 10-4-10-4z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="style.css?v=ccde4171e0">
+<script type="importmap">
+{"imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div class="app booting" id="app" data-mode="exterior" data-sheet="peek">
+  <canvas id="view"></canvas>
+  <canvas id="fade" class="fade" aria-hidden="true"></canvas>
+  <div class="boot" id="boot" role="status">
+    <p id="boot-text">モデルを読み込んでいます</p>
+    <span class="bar"><span id="boot-bar"></span></span>
+  </div>
+  <span class="probe" id="probe" aria-hidden="true"></span>
+
+  <header class="top" id="top">
+    <nav class="tabs glass" aria-label="表示">
+      <span class="tab-thumb" aria-hidden="true"></span>
+      <button type="button" id="go-exterior">外観</button>
+      <button type="button" id="go-stack">間取り</button>
+    </nav>
+    <button type="button" class="compass glass" id="compass" aria-label="視点を元に戻す" title="視点を元に戻す">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <g id="needle">
+          <text x="20" y="7" class="nl">N</text>
+          <path d="M20 12.5 L24.2 22 L15.8 22 Z" class="n"/>
+          <path d="M20 31.5 L24.2 22 L15.8 22 Z" class="s"/>
+        </g>
+      </svg>
+    </button>
+  </header>
+  <p class="fetch glass" id="fetch" role="status" hidden><span class="bar"><span id="fetch-bar"></span></span><span id="fetch-text"></span></p>
+
+  <nav class="rail glass" id="storeys" aria-label="階"></nav>
+
+  <div class="dock" id="dock">
+    <div class="seg glass" id="views-basic" role="group" aria-label="視点"><span class="seg-thumb" aria-hidden="true"></span></div>
+    <div class="drawing glass" id="row-drawing">
+      <button type="button" class="draw-toggle" id="blend-toggle" aria-pressed="false" aria-label="図面を重ねる">図面</button>
+      <input type="range" id="blend-range" min="0" max="100" step="1" value="0" aria-label="図面の重なり" title="0%：3D だけ　100%：図面だけ">
+      <output id="blend-out" for="blend-range">0</output>
+    </div>
+  </div>
+
+  <p class="hint" id="hint"></p>
+
+  <div class="pano-ui" id="pano-ui" hidden>
+    <div class="pano-top">
+      <button type="button" class="chip glass back" id="pano-back"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span id="pano-back-text"></span></button>
+      <p class="chip glass pano-title" id="pano-title"></p>
+      <button type="button" class="chip glass" id="render-toggle" aria-label="同じ視点の交付図を開く">交付図</button>
+    </div>
+    <figure class="keyplan glass" id="minimap" hidden>
+      <div class="mm-frame" id="mm-frame">
+        <img id="mm-img" alt="">
+        <svg id="mm-marks"></svg>
+      </div>
+    </figure>
+    <ul class="strip glass" id="pano-strip" aria-label="交付図"></ul>
+  </div>
+
+  <div class="render-view" id="render-view" hidden>
+    <img id="render-img" alt="">
+    <div class="render-bar">
+      <p id="render-caption"></p>
+      <button type="button" class="chip glass" id="render-close">閉じる</button>
+    </div>
+  </div>
+
+  <section class="sheet" id="panel" aria-label="情報">
+    <div class="sheet-head" id="sheet-head" tabindex="0">
+      <span class="handle" aria-hidden="true"></span>
+      <div class="head-row">
+        <div class="head-text">
+          <p class="eyebrow" id="name"></p>
+          <h1><span id="p-title"></span><span class="badge" id="p-status"></span></h1>
+        </div>
+        <dl class="cells" id="p-stats"></dl>
+      </div>
+    </div>
+    <div class="sheet-body" id="panel-in">
+      <p class="note" id="p-note"></p>
+      <section class="sec" id="sec-shots">
+        <h2>交付図</h2>
+        <ul class="shots" id="p-shots"></ul>
+      </section>
+      <section class="sec" id="sec-floors">
+        <h2>各階</h2>
+        <ul class="floor-list" id="p-floors"></ul>
+      </section>
+      <section class="sec" id="sec-rooms">
+        <h2>部屋</h2>
+        <ul class="rooms" id="p-rooms"></ul>
+      </section>
+      <section class="sec" id="sec-show">
+        <h2>表示</h2>
+        <label class="switch"><span>部屋名</span><button type="button" role="switch" id="labels-toggle" aria-checked="true" aria-label="部屋名を表示"></button></label>
+      </section>
+    </div>
+  </section>
+</div>
+
+<script type="module" src="app.js?v=dcd820631d"></script>
+</body>
+</html>

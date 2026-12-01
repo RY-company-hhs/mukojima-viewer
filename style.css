@@ -1,0 +1,781 @@
+/* The model has the whole screen; everything else floats at its edges and stays out of its way. On a phone the
+   information lies in a sheet along the bottom (its head always in sight, dragged up for the rest); on a wide screen
+   the same sheet is a card at the left. The drawing's language stays in the details: ink is drawing indigo, the one
+   colour is the vermilion of corrections on a drawing (朱書き) for "here", the slider's knob is a survey mark, the
+   floors are a section's levels. One family, IBM Plex Sans JP.
+   Nothing here belongs to one building: its name, floors and pictures all come from the data. */
+:root {
+  --paper: #f2f2ee;
+  --solid: #fbfbf9;
+  --glass: rgb(251 251 248 / 0.84);
+  --tint: #eceef5;          /* indigo laid thin: hover, a pressed row */
+  --ink: #20264f;
+  --ink-2: #4f5576;
+  --ink-3: #82869e;
+  --line: rgb(32 38 79 / 0.11);
+  --line-2: rgb(32 38 79 / 0.24);
+  --accent: #c8452e;
+  --section: #2b2e31;       /* the cut walls of a floor view, as on the plan renders */
+  --shadow: 0 0 0 0.5px rgb(32 38 79 / 0.14), 0 1px 2px rgb(18 22 48 / 0.06), 0 10px 28px -10px rgb(18 22 48 / 0.22);
+  --r: 12px;
+  --tap: 44px;              /* a thumb on site */
+  --gap: 12px;
+  --peek: 82px;             /* the sheet's head on a phone */
+  --card: 360px;            /* the sheet as a card on a wide screen */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 0.16s;
+  --t: 0.32s;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  font-family: "IBM Plex Sans JP", system-ui, sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "palt";
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--paper);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(120% 85% at 50% 38%, #fbfbf8 0%, var(--paper) 58%, #e8e8e2 100%);
+}
+#view, .fade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#view { touch-action: none; }
+.fade {
+  z-index: 2;  /* the old frame over the labels while it leaves */
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  transition: opacity 0.5s var(--ease-io), transform 0.7s var(--ease);
+}
+.probe { position: absolute; visibility: hidden; padding: var(--sat) 0 var(--sab); }
+
+/* frosted, floating on the model */
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: var(--shadow);
+}
+
+/* room names on the cut, as small tags */
+/* a layer of its own: the renderer orders the tags by depth with z-index, which stays under the controls */
+.labels { position: absolute; z-index: 1; inset: 0; pointer-events: none; transition: opacity 0.3s; }
+.labels.quiet { opacity: 0; transition: none; }
+.label {
+  font-size: 11px;
+  line-height: 1;
+  padding: 4px 7px 5px;
+  color: var(--ink);
+  background: rgb(251 251 249 / 0.92);
+  border-radius: 5px;
+  box-shadow: 0 0 0 0.5px var(--line-2);
+  white-space: nowrap;
+  opacity: var(--rooms, 1);
+  transition: opacity 0.3s;
+}
+
+/* the stack's floors: a level mark with a leader to its sheet */
+.sheet-tag {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0 8px 8px;
+  text-align: right;
+  white-space: nowrap;
+}
+.sheet-tag b { display: block; font-size: 24px; font-weight: 300; line-height: 1; font-feature-settings: "tnum"; transition: color var(--t-fast); }
+.sheet-tag b::before { content: "▽"; font-size: 10px; vertical-align: 0.65em; margin-right: 4px; color: var(--ink-3); transition: color var(--t-fast); }
+.sheet-tag small { display: block; margin-top: 5px; font-size: 11px; color: var(--ink-3); }
+.sheet-tag::after {
+  content: "";
+  width: 30px;
+  height: 1px;
+  background: var(--ink-3);
+  transform-origin: right;
+  transition: transform var(--t) var(--ease), background var(--t-fast);
+}
+.sheet-tag:hover b, .sheet-tag.hot b, .sheet-tag:hover b::before, .sheet-tag.hot b::before { color: var(--accent); }
+.sheet-tag:hover::after, .sheet-tag.hot::after { background: var(--accent); transform: scaleX(1.5); }
+.sheet-tag:focus-visible { outline: none; }
+.sheet-tag:focus-visible b { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---- top: the two ways in, and the north mark (a tap brings the view back) */
+.top {
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--sat) + var(--gap));
+  left: var(--gap);
+  right: var(--gap);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  transition: opacity var(--t) var(--ease), transform var(--t) var(--ease);
+}
+.top > * { pointer-events: auto; }
+.tabs, .seg {
+  position: relative;
+  display: flex;
+  padding: 3px;
+  border-radius: var(--r);
+}
+.tabs button, .seg button {
+  position: relative;
+  z-index: 1;
+  height: calc(var(--tap) - 6px);
+  padding: 0 16px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  white-space: nowrap;
+  transition: color var(--t) var(--ease), background var(--t-fast);
+}
+.tabs button { min-width: 74px; }
+.seg button { min-width: 56px; }
+.tabs button:not([aria-pressed="true"]):hover, .seg button:not([aria-pressed="true"]):hover { color: var(--ink); background: rgb(32 38 79 / 0.05); }
+.tabs button[aria-pressed="true"], .seg button[aria-pressed="true"] { color: #fff; }
+.tab-thumb, .seg-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: 0;
+  border-radius: 9px;
+  background: var(--ink);
+  transition: transform 0.5s var(--ease), width 0.5s var(--ease), opacity var(--t-fast);
+}
+
+.compass {
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--r);
+  display: grid;
+  place-items: center;
+}
+.compass svg { width: 40px; height: 40px; overflow: visible; }
+.compass .n { fill: var(--ink); }
+.compass .s { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; }
+.compass .nl { fill: var(--ink); font-size: 9.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+#needle { transform-origin: 20px 20px; }
+.compass:active { transform: scale(0.94); }
+
+/* a floor's own model on its way (the white model stands in meanwhile) */
+.fetch {
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--sat) + var(--gap) + var(--tap) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 2 * var(--gap));
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  font-feature-settings: "palt", "tnum";
+  animation: show 0.3s var(--ease) both;
+}
+.fetch .bar { width: 56px; flex: none; }
+.fetch.failed { color: var(--accent); }
+.fetch.failed .bar { display: none; }
+
+/* ---- right: the floors, a section's levels from the top down */
+.rail {
+  position: absolute;
+  z-index: 3;
+  right: var(--gap);
+  --t-h: calc(var(--sat) + var(--gap) + var(--tap));
+  --b-h: calc(var(--sab) + var(--peek) + 2 * var(--gap) + var(--tap));
+  top: calc(var(--t-h) + (100dvh - var(--t-h) - var(--b-h)) / 2);
+  transform: translateY(-50%);
+  max-height: calc(100dvh - var(--t-h) - var(--b-h) - 24px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  padding: 3px;
+  border-radius: var(--r);
+  transition: opacity var(--t) var(--ease), transform var(--t) var(--ease);
+}
+.rail.away { opacity: 0; transform: translate(10px, -50%); pointer-events: none; }
+.storey {
+  position: relative;
+  flex: none;
+  width: 50px;
+  height: var(--tap);
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  font-feature-settings: "tnum";
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  transition: color var(--t-fast), background var(--t-fast);
+}
+.storey + .storey::before {  /* the level lines between the storeys */
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 11px;
+  right: 11px;
+  height: 1px;
+  background: var(--line);
+}
+.storey.white { color: var(--ink-3); font-weight: 400; }  /* no fit-out yet */
+.storey:hover, .storey.hot { background: var(--tint); }
+.storey[aria-current="true"] { background: var(--ink); color: #fff; }
+.storey[aria-current="true"]::before, .storey[aria-current="true"] + .storey::before { opacity: 0; }
+.storey[aria-current="true"]::after {  /* the level mark of where you are */
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 0;
+  height: 0;
+  margin-left: -3.5px;
+  border: 3.5px solid transparent;
+  border-top: 5px solid var(--accent);
+  border-bottom: 0;
+}
+
+/* ---- bottom: how the place is shown, just above the sheet */
+.dock {
+  position: absolute;
+  z-index: 3;
+  left: var(--gap);
+  right: var(--gap);
+  bottom: calc(var(--sab) + var(--peek) + var(--gap));
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+  transition: opacity var(--t) var(--ease), transform var(--t) var(--ease);
+}
+.dock > * { pointer-events: auto; }
+.seg { flex: none; }
+
+.drawing {
+  flex: 0 1 260px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px 3px 3px;
+  border-radius: var(--r);
+}
+.draw-toggle {
+  flex: none;
+  height: calc(var(--tap) - 6px);
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  transition: color var(--t) var(--ease), background var(--t) var(--ease);
+}
+.draw-toggle:hover { color: var(--ink); background: rgb(32 38 79 / 0.05); }
+.draw-toggle[aria-pressed="true"] { color: #fff; background: var(--ink); }
+.drawing input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 96px;
+  min-width: 48px;
+  height: calc(var(--tap) - 6px);
+  margin: 0 0 0 4px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-x;
+  --p: 0%;
+}
+.drawing input::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, var(--ink) var(--p), var(--line-2) var(--p));
+}
+.drawing input::-moz-range-track { height: 2px; background: var(--line-2); }
+.drawing input::-moz-range-progress { height: 2px; background: var(--ink); }
+.drawing input::-webkit-slider-thumb {  /* a diamond, as the survey marks */
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  margin-top: -6.5px;
+  background: var(--solid);
+  border: 1.5px solid var(--ink);
+  transform: rotate(45deg);
+  transition: background var(--t-fast);
+}
+.drawing input::-moz-range-thumb { width: 13px; height: 13px; border-radius: 0; background: var(--solid); border: 1.5px solid var(--ink); transform: rotate(45deg); }
+.drawing input:hover::-webkit-slider-thumb, .drawing input:active::-webkit-slider-thumb { background: var(--ink); }
+.drawing input:focus-visible { outline: none; }
+.drawing input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--accent); outline-offset: 3px; }
+.drawing output { flex: none; min-width: 3.2em; text-align: right; font-size: 12.5px; font-feature-settings: "tnum"; color: var(--ink-2); }
+.drawing output::after { content: "%"; margin-left: 1px; color: var(--ink-3); }
+.drawing.off input, .drawing.off output { opacity: 0.45; }
+
+/* how to move, once, above the controls */
+.hint {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(var(--sab) + var(--peek) + 2 * var(--gap) + var(--tap));
+  transform: translateX(-50%);
+  max-width: calc(100% - 2 * var(--gap));
+  margin: 0;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: var(--ink-2);
+  background: rgb(251 251 248 / 0.8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  transition: opacity 0.6s, transform 0.6s var(--ease);
+}
+.hint.gone { opacity: 0; transform: translate(-50%, 6px); }
+.in-pano .hint { bottom: calc(var(--sab) + var(--gap) + 92px); }
+
+/* ---- the sheet: on a phone it lies along the bottom, its head always in sight */
+.sheet {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(100dvh - var(--sat) - var(--gap) - var(--tap) - 8px);
+  display: flex;
+  flex-direction: column;
+  background: var(--solid);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 0 0 0.5px rgb(32 38 79 / 0.12), 0 -12px 32px -14px rgb(18 22 48 / 0.25);
+  transform: translateY(calc(100% - var(--peek) - var(--sab)));
+  transition: transform 0.5s var(--ease);
+  will-change: transform;
+}
+.app[data-sheet="half"] .sheet { transform: translateY(calc(100% - 54dvh)); }
+.app[data-sheet="full"] .sheet { transform: none; }
+.sheet.dragging { transition: none; }
+.sheet-head {
+  flex: none;
+  padding: 7px 20px 12px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.handle { display: block; width: 36px; height: 4px; margin: 0 auto 9px; border-radius: 2px; background: var(--line-2); }
+.head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.head-text { min-width: 0; }
+.eyebrow {
+  margin: 0 0 3px;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sheet h1 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  font-feature-settings: "palt", "tnum";
+  white-space: nowrap;
+}
+.badge {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  padding: 4px 6px;
+  border-radius: 5px;
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.badge.done { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.badge:empty { display: none; }
+.cells { display: flex; margin: 0; flex: none; }
+.cells div { padding-left: 13px; margin-left: 13px; border-left: 1px solid var(--line); text-align: right; }
+.cells div:first-child { padding-left: 0; margin-left: 0; border-left: 0; }
+.cells dt { font-size: 11px; color: var(--ink-3); }
+.cells dd { margin: 1px 0 0; font-size: 20px; font-weight: 300; line-height: 1.1; font-feature-settings: "tnum"; }
+
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+  padding: 0 20px calc(28px + var(--sab));
+  border-top: 1px solid var(--line);
+}
+.sheet-body.enter > * { animation: show 0.4s var(--ease) both; }
+.sheet-body.enter > :nth-child(n+3) { animation-delay: 0.05s; }
+.note { margin: 16px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+.note:empty { display: none; }
+.sec { padding-top: 20px; }
+.sec h2 { margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: var(--ink-2); }
+
+.floor-list { list-style: none; margin: 0; padding: 0; }
+.floor-row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) 16px;
+  align-items: center;
+  width: 100%;
+  min-height: 58px;
+  padding: 0 4px 0 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  border-radius: 6px;
+  transition: background var(--t-fast);
+}
+.floor-list li:first-child .floor-row { border-top: 1px solid var(--line); }
+.floor-row:hover, .floor-row.hot { background: var(--tint); }
+.fr-num { font-size: 22px; font-weight: 300; line-height: 1; font-feature-settings: "tnum"; }
+.fr-num::before { content: "▽"; font-size: 9px; vertical-align: 0.75em; margin-right: 4px; color: var(--ink-3); transition: color var(--t-fast); }
+.floor-row:hover .fr-num::before, .floor-row.hot .fr-num::before { color: var(--accent); }
+.fr-meta { display: grid; gap: 3px; min-width: 0; }
+.fr-status { font-size: 13.5px; }
+.floor-row.white .fr-status { color: var(--ink-2); }
+.fr-count { font-size: 11.5px; color: var(--ink-3); font-feature-settings: "tnum"; }
+.chev { width: 16px; height: 16px; fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
+
+/* the delivery images: a row to swipe on a phone */
+.shots {
+  list-style: none;
+  margin: 0 -20px;
+  padding: 0 20px 6px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 150px;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 20px;
+  scrollbar-width: none;
+  /* the row runs on past the sheet's edges: it thins out there rather than being cut */
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22px, #000 calc(100% - 30px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 22px, #000 calc(100% - 30px), transparent 100%);
+}
+.shots li { min-width: 0; scroll-snap-align: start; }
+.shots button { position: relative; display: block; width: 100%; text-align: left; }
+.shot-img { display: block; overflow: hidden; aspect-ratio: 3 / 2; border-radius: 8px; background: var(--tint); }
+.shots img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease), opacity var(--t);
+}
+.shots img[data-wait], .strip img[data-wait] { opacity: 0; }
+.shots button:hover img { transform: scale(1.04); }
+.tag360 {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  left: 6px;
+  padding: 2px 5px 3px;
+  border-radius: 4px;
+  background: rgb(32 38 79 / 0.86);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+}
+.shots .cap {
+  display: block;
+  margin-top: 7px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.empty { margin: 0; font-size: 12.5px; color: var(--ink-3); }
+
+.rooms { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.rooms button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  font-size: 13.5px;
+  transition: background var(--t-fast), box-shadow var(--t-fast);
+}
+.rooms button:hover { background: var(--tint); box-shadow: inset 0 0 0 1px var(--ink-3); }
+.rooms small { font-size: 10.5px; color: var(--ink-3); font-feature-settings: "tnum"; }
+
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap);
+  font-size: 14px;
+  cursor: pointer;
+}
+.switch button { position: relative; width: 52px; height: var(--tap); margin-right: -4px; }
+.switch button::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 4px;
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--line-2);
+  transition: background var(--t) var(--ease);
+}
+.switch button::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(18 22 48 / 0.25);
+  transition: transform var(--t) var(--ease);
+}
+.switch button[aria-checked="true"]::before { background: var(--ink); }
+.switch button[aria-checked="true"]::after { transform: translateX(18px); }
+
+/* ---- a panorama: the picture alone, the way back, and the floor's other pictures along the bottom */
+.pano-ui { position: absolute; inset: 0; z-index: 4; pointer-events: none; animation: show 0.4s var(--ease) both; }
+.pano-top {
+  position: absolute;
+  top: calc(var(--sat) + var(--gap));
+  left: var(--gap);
+  right: var(--gap);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--tap);
+  margin: 0;
+  padding: 0 14px;
+  border-radius: var(--r);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: auto;
+  transition: background var(--t-fast);
+}
+button.chip:hover { background: var(--solid); }
+.chip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.back { padding-left: 9px; }
+.pano-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+#render-toggle { margin-left: auto; }
+
+.keyplan {
+  position: absolute;
+  top: calc(var(--sat) + var(--gap) + var(--tap) + 8px);
+  right: var(--gap);
+  margin: 0;
+  padding: 7px;
+  border-radius: 10px;
+  pointer-events: auto;
+}
+.mm-frame { position: relative; line-height: 0; }
+.mm-frame img { height: 112px; width: auto; display: block; border-radius: 4px; }
+.mm-frame svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.mm-dot { fill: var(--ink); stroke: #fff; stroke-width: 1.4; cursor: pointer; transition: fill var(--t-fast); }
+.mm-dot:hover, .mm-dot:focus-visible { fill: var(--accent); outline: none; }
+.mm-cam { fill: var(--accent); stroke: #fff; stroke-width: 1.6; }
+.mm-fov { fill: rgb(200 69 46 / 0.26); }
+
+.strip {
+  position: absolute;
+  left: var(--gap);
+  right: var(--gap);
+  bottom: calc(var(--sab) + var(--gap));
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: 14px;
+  pointer-events: auto;
+}
+.strip li { flex: none; }
+.strip button { position: relative; display: block; width: 104px; border-radius: 9px; overflow: hidden; }
+.strip img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--tint); transition: opacity var(--t); }
+.strip span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 7px 5px;
+  font-size: 11px;
+  line-height: 1.2;
+  color: #fff;
+  text-align: left;
+  background: linear-gradient(transparent, rgb(12 14 32 / 0.62));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.strip button::after { content: ""; position: absolute; inset: 0; border-radius: 9px; box-shadow: inset 0 0 0 0 var(--accent); transition: box-shadow var(--t) var(--ease); }
+.strip button[aria-current="true"]::after { box-shadow: inset 0 0 0 2.5px var(--accent); }
+.strip .img-only span::before { content: "画像　"; opacity: 0.75; }
+
+/* the Blender render of a camera, over everything */
+.render-view {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  background: rgb(242 242 238 / 0.98);
+  display: flex;
+  flex-direction: column;
+  animation: show 0.35s var(--ease) both;
+}
+.render-view img { flex: 1; min-height: 0; width: 100%; object-fit: contain; padding: calc(var(--sat) + 20px) 12px 0; }
+.render-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px calc(var(--sab) + 16px);
+}
+.render-bar p { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+
+/* in a panorama only the picture and its own controls */
+.in-pano .top, .in-pano .dock { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+.in-pano .dock { transform: translateY(8px); }
+.in-pano .rail { opacity: 0; pointer-events: none; }
+.in-pano .sheet { transform: translateY(100%); }
+
+/* ---- while the first model comes in: one quiet line in the middle; the controls come with the model */
+.boot {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease-io);
+}
+.boot p { margin: 0; font-size: 12px; letter-spacing: 0.04em; color: var(--ink-2); font-feature-settings: "tnum"; white-space: nowrap; }
+.boot .bar { width: 160px; }
+.boot.failed p { color: var(--accent); white-space: normal; max-width: 80vw; text-align: center; line-height: 1.6; }
+.boot.failed .bar { display: none; }
+.app:not(.booting) .boot { opacity: 0; }
+#view { transition: opacity 0.9s var(--ease-io), transform 1.2s var(--ease); }
+.booting #view { opacity: 0; transform: scale(1.015); }
+.booting .rail, .booting .dock, .booting .cells, .booting .sheet-body { opacity: 0; pointer-events: none; }
+.rail, .dock, .cells, .sheet-body { transition-property: opacity, transform; }
+.bar { height: 1px; background: var(--line-2); overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); transition: transform 0.2s; }
+
+@keyframes show { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- small phones */
+@media (max-width: 360px) {
+  :root { --gap: 10px; }
+  .tabs button { min-width: 64px; padding: 0 12px; }
+  .seg button { min-width: 48px; padding: 0 12px; }
+  .draw-toggle { padding: 0 9px; }
+  .drawing { padding-right: 9px; }
+  .sheet-head, .sheet-body { padding-left: 16px; padding-right: 16px; }
+}
+
+/* ---- wide screens: the sheet is a card at the left, always open */
+@media (min-width: 900px) {
+  :root { --gap: 16px; --peek: 0px; }
+  .sheet {
+    left: var(--gap);
+    right: auto;
+    top: calc(var(--gap) + var(--tap) + 12px);
+    bottom: auto;
+    width: var(--card);
+    height: auto;
+    max-height: calc(100dvh - var(--gap) * 2 - var(--tap) - 12px);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    transform: none !important;
+    transition: opacity var(--t) var(--ease), transform var(--t) var(--ease);
+  }
+  .in-pano .sheet { opacity: 0; pointer-events: none; }
+  .handle { display: none; }
+  .sheet-head { cursor: default; padding: 18px 22px 16px; touch-action: auto; user-select: text; -webkit-user-select: text; }
+  .sheet h1 { font-size: 30px; }
+  .sheet-body { padding: 0 22px 24px; }
+  .shots { margin: 0; padding: 0; grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; gap: 16px 12px; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .dock { left: calc(var(--card) + var(--gap) * 2); bottom: calc(var(--gap) + 4px); }
+  .hint { left: calc(var(--card) / 2 + var(--gap) + 50%); bottom: calc(var(--gap) * 2 + var(--tap) + 12px); }
+  .in-pano .hint { left: 50%; bottom: calc(var(--gap) + 104px); }
+  .rail { --b-h: calc(var(--gap) * 2 + var(--tap)); }
+  .mm-frame img { height: 168px; }
+  .strip { left: 50%; right: auto; transform: translateX(-50%); max-width: calc(100% - 2 * var(--gap)); }
+  .strip button { width: 128px; }
+  .render-view img { padding: 40px 40px 0; }
+  .render-bar { padding: 16px 40px 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

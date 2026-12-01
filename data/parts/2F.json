@@ -1,0 +1,647 @@
+{
+ "tris": 298150,
+ "objects": 354,
+ "images": 363,
+ "baked": {
+  "2F zone BED-201": 512,
+  "2F zone LDK-201": 512,
+  "2F zone EVHALL": 256,
+  "2F zone DK-202": 512,
+  "2F zone BED-202": 512,
+  "2F fixture KITCHEN-201": 512,
+  "2F fixture BASIN-201": 512,
+  "2F fixture TOILET-201 paper roll": 128,
+  "2F fixture TOILET-202 paper roll": 128,
+  "2F fixture BASIN-202": 512,
+  "2F fixture KITCHEN-202": 512,
+  "2F fixture CLOSET-202": 256,
+  "2F furniture 07 sofa-2": 512,
+  "2F furniture 09 dining-table-4": 256,
+  "ryokan tatami KOAGARI-201": 512,
+  "ryokan kamachi KOAGARI-201": 512,
+  "ryokan tatami KOAGARI-202": 512,
+  "ryokan kamachi KOAGARI-202": 256,
+  "2F opening D201-WASHITSU": 256,
+  "2F opening D201-BED": 128,
+  "2F opening D-201": 128,
+  "2F opening D201-WASH": 128,
+  "2F opening D201-SR": 128,
+  "2F opening D201-WC": 128,
+  "2F opening D202-WA-N": 128,
+  "2F opening D202-WA-W": 128,
+  "2F opening D202-OSHIIRE": 128,
+  "2F opening D-202": 128,
+  "2F opening D202-WASH": 128,
+  "2F opening D202-BED": 128,
+  "2F opening D202-SR": 128,
+  "2F guest KITCHEN-201 run": 256,
+  "2F guest KITCHEN-201 backsplash": 256,
+  "2F guest KITCHEN-202 run": 256,
+  "2F guest KITCHEN-202 backsplash": 256,
+  "2F stage D201-WASHITSU leaf 0": 256,
+  "2F stage D201-WASHITSU leaf 1": 256,
+  "2F stage D201-WASHITSU leaf 2": 256,
+  "2F stage D201-WASHITSU leaf 3": 256,
+  "2F stage D201-WASHITSU casing": 128,
+  "2F stage baseboard": 128,
+  "2F stage D201-BED leaf": 256,
+  "2F stage D201-BED casing": 128,
+  "2F stage baseboard.001": 256,
+  "2F guest BED-201 headboard": 512,
+  "2F stage D-201 casing": 128,
+  "2F stage D-201 door": 256,
+  "2F stage D201-WASH leaf": 256,
+  "2F stage D201-WASH casing": 128,
+  "2F stage baseboard.002": 256,
+  "2F stage W-LDK201-W drape L": 128,
+  "2F stage W-LDK201-W drape R": 128,
+  "2F stage W-LDK201-W sheer": 128,
+  "2F stage rug": 256,
+  "2F stage decor 6 dish-towel": 128,
+  "2F stage decor 7 wall-art": 128,
+  "2F stage decor 8 notice-sheet": 128,
+  "2F stage decor 11 paperback": 128,
+  "2F stage D201-WC leaf": 256,
+  "2F stage D201-WC casing": 128,
+  "2F guest TOILET-201 panel": 128,
+  "2F guest TOILET-201 shelf": 128,
+  "2F guest TOILET-201 stool": 128,
+  "2F stage D202-WA-N leaf 0": 256,
+  "2F stage D202-WA-N leaf 1": 256,
+  "2F stage D202-WA-N casing": 128,
+  "2F stage D202-WA-W leaf 0": 256,
+  "2F stage D202-WA-W leaf 1": 256,
+  "2F stage D202-WA-W casing": 128,
+  "2F stage D202-OSHIIRE casing": 128,
+  "2F stage baseboard.005": 128,
+  "2F stage decor 4 sconce": 128,
+  "2F stage D-202 casing": 128,
+  "2F stage D-202 door": 256,
+  "2F stage D202-WASH leaf": 256,
+  "2F stage D202-WASH casing": 128,
+  "2F stage D202-BED leaf": 256,
+  "2F stage D202-BED casing": 128,
+  "2F stage baseboard.006": 256,
+  "2F stage W-DK202-W drape L": 128,
+  "2F stage W-DK202-W drape R": 128,
+  "2F stage W-DK202-W sheer": 128,
+  "2F stage decor 0 tent-card": 128,
+  "2F stage decor 5 dish-towel": 128,
+  "2F stage decor 7 notice-sheet": 128,
+  "2F stage baseboard.007": 128,
+  "2F stage W-BED202-E drape L": 128,
+  "2F stage W-BED202-E drape R": 128,
+  "2F stage W-BED202-E sheer": 128,
+  "2F guest BED-202 headboard": 256,
+  "2F guest TOILET-202 panel": 256,
+  "2F guest TOILET-202 shelf": 128
+ },
+ "flat": {
+  "alu": [
+   0.4199,
+   0.4246,
+   0.4142
+  ],
+  "Plywoodclair.001": [
+   0.0971,
+   0.0568,
+   0.0356
+  ],
+  "stone #bcb8b0 60x30 @6719,3887": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "hall paint core": [
+   0.4352,
+   0.3737,
+   0.3
+  ],
+  "washer pan": [
+   0.7759,
+   0.7759,
+   0.7454
+  ],
+  "Plywoodclair": [
+   0.0971,
+   0.0568,
+   0.0356
+  ],
+  "rete.001": [
+   0.3592,
+   0.3383,
+   0.2988
+  ],
+  "chrome": [
+   0.8228,
+   0.8228,
+   0.8388
+  ],
+  "shower wall": [
+   0.7991,
+   0.7835,
+   0.7305
+  ],
+  "stone #bcb8b0 60x30 @5987,6299": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "basin": [
+   0.7605,
+   0.7913,
+   0.8069
+  ],
+  "walnut chair": [
+   0.0979,
+   0.0597,
+   0.037
+  ],
+  "shower pan": [
+   0.552,
+   0.5271,
+   0.5029
+  ],
+  "mirror wet": [
+   0.8388,
+   0.855,
+   0.8631
+  ],
+  "walnut": [
+   0.1388,
+   0.0846,
+   0.0563
+  ],
+  "stone #bcb8b0 60x30 @-598,7238": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "Chrome.Vent.001": [
+   0.5137,
+   0.5137,
+   0.5137
+  ],
+  "exterior": [
+   0.5743,
+   0.5454,
+   0.4881
+  ],
+  "Chrome.Vent": [
+   0.5137,
+   0.5137,
+   0.5137
+  ],
+  "stair wood": [
+   0.1279,
+   0.0517,
+   0.0224
+  ],
+  "wallpaper": [
+   0.7921,
+   0.7689,
+   0.7238
+  ],
+  "shower accent": [
+   0.3254,
+   0.2769,
+   0.2216
+  ],
+  "hall paint warm white": [
+   0.688,
+   0.64,
+   0.5625
+  ],
+  "stone #bcb8b0 60x30": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "guest paint #d7d4cd": [
+   0.64,
+   0.6201,
+   0.575
+  ],
+  "rete": [
+   0.3592,
+   0.3383,
+   0.2988
+  ]
+ },
+ "cameras": [
+  {
+   "name": "Cam WASHITSU-201 a",
+   "mode": "2F",
+   "pos": [
+    3.15,
+    4.39,
+    2.45
+   ],
+   "fwd": [
+    -0.8345,
+    0.0,
+    -0.5511
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASHITSU-201 b",
+   "mode": "2F",
+   "pos": [
+    3.15,
+    4.39,
+    0.45
+   ],
+   "fwd": [
+    -0.8094,
+    -0.0,
+    0.5872
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam BED-201 a",
+   "mode": "2F",
+   "pos": [
+    3.75,
+    4.19,
+    2.55
+   ],
+   "fwd": [
+    0.8137,
+    0.0,
+    -0.5812
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam BED-201 b",
+   "mode": "2F",
+   "pos": [
+    5.245,
+    3.99,
+    2.55
+   ],
+   "fwd": [
+    -0.0,
+    0.0,
+    -1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.75,
+   "th": 0.5,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam LDK-201 a",
+   "mode": "2F",
+   "pos": [
+    5.15,
+    4.19,
+    5.55
+   ],
+   "fwd": [
+    -0.8513,
+    0.0,
+    -0.5247
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam LDK-201 b",
+   "mode": "2F",
+   "pos": [
+    4.75,
+    4.19,
+    3.15
+   ],
+   "fwd": [
+    -0.901,
+    0.0,
+    0.4338
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASH-201 a",
+   "mode": "2F",
+   "pos": [
+    6.15,
+    4.44,
+    5.7
+   ],
+   "fwd": [
+    0.493,
+    0.0,
+    -0.87
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.72,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASH-201 sr",
+   "mode": "2F",
+   "pos": [
+    7.15,
+    4.49,
+    3.7
+   ],
+   "fwd": [
+    -0.6731,
+    0.0,
+    -0.7395
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.72,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WC-201 a",
+   "mode": "2F",
+   "pos": [
+    6.08,
+    4.39,
+    6.3
+   ],
+   "fwd": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.67765,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASHITSU-202 a",
+   "mode": "2F",
+   "pos": [
+    2.68,
+    4.39,
+    11.42
+   ],
+   "fwd": [
+    0.7345,
+    0.0,
+    -0.6786
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASHITSU-202 b",
+   "mode": "2F",
+   "pos": [
+    4.8,
+    4.24,
+    9.56
+   ],
+   "fwd": [
+    -0.6993,
+    0.0,
+    0.7148
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": -0.27
+  },
+  {
+   "name": "Cam DK-202 a",
+   "mode": "2F",
+   "pos": [
+    2.35,
+    4.19,
+    8.56
+   ],
+   "fwd": [
+    -0.659,
+    0.0,
+    0.7522
+   ],
+   "up": [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam BED-202 a",
+   "mode": "2F",
+   "pos": [
+    5.78,
+    4.19,
+    8.6
+   ],
+   "fwd": [
+    0.4531,
+    0.0,
+    0.8914
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASH-202 a",
+   "mode": "2F",
+   "pos": [
+    0.6,
+    4.44,
+    8.2
+   ],
+   "fwd": [
+    -0.4679,
+    -0.0,
+    -0.8838
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.72,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam WASH-202 sr",
+   "mode": "2F",
+   "pos": [
+    1.35,
+    4.49,
+    6.65
+   ],
+   "fwd": [
+    -0.6088,
+    0.0,
+    -0.7933
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.72,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam EVHALL stair",
+   "mode": "2F",
+   "pos": [
+    5.4,
+    4.24,
+    7.0
+   ],
+   "fwd": [
+    -0.9999,
+    0.0,
+    -0.0167
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam EVHALL landing",
+   "mode": "2F",
+   "pos": [
+    2.75,
+    5.94,
+    7.75
+   ],
+   "fwd": [
+    0.7788,
+    0.0,
+    -0.6273
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  },
+  {
+   "name": "Cam EVHALL a",
+   "mode": "2F",
+   "pos": [
+    4.72,
+    4.24,
+    6.06
+   ],
+   "fwd": [
+    0.4737,
+    0.0,
+    0.8807
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0
+  }
+ ]
+}

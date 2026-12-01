@@ -1,0 +1,367 @@
+{
+ "tris": 629464,
+ "objects": 738,
+ "images": 340,
+ "baked": {
+  "1F opening D-G-W": 256,
+  "1F opening D-G1": 256,
+  "1F opening D-G2": 256,
+  "1F opening D-G3": 256,
+  "1F opening D-EVMR": 256,
+  "1F opening D-FIRE": 256,
+  "1F opening D-LINEN": 256,
+  "1F opening D-WC": 256,
+  "1F opening D-ROOM": 256,
+  "1F opening D-ENT": 512,
+  "1F opening D-GATE": 256,
+  "1F opening D-GOMI-P": 256,
+  "1F opening D-MB": 256,
+  "1F zone GARAGE": 512,
+  "1F zone EVMR": 256,
+  "1F zone GOMI": 512,
+  "1F zone MB": 128,
+  "1F zone STAIR-HALL": 256,
+  "1F zone EVHALL": 512,
+  "1F zone LOBBY-STEP": 256,
+  "1F zone PORCH": 512,
+  "1F fixture TOILET-1F paper roll": 128,
+  "1F fixture SHOE-LOCKER": 512,
+  "1F fixture LOFT-BED": 512,
+  "2F wall NOTCH-E": 256,
+  "2F wall NOTCH-S": 256,
+  "2F wall EXT-N-1": 256,
+  "2F wall EXT-N-2": 512,
+  "2F wall EXT-N-3": 256,
+  "2F wall EXT-N-4": 512,
+  "2F wall EXT-W-1": 512,
+  "2F wall EXT-W-2": 256,
+  "2F wall EXT-W-3": 512,
+  "2F wall AX-W-2": 256,
+  "2F wall AX-W-3": 256,
+  "2F wall AX-S": 256,
+  "2F wall EXT-W-4": 512,
+  "2F wall EXT-W-5": 256,
+  "2F wall EXT-S": 512,
+  "2F wall EXT-E-2": 512,
+  "2F wall EXT-E-3": 256,
+  "2F wall EXT-E-4": 512,
+  "2F wall EXT-E-6": 256,
+  "2F wall EXT-E-7": 512,
+  "2F wall EXT-E-8": 512,
+  "2F opening D-201": 256,
+  "2F opening D-202": 256,
+  "2F opening D201-WASHITSU": 512,
+  "2F opening D201-BED": 256,
+  "2F opening D201-SR": 256,
+  "2F opening D201-WASH": 256,
+  "2F opening D201-WC": 256,
+  "2F opening D202-SR": 256,
+  "2F opening D202-WASH": 256,
+  "2F opening D202-BED": 256,
+  "2F opening D202-WA-N": 512,
+  "2F opening D202-WA-W": 512,
+  "2F opening D202-OSHIIRE": 512,
+  "2F zone BED-201": 512,
+  "2F zone LDK-201": 512,
+  "2F zone EVHALL": 256,
+  "2F zone DK-202": 512,
+  "2F zone BED-202": 512,
+  "2F fixture TOILET-201 paper roll": 128,
+  "2F fixture TOILET-202 paper roll": 128,
+  "2F fixture CLOSET-202": 512,
+  "2F furniture 01 bed-double": 512,
+  "2F furniture 02 bed-double": 512,
+  "2F furniture 09 dining-table-4": 256,
+  "2F furniture 14 bed-double": 512,
+  "3F wall NOTCH-E": 256,
+  "3F wall NOTCH-S": 256,
+  "3F wall EXT-N": 512,
+  "3F wall EXT-W-1": 512,
+  "3F wall AX-W-2": 256,
+  "3F wall AX-W-3": 256,
+  "3F wall AX-S": 256,
+  "3F wall EXT-W-4": 512,
+  "3F wall EXT-W-5": 256,
+  "3F wall EXT-S": 512,
+  "3F wall EXT-E-2": 512,
+  "3F wall EXT-E-3": 256,
+  "3F wall EXT-E-4": 512,
+  "3F wall EXT-E-6": 256,
+  "3F wall EXT-E-7": 512,
+  "3F wall W302-BAL": 512,
+  "3F opening D-301": 256,
+  "3F opening D-302": 256,
+  "3F opening D301-WASHITSU": 512,
+  "3F opening D301-BED": 256,
+  "3F opening D301-SR": 256,
+  "3F opening D301-WASH": 256,
+  "3F opening D301-WC": 256,
+  "3F opening D302-SR": 256,
+  "3F opening D302-WASH": 256,
+  "3F zone BED-301": 512,
+  "3F zone LDK-301": 512,
+  "3F zone EVHALL": 256,
+  "3F zone DK-302": 512,
+  "3F zone BALCONY-302": 512,
+  "3F low_wall BAL-E": 512,
+  "3F low_wall BAL-S": 256,
+  "3F fixture TOILET-301 paper roll": 128,
+  "3F fixture TOILET-302 paper roll": 128,
+  "3F fixture RACK-302": 512,
+  "3F furniture 01 bed-double": 512,
+  "3F furniture 02 bed-double": 512,
+  "3F furniture 09 dining-table-4": 256,
+  "3F furniture 14 bed-double": 512,
+  "3F furniture 15 bed-double": 512,
+  "4F wall NOTCH-E": 256,
+  "4F wall NOTCH-S": 256,
+  "4F wall EXT-N": 512,
+  "4F wall EXT-W-1": 512,
+  "4F wall AX-W": 512,
+  "4F wall AX-S": 256,
+  "4F wall EXT-W-4": 512,
+  "4F wall EXT-W-5": 256,
+  "4F wall EXT-S": 512,
+  "4F wall EXT-E-2": 512,
+  "4F wall EXT-E-3": 256,
+  "4F wall EXT-E-4": 512,
+  "4F wall EXT-E-6": 256,
+  "4F wall EXT-E-7": 512,
+  "4F wall W402-BAL": 512,
+  "4F opening D-401": 256,
+  "4F opening D-402": 256,
+  "4F opening D401-WASHITSU": 512,
+  "4F opening D401-BED": 256,
+  "4F opening D401-SR": 256,
+  "4F opening D401-WASH": 256,
+  "4F opening D401-WC": 256,
+  "4F opening D402-SR": 256,
+  "4F opening D402-WASH": 256,
+  "4F zone BED-401": 512,
+  "4F zone LDK-401": 512,
+  "4F zone WC-401": 256,
+  "4F zone EVHALL": 256,
+  "4F zone DK-402": 512,
+  "4F zone BALCONY-402": 512,
+  "4F low_wall BAL-E": 512,
+  "4F low_wall BAL-S": 256,
+  "4F fixture TOILET-401 paper roll": 128,
+  "4F fixture TOILET-402 paper roll": 128,
+  "4F fixture RACK-402": 512,
+  "4F furniture 01 bed-double": 512,
+  "4F furniture 02 bed-double": 512,
+  "4F furniture 09 dining-table-4": 256,
+  "4F furniture 14 bed-double": 512,
+  "4F furniture 15 bed-double": 512,
+  "5F wall EXT-N-1": 512,
+  "5F wall EXT-N-2": 512,
+  "5F wall EXT-W-1": 512,
+  "5F wall STAIR-W": 512,
+  "5F wall EXT-W-2": 512,
+  "5F wall EXT-S": 512,
+  "5F wall EXT-E-LDK": 512,
+  "5F wall EXT-E-SR": 512,
+  "5F wall EXT-E-WASH": 512,
+  "5F wall EXT-E-WC": 256,
+  "5F wall EXT-E-EV": 512,
+  "5F wall EV-S-E": 512,
+  "5F opening D-BED": 256,
+  "5F opening D-LDK": 256,
+  "5F opening D-STAIR": 256,
+  "5F opening D-WC": 256,
+  "5F opening D-SR": 256,
+  "5F opening D-WASH": 256,
+  "5F zone BED-501": 512,
+  "5F zone HALL": 256,
+  "5F zone LDK-501": 512,
+  "5F zone ROOFBAL-N": 512,
+  "5F zone ROOFBAL-W": 512,
+  "5F solid BEAM-B": 256,
+  "5F solid BEAM-C": 256,
+  "5F low_wall PARAPET": 512,
+  "5F fixture TOILET-501 paper roll": 128,
+  "skin": 512,
+  "paving": 512,
+  "boxes": 512,
+  "roof": 512,
+  "roof trim": 512
+ },
+ "flat": {
+  "doma_stone": [
+   0.0691,
+   0.0653,
+   0.0618
+  ],
+  "ext intercom": [
+   0.3244,
+   0.2885,
+   0.2632
+  ],
+  "stone #bcb8b0 60x30 @-598,7238": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "ext pipe_grey": [
+   0.3244,
+   0.329,
+   0.3152
+  ],
+  "plaster": [
+   0.7923,
+   0.7691,
+   0.7239
+  ],
+  "stone #bcb8b0 60x30 @5987,6299": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "mirror wet": [
+   0.8388,
+   0.855,
+   0.8631
+  ],
+  "cushion #d9d5cc": [
+   0.6853,
+   0.6571,
+   0.5962
+  ],
+  "ext gate_infill": [
+   0.5604,
+   0.523,
+   0.487
+  ],
+  "ext pink_dark": [
+   0.4705,
+   0.1126,
+   0.1421
+  ],
+  "ext red1f": [
+   0.3201,
+   0.0543,
+   0.0366
+  ],
+  "stone #bcb8b0 60x30": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "ext door_red": [
+   0.3777,
+   0.0547,
+   0.0425
+  ],
+  "shower wall": [
+   0.7991,
+   0.7835,
+   0.7305
+  ],
+  "ext pipe_red": [
+   0.2632,
+   0.0425,
+   0.0274
+  ],
+  "cushion #bcb2a5": [
+   0.4971,
+   0.4401,
+   0.3719
+  ],
+  "ext red": [
+   0.3777,
+   0.0547,
+   0.0425
+  ],
+  "alu": [
+   0.4199,
+   0.4246,
+   0.4142
+  ],
+  "ext column": [
+   0.4469,
+   0.4469,
+   0.4249
+  ],
+  "ext metal": [
+   0.487,
+   0.4753,
+   0.4249
+  ],
+  "basin": [
+   0.7605,
+   0.7913,
+   0.8069
+  ],
+  "stone #bcb8b0 60x30 @-600,7239": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "ext post_green": [
+   0.0195,
+   0.0345,
+   0.0232
+  ],
+  "stone #bcb8b0 60x30 @6719,3887": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "shower pan": [
+   0.552,
+   0.5271,
+   0.5029
+  ],
+  "washer pan": [
+   0.7759,
+   0.7759,
+   0.7454
+  ],
+  "cushion #a59d91": [
+   0.3723,
+   0.3336,
+   0.2801
+  ],
+  "ext black_steel": [
+   0.0117,
+   0.0117,
+   0.013
+  ],
+  "ext lamp": [
+   0.6965,
+   0.675,
+   0.5797
+  ],
+  "walnut": [
+   0.1388,
+   0.0846,
+   0.0563
+  ],
+  "ext silver_box": [
+   0.487,
+   0.4753,
+   0.4249
+  ],
+  "stone #bcb8b0 60x30 @-598,7239": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "shower accent": [
+   0.3254,
+   0.2769,
+   0.2216
+  ],
+  "stone #bcb8b0 60x30 @6718,3887": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "chrome": [
+   0.8228,
+   0.8228,
+   0.8388
+  ]
+ },
+ "cameras": []
+}

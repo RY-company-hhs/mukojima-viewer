@@ -430,14 +430,16 @@ button {
 .hint.gone { opacity: 0; transform: translate(-50%, 6px); }
 .in-pano .hint { bottom: calc(var(--sab) + var(--gap) + 92px); }
 
-/* the map's source in its corner, folded into an i as maps do on small screens: a tap opens it */
+/* the map's source in its corner, folded into an i as maps do on small screens: a tap opens it above the i, clear of
+   the view buttons beside it */
 .credit {
   position: absolute;
   z-index: 2;
   right: var(--gap);
   bottom: calc(var(--sab) + var(--peek) + var(--gap));
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 4px;
 }
 .credit[hidden] { display: none; }
@@ -457,7 +459,7 @@ button {
 .credit.open .credit-i { color: var(--ink); }
 #credit-link {
   display: none;
-  max-width: calc(50vw - 84px);  /* beside the view buttons centred on a phone: a long source goes onto two lines */
+  max-width: calc(50vw - 84px);  /* within the room right of the view buttons centred on a phone: two lines there */
   padding: 1px 6px;
   border-radius: 4px;
   font-size: 10px;

@@ -2154,9 +2154,12 @@ for (const m of models.filter((m) => m.modes.includes(LANDMARK))) {
   fetchModel(m, () => {}).then((root) => addModel(m, root)).then(show).catch((e) => console.warn('landmark', e));
 }
 
-// names that would overlap: the one drawn later steps back, once the view has settled; a place name also where it
-// would lie on the building, under the page's controls or across the screen's edge
+// names that would overlap: the one drawn later steps back, a place name also where it would lie on the building,
+// under the page's controls or across the screen's edge; judged while the view moves (every DECLUTTER_EVERY ms: the
+// view glides on for a second or more after a drag) and once more when it has settled
+const DECLUTTER_EVERY = 200;
 let settle = 0;
+let decluttered = 0;
 const corner = new V3();
 const CONTROLS = ['.tabs', '.tools', '#storeys', '#dock', '#hint', '#panel', '#credit'];
 function declutter() {
@@ -2209,7 +2212,13 @@ renderer.setAnimationLoop((now) => {
     labelRenderer.render(state.mode === STACK ? stackScene : scene, camera);
     turnNames();
     clearTimeout(settle);
-    if (state.mode !== STACK) settle = setTimeout(declutter, 120);
+    if (state.mode !== STACK) {
+      settle = setTimeout(declutter, 120);
+      if (now - decluttered > DECLUTTER_EVERY) {
+        decluttered = now;
+        declutter();
+      }
+    }
     if (north) {
       camera.getWorldDirection(look).setY(0);
       const a = Math.atan2(look.x, -look.z) - Math.atan2(north.x, -north.z);

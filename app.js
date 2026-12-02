@@ -1,6 +1,6 @@
 // Web viewer for an archviz building: the building from outside (外観), its floors opened into a stack of sheets
 // (間取り), each floor cut open, the floor's drawing laid over it, and the delivery cameras as 360° panoramas.
-// Reads data/site.json (written by scripts/build.py) and the GLBs it lists; nothing project-specific lives here.
+// Reads data/site.json (written by build.py) and the GLBs it lists; nothing project-specific lives here.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
@@ -28,7 +28,6 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 const V = (a) => new THREE.Vector3(...a);
 const V3 = THREE.Vector3;
 const UP = new V3(0, 1, 0);
-const TAGS = { landing: '踊り場', stair: '階段', sr: 'シャワー室' };  // camera tags the archviz plugin uses
 const EXTERIOR = 'exterior';
 const STACK = 'stack';  // the floors opened into a stack of sheets
 const FOV = 35;
@@ -341,7 +340,7 @@ function batch(root) {
     Object.assign(one, { castShadow: list[0].castShadow, receiveShadow: list[0].receiveShadow,
       renderOrder: list[0].renderOrder, matrixAutoUpdate: false });
     one.matrix.copy(g.matrixWorld).invert();  // the geometry is in world space
-    // what it was made of, for the checks (scripts/check_views.py finds an object by its name)
+    // what it was made of, for the checks (check_views.py finds an object by its name)
     one.userData.parts = list.map((o) => {
       if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
       return [o.name, o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)];
@@ -433,7 +432,7 @@ const MAP = {
   ],
   nameFade: [420, 600],  // m from the building where the names start fading and where they are left out
 };
-const INK_HEX = '#20264f';
+const INK_HEX = css.getPropertyValue('--ink').trim();
 const mapScene = new THREE.Scene();
 const places = [];  // the place names' labels, the ones that keep their place first
 let mapReady = false;
@@ -954,7 +953,8 @@ function viewsFor(mode) {
   const seen = {};
   for (const v of cams) {
     let label = v.label;
-    if (TAGS[v.tag]) label += ` ${TAGS[v.tag]}`;
+    const tag = data.camera_tags?.[v.tag];
+    if (tag) label += ` ${tag}`;
     else if (count[v.label] > 1) { seen[v.label] = (seen[v.label] || 0) + 1; label += ` ${seen[v.label]}`; }
     list.push({ ...v, id: v.name, label });
   }

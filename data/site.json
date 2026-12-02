@@ -806,8 +806,8 @@
  "models": [
   {
    "file": "models/exterior.glb",
-   "bytes": 9025456,
-   "v": "cf7ab13f84",
+   "bytes": 9487656,
+   "v": "9bed5b20e7",
    "modes": [
     "1F",
     "2F",
@@ -859,8 +859,8 @@
   },
   {
    "file": "models/5F.glb",
-   "bytes": 4440792,
-   "v": "4bf2c21d93",
+   "bytes": 4478248,
+   "v": "08f67f7a50",
    "modes": [
     "5F"
    ]
@@ -3433,7 +3433,7 @@
     "dir": "pano/5F/Cam_BED-501_a",
     "cols": 4,
     "rows": 2,
-    "v": "2905b61d71",
+    "v": "5754d9b079",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3472,7 +3472,7 @@
     "dir": "pano/5F/Cam_BED-501_b",
     "cols": 4,
     "rows": 2,
-    "v": "ebdaf56c46",
+    "v": "03d6caea80",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3511,7 +3511,7 @@
     "dir": "pano/5F/Cam_LDK-501_a",
     "cols": 4,
     "rows": 2,
-    "v": "240ea8825c",
+    "v": "40f339b739",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3550,7 +3550,7 @@
     "dir": "pano/5F/Cam_LDK-501_b",
     "cols": 4,
     "rows": 2,
-    "v": "6d20d8b18f",
+    "v": "d19745649b",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3745,7 +3745,7 @@
     "dir": "pano/5F/Cam_ROOFBAL-N_a",
     "cols": 4,
     "rows": 2,
-    "v": "1434cae1c5",
+    "v": "905a865c6f",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3784,7 +3784,7 @@
     "dir": "pano/5F/Cam_ROOFBAL-N_b",
     "cols": 4,
     "rows": 2,
-    "v": "512481e371",
+    "v": "c88702df52",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3823,7 +3823,7 @@
     "dir": "pano/5F/Cam_ROOFBAL-W_a",
     "cols": 4,
     "rows": 2,
-    "v": "cf8442e03a",
+    "v": "946a3070ce",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -4779,6 +4779,11 @@
    ]
   }
  ],
+ "camera_tags": {
+  "landing": "踊り場",
+  "stair": "階段",
+  "sr": "シャワー室"
+ },
  "north": [
   -0.7624,
   0.0,

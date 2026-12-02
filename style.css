@@ -430,12 +430,33 @@ button {
 .hint.gone { opacity: 0; transform: translate(-50%, 6px); }
 .in-pano .hint { bottom: calc(var(--sab) + var(--gap) + 92px); }
 
-/* the map's source, in its corner as maps credit theirs */
+/* the map's source in its corner, folded into an i as maps do on small screens: a tap opens it */
 .credit {
   position: absolute;
   z-index: 2;
   right: var(--gap);
   bottom: calc(var(--sab) + var(--peek) + var(--gap));
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.credit[hidden] { display: none; }
+.credit-i {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid rgb(32 38 79 / 0.12);
+  border-radius: 50%;
+  background: rgb(251 251 248 / 0.85);
+  color: var(--ink-3);
+  font: italic 600 12px/18px Georgia, serif;
+  cursor: pointer;
+}
+.credit-i::before { content: ""; position: absolute; inset: -12px; }  /* a finger's size */
+.credit.open .credit-i { color: var(--ink); }
+#credit-link {
+  display: none;
   max-width: calc(50vw - 84px);  /* beside the view buttons centred on a phone: a long source goes onto two lines */
   padding: 1px 6px;
   border-radius: 4px;
@@ -444,11 +465,11 @@ button {
   text-align: right;
   word-break: keep-all;  /* only where the source gives a break */
   color: var(--ink-3);
-  background: rgb(251 251 248 / 0.75);
+  background: rgb(251 251 248 / 0.85);
   text-decoration: none;
 }
-.credit:hover { color: var(--ink); }
-.credit[hidden] { display: none; }
+.credit.open #credit-link { display: block; }
+#credit-link:hover { color: var(--ink); }
 .in-pano .credit { opacity: 0; pointer-events: none; }
 
 /* ---- the sheet: on a phone it lies along the bottom, its head always in sight */

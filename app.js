@@ -11,7 +11,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Every material is two-sided (Blender renders both sides) and models have faces turned away from where they are seen.
 // The lighting turns such a face round, the sun's shadow lookup does not: its offset along the normal (normalBias)
@@ -61,6 +61,13 @@ try {
   fail(`読み込めませんでした：${e.message}。ページを再読み込みしてください。`);
   throw e;
 }
+// the map's tiles (kept with the site by build.py) are on their way while the model comes; drawn once it is in
+const mapTiles = data.geo && data.map ? Promise.allSettled(data.map.tiles.map(([x, y]) =>
+  fetch(`map/${data.map.z}_${x}_${y}.pbf?v=${data.map.v}`).then(async (r) => {
+    if (!r.ok) throw new Error(`${r.status}`);
+    const body = data.map.gzip ? r.body.pipeThrough(new DecompressionStream('gzip')) : r.body;
+    return { x, y, layers: readTile(new Uint8Array(await new Response(body).arrayBuffer())) };
+  }))) : null;
 document.title = data.title;
 // m above a floor: a floor seen from above is cut there, like the plugin's plan renders. A floor's own model comes cut
 // and closed (build.py); the rest (the skin, the white models) is clipped just above that, so the two never meet
@@ -153,7 +160,10 @@ controls.dampingFactor = 0.1;
 controls.screenSpacePanning = true;
 
 // post: ambient occlusion where it pays (not on phones, not over the cut plan: its caps would hide the floor)
-const target = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4, stencilBuffer: true });
+// the depth and stencil stay in the multisampled buffer: no pass after the scene reads them, and copying them out at
+// every pass costs more than the scene (resolving stencil is slow on Direct3D, three.js #27799)
+const target = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4, stencilBuffer: true,
+  resolveDepthBuffer: false, resolveStencilBuffer: false });
 const composer = new EffectComposer(renderer, target);
 composer.setPixelRatio(Math.min(devicePixelRatio, 2));
 composer.setSize(W, H);
@@ -166,17 +176,20 @@ gtao.normalMaterial.side = THREE.DoubleSide;
 gtao.normalMaterial.clippingPlanes = [];  // set to the models' planes below: what is cut away occludes nothing
 gtao.blendIntensity = 0.85;
 composer.addPass(gtao);
-// white balance in scene-linear light, before the tone mapping, as Blender's view settings do
-const wb = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, gain: { value: new V3(1, 1, 1) } },
-  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: 'uniform sampler2D tDiffuse; uniform vec3 gain; varying vec2 vUv;' +
-    'void main() { vec4 c = texture2D(tDiffuse, vUv); gl_FragColor = vec4(c.rgb * gain, c.a); }',
-});
-composer.addPass(wb);
 const outputPass = new OutputPass();
 // over what is already on the screen (the map): the picture comes premultiplied (its background cleared to nothing)
 Object.assign(outputPass.material, { transparent: true, premultipliedAlpha: true });
+// white balance in scene-linear light, before the tone mapping, as Blender's view settings do: in the output pass
+// itself (a pass of its own would cost a whole picture more)
+const wb = { uniforms: { gain: { value: new V3(1, 1, 1) } } };
+{
+  const read = 'gl_FragColor = texture2D( tDiffuse, vUv );';
+  const m = outputPass.material;
+  if (!m.fragmentShader.includes(read)) console.warn('three.js OutputShader changed: no white balance');
+  m.fragmentShader = m.fragmentShader.replace('uniform sampler2D tDiffuse;', 'uniform sampler2D tDiffuse; uniform vec3 gain;')
+    .replace(read, `${read} gl_FragColor.rgb *= gain;`);
+  outputPass.uniforms.gain = wb.uniforms.gain;
+}
 composer.addPass(outputPass);
 function kelvin(t) {  // a black body's colour, linear RGB (Tanner Helland's fit)
   const k = t / 100;
@@ -273,6 +286,8 @@ async function addModel(m, root) {
       o.receiveShadow = true;
     }
   });
+  batch(root);
+  for (const n of mine.get(EXTERIOR) || []) n.userData.box = new THREE.Box3().setFromObject(n);  // see show()
   for (const [g, nodes] of mine) {
     const b = boxes.get(g) || new THREE.Box3();
     nodes.forEach((n) => b.expandByObject(n));
@@ -283,7 +298,7 @@ async function addModel(m, root) {
     root.traverse((o) => {
       if (!o.userData.cap) return;
       o.traverse((c) => {
-        if (!c.isMesh || c.userData.stencil) return;
+        if (!c.isMesh || c.userData.stencil || c.userData.merged) return;
         for (const mat of [stencilBack, stencilFront]) {
           const s = new THREE.Mesh(c.geometry, mat);
           s.userData.stencil = true;
@@ -297,6 +312,59 @@ async function addModel(m, root) {
     });
   }
   m.root = root;
+}
+
+// The meshes of one group that share a material are drawn as one: a model comes as hundreds of objects, and every
+// draw costs the processor (a phone's above all) whatever its size. Their geometry is copied into one, in world space,
+// unchanged. Left as they are: the whole building's own pieces (a floor's view leaves out the ones wholly outside it),
+// see-through ones (drawn in order of their distance), the landmarks. A merged mesh hangs under the group's node of
+// its first object (show() sets that node's visibility; a cap's stencils are made under it)
+function batch(root) {
+  root.updateMatrixWorld(true);
+  const buckets = new Map();
+  root.traverse((o) => {
+    if (!o.isMesh || o.material.transparent) return;
+    let g = o;
+    while (g && !g.userData.site_group) g = g.parent;
+    if (!g || g.userData.site_group === EXTERIOR || g.userData.site_group === LANDMARK) return;
+    const geo = o.geometry;
+    const attrs = Object.entries(geo.attributes);
+    if (attrs.some(([, a]) => a.isInterleavedBufferAttribute) || Object.keys(geo.morphAttributes).length) return;
+    const key = [g.userData.site_group, !!g.userData.cap, o.material.uuid, o.castShadow, o.receiveShadow, o.renderOrder,
+      !!geo.index, ...attrs.map(([k, a]) => `${k}:${a.itemSize}:${a.array.constructor.name}:${a.normalized}`).sort()].join('|');
+    if (!buckets.has(key)) buckets.set(key, { g, list: [] });
+    buckets.get(key).list.push(o);
+  });
+  for (const { g, list } of buckets.values()) {
+    if (list.length < 2) continue;
+    const one = new THREE.Mesh(mergeGeometries(list.map(inWorld)), list[0].material);
+    Object.assign(one, { castShadow: list[0].castShadow, receiveShadow: list[0].receiveShadow,
+      renderOrder: list[0].renderOrder, matrixAutoUpdate: false });
+    one.matrix.copy(g.matrixWorld).invert();  // the geometry is in world space
+    // what it was made of, for the checks (scripts/check_views.py finds an object by its name)
+    one.userData.parts = list.map((o) => {
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      return [o.name, o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)];
+    });
+    // the merged ones stay where they are, empty and on a layer nothing draws: their children (and the merged mesh,
+    // when the node is one of them) are drawn as before
+    for (const o of list) {
+      o.geometry = EMPTY;
+      o.layers.set(31);
+      o.userData.merged = true;
+    }
+    g.add(one);
+  }
+  root.updateMatrixWorld(true);
+}
+const EMPTY = new THREE.BufferGeometry();
+function inWorld(o) {  // a copy of o's geometry in world space, its faces still turned the way they were drawn
+  const geo = o.geometry.clone().applyMatrix4(o.matrixWorld);
+  if (o.matrixWorld.determinant() < 0 && geo.index) {  // mirrored: the renderer turned its faces; now the copy does
+    const ix = geo.index.array;
+    for (let i = 0; i < ix.length; i += 3) [ix[i + 1], ix[i + 2]] = [ix[i + 2], ix[i + 1]];
+  }
+  return geo;
 }
 
 {
@@ -337,14 +405,14 @@ const span = extent.length() * 0.62;
 Object.assign(sc, { left: -span, right: span, top: span, bottom: -span, near: 0.5, far: extent.length() * 4 });
 sc.updateProjectionMatrix();
 
-// ---- the map under the whole building, drawn here from GSI's vector tiles (国土地理院最適化ベクトルタイル, read live
-// from GSI and credited on the page): the land a light tint, the roads white at their width, water blue, the railways,
-// the buildings' footprints and the road edges in ink; sharp however near. Laid by where the scene's origin lies
+// ---- the map under the whole building, drawn here from GSI's vector tiles (国土地理院最適化ベクトルタイル, the tiles
+// round the building kept with the site, credited on the page): the land a light tint, the roads white at their
+// width, water blue, the railways, the buildings' footprints and the road edges in ink; sharp however near. Laid by
+// where the scene's origin lies
 // (data.geo), turned to north, fading out round the building. It is drawn first, straight to the screen, so it keeps
 // its own colours (no tone mapping); the scene goes over it, the building's shadow on it. The place names are labels
 // over it (placeNames)
 const MAP = {
-  tiles: 'https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/{z}/{x}/{y}.pbf', z: 16,
   // m from the building where a layer starts fading and where it is gone: the buildings and road edges close round,
   // the land, roads and water further, so a river or a main road nearby still shows
   near: [200, 450], wide: [260, 620],
@@ -390,23 +458,12 @@ function mapMaterial(color, alpha, [r0, r1], ref) {  // a flat colour, faded out
 }
 async function loadMap() {
   const { lat, lon, m_lat, m_lon } = data.geo;
-  const n = 2 ** MAP.z;
+  const n = 2 ** data.map.z;
   const lonOf = (x) => (x / n) * 360 - 180;
   const latOf = (y) => THREE.MathUtils.radToDeg(Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))));
   const east = new V3(-north.z, 0, north.x);
   const cE = center.dot(east), cN = center.dot(north);  // the building's middle, m east and north of the origin
-  const cLat = lat + cN / m_lat, cLon = lon + cE / m_lon;
-  const tx = (lo) => Math.floor(((lo + 180) / 360) * n);
-  const ty = (la) => Math.floor(((1 - Math.asinh(Math.tan(rad(la))) / Math.PI) / 2) * n);
-  const cells = [];
-  const R = MAP.wide[1];
-  for (let y = ty(cLat + R / m_lat); y <= ty(cLat - R / m_lat); y++) {
-    for (let x = tx(cLon - R / m_lon); x <= tx(cLon + R / m_lon); x++) cells.push([x, y]);
-  }
-  const got = await Promise.allSettled(cells.map(([x, y]) =>
-    fetch(MAP.tiles.replace('{z}', MAP.z).replace('{x}', x).replace('{y}', y))
-      .then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.arrayBuffer(); })
-      .then((b) => ({ x, y, layers: readTile(new Uint8Array(b)) }))));
+  const got = await mapTiles;
   const missing = got.filter((r) => r.status === 'rejected').length;
   if (missing === got.length) throw new Error('no tile came');
   if (missing) console.warn(`map: ${missing} of ${got.length} tiles missing`);
@@ -471,7 +528,7 @@ async function loadMap() {
   if (edges.length) add(lines(edges), mapMaterial(INK_HEX, 0.22, MAP.near), 5, THREE.LineSegments);
   placeNames(names, platforms, new THREE.Vector2(cE, cN), toScene);
   mapReady = true;
-  Object.assign($('credit'), { textContent: MAP.credit, href: MAP.link });
+  Object.assign($('credit-link'), { textContent: MAP.credit, href: MAP.link });
   show();
   animate(500, (k) => { mapFade.value = easeIO(k); });
 }
@@ -992,11 +1049,14 @@ function show() {
   // that floor, its own model once it is there (the white one until then), with the building's skin from its slab
   // up to the cut; the landmarks with the whole building only
   const mine = ready(m);
+  // a floor's band, between the clipping planes: a piece of the skin wholly outside it would be clipped away whole
+  const lo = f ? (boxes.get(m)?.min.y ?? f.elev - 0.3) - 0.005 : 0, hi = f ? f.elev + CLIP_AT : 0;
+  const inBand = (n) => !n.userData.box || (n.userData.box.max.y > lo && n.userData.box.min.y < hi);
   for (const [g, nodes] of groups) {
     for (const n of nodes) {
       n.visible = g === LANDMARK ? m === EXTERIOR
         : m === EXTERIOR ? n.userData.base
-        : g === EXTERIOR ? !!f
+        : g === EXTERIOR ? !!f && inBand(n)
         : g === m ? (n.userData.base ? !mine : true)
         : false;
     }
@@ -1010,8 +1070,8 @@ function show() {
     shadowFor = key;
   }
   if (f) {
-    clipTop.constant = f.elev + CLIP_AT;
-    clipBottom.constant = -((boxes.get(m)?.min.y ?? f.elev - 0.3) - 0.005);
+    clipTop.constant = hi;
+    clipBottom.constant = -lo;
   } else {
     clipTop.constant = clipBottom.constant = 1e5;
   }
@@ -2032,6 +2092,7 @@ $('compass').addEventListener('click', () => {  // north to the top of the scree
   state.moved = true;
 });
 $('labels-toggle').addEventListener('click', () => { state.labels = !state.labels; show(); renderUi(); });
+$('credit-i').addEventListener('click', () => $('credit-i').setAttribute('aria-expanded', $('credit').classList.toggle('open')));
 $('render-toggle').addEventListener('click', () => { if (state.view && state.view.img) openRender(state.view); });
 $('render-close').addEventListener('click', closeRender);
 $('pano-back').addEventListener('click', panoBack);
@@ -2088,7 +2149,7 @@ if (new URLSearchParams(location.search).has('debug')) {  // for checking agains
 // the model is in: it comes up out of the paper (a fade, nothing else to draw) and the controls come with it
 $('app').classList.remove('booting');
 panelEnter();
-if (data.geo && north) loadMap().catch((e) => console.warn('map', e));
+if (mapTiles && north) loadMap().catch((e) => console.warn('map', e));
 for (const m of models.filter((m) => m.modes.includes(LANDMARK))) {
   fetchModel(m, () => {}).then((root) => addModel(m, root)).then(show).catch((e) => console.warn('landmark', e));
 }

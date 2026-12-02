@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=4beb09e034">
+<link rel="stylesheet" href="style.css?v=983dfbda4a">
 <script type="importmap">
 {"imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -66,7 +66,10 @@
   </div>
 
   <p class="hint" id="hint"></p>
-  <a class="credit" id="credit" target="_blank" rel="noopener" hidden></a>
+  <div class="credit" id="credit" hidden>
+    <a id="credit-link" target="_blank" rel="noopener"></a>
+    <button type="button" class="credit-i" id="credit-i" aria-label="地図の出典" aria-expanded="false">i</button>
+  </div>
 
   <div class="pano-ui" id="pano-ui" hidden>
     <div class="pano-top">
@@ -120,6 +123,6 @@
   </section>
 </div>
 
-<script type="module" src="app.js?v=c870143b73"></script>
+<script type="module" src="app.js?v=281d6a3dc1"></script>
 </body>
 </html>

@@ -1257,6 +1257,8 @@ canvas.addEventListener('wheel', (e) => {
   freeFrame();
   zoomPano(state.fov * Math.exp(e.deltaY * 0.0012));
 }, { passive: false });
+// iOS Safari zooms the whole page on a pinch over the controls; the view's own pinch comes by pointers and stays
+for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, (e) => e.preventDefault());
 
 function pickSheet(e) {
   const r = canvas.getBoundingClientRect();

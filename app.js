@@ -176,6 +176,9 @@ gtao.normalMaterial.clippingPlanes = [];  // set to the models' planes below: wh
 gtao.blendIntensity = 0.85;
 composer.addPass(gtao);
 const outputPass = new OutputPass();
+// it draws onto the screen: no swap after it, so with no pass between (a phone: no GTAO) the scene keeps to one of the
+// two buffers and the other is never made
+outputPass.needsSwap = false;
 // over what is already on the screen (the map): the picture comes premultiplied (its background cleared to nothing)
 Object.assign(outputPass.material, { transparent: true, premultipliedAlpha: true });
 // white balance in scene-linear light, before the tone mapping, as Blender's view settings do: in the output pass
@@ -224,7 +227,10 @@ function clipMaterial(m) {
 // ---- the models. The page waits only for the exterior part: the building's skin and every floor as a white model.
 // A floor's own model (furnished) is fetched when that floor is opened (or pointed at in the stack); until it is there
 // the white model stands in for it. The model is only seen from outside and from above: a delivery camera shows its
-// panorama, never the model from where it stands
+// panorama, never the model from where it stands. A phone keeps one floor's own model, the floor last picked, and
+// fetches one at a time: furnished floors held or decoded side by side take more memory than a phone's browser lets
+// a page have, and it reloads the page
+const ONE_FLOOR = touch;
 const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
 const loader = new GLTFLoader().setDRACOLoader(draco);
 // a part of the group "landmark" (a far-off tower to tell the way by) is seen in the exterior only, out beyond the
@@ -1664,7 +1670,7 @@ function setHover(name) {
   clearTimeout(prefetch);
   if (name && state.mode === STACK) {
     prefetch = setTimeout(() => {  // the floor opens with its drawing over it: both on their way
-      needModel(name);
+      if (!ONE_FLOOR) needModel(name);  // a phone keeps only the floor picked
       if (floors.get(name).drawing) drawingTex(floors.get(name), BIG);
     }, 250);
   }
@@ -1715,36 +1721,84 @@ function pickFloor(name) {
   else if (name !== state.mode) goFloor(name);
 }
 
-// a floor's own model, fetched once, on the first visit; the view changes over to it when it arrives
+// a floor's own model, fetched on the first visit; the view changes over to it when it arrives. On a phone (ONE_FLOOR)
+// the floor picked last is the one kept: the one before goes once the frame that still shows it has been held (goTo()
+// holds it after this), and a floor picked while another is on its way waits for it
+let wanted = null;  // ONE_FLOOR: the model of the floor picked last
 function needModel(mode) {
   const m = own(mode);
-  if (!m || m.root || m.job) return;
-  m.got = 0;
-  m.failed = false;
+  if (!m) return;
+  if (ONE_FLOOR) {
+    wanted = m;
+    requestAnimationFrame(dropOthers);
+  }
+  if (!m.root && !m.job) {  // not yet, or picked again after a failure: fetched again
+    m.failed = false;
+    m.got = 0;
+  }
+  startModel(m);
+}
+function startModel(m) {
+  if (m.root || m.job || (ONE_FLOOR && models.some((o) => o.job))) return;
   m.job = fetchModel(m, (b) => { m.got = b; fetchStatus(); })
-    .then((root) => addModel(m, root))
-    .then(() => {
-      m.job = null;
+    .then(async (root) => {
+      if (ONE_FLOOR && m !== wanted) { free(root); return; }  // another floor was picked while it came
+      await addModel(m, root);
       const here = m.modes.includes(state.mode);
       if (here && !pano.view && !reduceMotion && !camAnim) { hold(); show(); release(); } else show();
-      fetchStatus();
     })
     .catch((e) => {
-      m.job = null;
       m.failed = true;
       console.warn(e);
+    })
+    .finally(() => {
+      m.job = null;
       fetchStatus();
+      if (ONE_FLOOR && !wanted.root && !wanted.failed) startModel(wanted);  // the floor waiting its turn
     });
   fetchStatus();
+}
+function dropOthers() {
+  for (const f of data.floors) {
+    const m = own(f.name);
+    if (m?.root && m !== wanted) dropModel(m);
+  }
+  state.dirty = true;
+}
+function dropModel(m) {
+  const mine = new Set();
+  m.root.traverse((o) => mine.add(o));
+  for (const nodes of groups.values()) {
+    for (let i = nodes.length - 1; i >= 0; i--) if (mine.has(nodes[i])) nodes.splice(i, 1);
+  }
+  scene.remove(m.root);
+  free(m.root);
+  m.root = null;
+}
+// everything a floor's own model holds: no other model shares it (each load makes its own textures) but the section
+// fill and the merged meshes' empty stand-in; the pictures decoded for its textures are closed too
+function free(root) {
+  const geos = new Set(), mats = new Set(), texs = new Set();
+  root.traverse((o) => {
+    if (o.geometry && o.geometry !== EMPTY) geos.add(o.geometry);
+    for (const x of o.material ? [].concat(o.material) : []) if (x !== sectionFill) mats.add(x);
+  });
+  for (const x of mats) for (const v of Object.values(x)) if (v?.isTexture) texs.add(v);
+  geos.forEach((g) => g.dispose());
+  mats.forEach((x) => x.dispose());
+  for (const t of texs) {
+    t.dispose();
+    t.source.data?.close?.();  // an ImageBitmap (GLTFLoader's on most browsers); a picture element is left to the browser
+  }
 }
 
 function fetchStatus() {
   const m = own(state.mode);
-  const on = !!m && !m.root && (!!m.job || m.failed) && !pano.view;
+  const on = !!m && !m.root && (!!m.job || m.failed || m === wanted) && !pano.view;  // the wanted one may be waiting
   $('fetch').hidden = !on;
   if (!on) return;
-  $('fetch').classList.toggle('failed', !m.job);
-  if (m.job) {
+  $('fetch').classList.toggle('failed', m.failed);
+  if (!m.failed) {
     $('fetch-bar').style.transform = `scaleX(${Math.min(1, m.got / m.bytes)})`;
     $('fetch-text').textContent = `内装・家具を読み込んでいます　${(m.got / 1e6).toFixed(1)} / ${(m.bytes / 1e6).toFixed(1)} MB`;
   } else {
@@ -2142,8 +2196,8 @@ state.ready = true;
 renderUi();
 document.fonts?.ready.then(() => renderUi());  // the sliding marks measure the buttons in their own font
 if (new URLSearchParams(location.search).has('debug')) {  // for checking against the renders, not used by the page
-  window.viewer = { THREE, scene, stackScene, renderer, camera, controls, state, wb, gtao, pano, models, sheets, setMode,
-    goTo, viewsFor, draw, setBlend, toStack, enterFloor, setSheet,
+  window.viewer = { THREE, scene, stackScene, renderer, composer, camera, controls, state, wb, gtao, pano, models, sheets,
+    setMode, goTo, viewsFor, draw, setBlend, toStack, enterFloor, setSheet,
     capture: () => { draw(); return new Promise((ok) => renderer.domElement.toBlob(ok, 'image/png')); } };
 }
 // the model is in: it comes up out of the paper (a fade, nothing else to draw) and the controls come with it

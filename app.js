@@ -857,7 +857,7 @@ const raycaster = new THREE.Raycaster();
     el.className = 'sheet-tag';
     el.innerHTML = `<span><b></b><small></small></span>`;
     el.querySelector('b').textContent = f.name;
-    el.querySelector('small').textContent = f.staged ? '内装・家具' : '躯体のみ';
+    el.querySelector('small').textContent = f.staged ? '' : '躯体のみ';  // a furnished floor says nothing
     el.setAttribute('aria-label', `${f.name}を開く`);
     el.addEventListener('click', () => enterFloor(f.name));
     el.addEventListener('pointerenter', () => setHover(f.name));
@@ -1181,7 +1181,11 @@ function openPano(view) {
         }).catch((e) => console.warn('pano tile', e));
       }
     }
-  }).catch((e) => { console.warn('pano', e); release(); });
+  }).catch((e) => {
+    console.warn('pano', e);
+    release();
+    if (pano.job === job) panoBack();  // no panorama to show: back to the view it was opened from
+  });
 }
 
 function closePano() {
@@ -1721,6 +1725,7 @@ function setMode(mode) {  // for the checks (?debug) and any caller: no waiting 
 function pickFloor(name) {
   if (state.mode === STACK) enterFloor(name);
   else if (name !== state.mode) goFloor(name);
+  else if (own(name)?.failed) needModel(name);  // its model failed: picking the floor again fetches it again
 }
 
 // a floor's own model, fetched on the first visit; the view changes over to it when it arrives. On a phone (ONE_FLOOR)
@@ -1814,7 +1819,7 @@ function buildStoreys() {  // the floors at the right, from the top down as on a
   for (const f of [...data.floors].reverse()) {
     const b = html('button', { type: 'button', className: `storey ${f.staged ? 'staged' : 'white'}`, textContent: f.name }, el);
     b.dataset.floor = f.name;
-    b.title = f.staged ? '内装・家具まで' : '躯体のみ（内装前）';
+    if (!f.staged) b.title = '躯体のみ（内装前）';
     b.setAttribute('aria-label', f.staged ? f.name : `${f.name}（内装前）`);
     b.addEventListener('click', () => pickFloor(f.name));
     b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setHover(f.name); });
@@ -2059,8 +2064,7 @@ function renderUi() {
 
   // the sheet's head: the place shown and what it holds
   $('p-title').textContent = ext ? '外観' : st ? '間取り' : m;
-  $('p-status').textContent = f ? (f.staged ? '内装・家具' : '躯体のみ') : '';
-  $('p-status').classList.toggle('done', !!f?.staged);
+  $('p-status').textContent = f && !f.staged ? '躯体のみ' : '';
   $('p-note').textContent = st ? `階を選ぶと、床から ${PLAN_CUT} m の高さで切った 3D が開きます。` : '';
   const totals = data.floors.map(floorStats);
   const stats = ext || st
@@ -2085,7 +2089,7 @@ function renderUi() {
       b.dataset.floor = fl.name;
       html('span', { className: 'fr-num', textContent: fl.name }, b);
       const meta = html('span', { className: 'fr-meta' }, b);
-      html('span', { className: 'fr-status', textContent: fl.staged ? '内装・家具まで' : '躯体のみ（内装前）' }, meta);
+      if (!fl.staged) html('span', { className: 'fr-status', textContent: '躯体のみ（内装前）' }, meta);
       html('span', { className: 'fr-count', textContent: `部屋 ${s.rooms}　交付図 ${s.shots}` }, meta);
       chevron(b);
       b.addEventListener('click', () => pickFloor(fl.name));

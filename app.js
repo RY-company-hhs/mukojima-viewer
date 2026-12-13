@@ -263,10 +263,34 @@ const stencils = [];
 const groups = new Map();  // group -> [nodes]; a node's userData.base marks it as the exterior part's
 const boxes = new Map();   // group -> Box3
 
+// The sky's soft shade (export_part.py "shade"): a number on every corner of a mesh, here multiplied into its vertex
+// colours, so the light of every kind falls off towards a wall's foot or under a table at no cost per frame. Not on
+// see-through meshes. A material used with the shade is a copy that reads vertex colours (shaded: one copy each)
+function shade(o, shaded) {
+  const geo = o.geometry, s = geo.getAttribute('_shade');
+  if (!s) return;
+  geo.deleteAttribute('_shade');
+  const mat = o.material;
+  if (mat.name === 'site section' || mat.transparent || mat.transmission > 0) return;
+  const own = geo.getAttribute('color');  // colours the material already reads from the mesh
+  const c = new Uint8Array(s.count * 3);
+  for (let i = 0; i < s.count; i++) {
+    const k = s.getX(i) * 255;
+    c[3 * i] = Math.round(own ? k * own.getX(i) : k);
+    c[3 * i + 1] = Math.round(own ? k * own.getY(i) : k);
+    c[3 * i + 2] = Math.round(own ? k * own.getZ(i) : k);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(c, 3, true));
+  if (mat.vertexColors) return;
+  if (!shaded.has(mat)) shaded.set(mat, Object.assign(mat.clone(), { vertexColors: true }));
+  o.material = shaded.get(mat);
+}
+
 async function addModel(m, root) {
   scene.add(root);
   root.updateMatrixWorld(true);
   const mine = new Map();  // this model's nodes per group
+  const shaded = new Map();
   root.traverse((o) => {
     const g = o.userData.site_group;
     if (g) {
@@ -276,6 +300,7 @@ async function addModel(m, root) {
         map.get(g).push(o);
       }
     }
+    if (o.isMesh) shade(o, shaded);
     if (o.isMesh && o.material.name === 'site section') {
       o.material = sectionFill;
       o.castShadow = o.receiveShadow = true;

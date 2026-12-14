@@ -1,19 +1,12 @@
 {
- "tris": 224573,
- "objects": 214,
- "images": 342,
+ "tris": 211649,
+ "objects": 209,
+ "images": 322,
  "baked": {
   "5F zone BED-501": 512,
   "5F zone WC-501": 256,
   "5F zone HALL": 256,
   "5F zone LDK-501": 512,
-  "5F zone ROOFBAL-N": 512,
-  "5F zone ROOFBAL-W": 512,
-  "5F solid BEAM-B": 256,
-  "5F solid BEAM-C": 256,
-  "5F solid DECK-N": 512,
-  "5F solid DECK-NW": 512,
-  "5F solid DECK-W": 512,
   "5F solid RAILBASE-NW": 128,
   "5F solid RAILBASE-N1": 128,
   "5F solid RAILBASE-N2": 128,
@@ -27,18 +20,17 @@
   "5F solid RAILBASE-W5": 128,
   "5F solid RAILBASE-W6": 128,
   "5F solid RAILBASE-W7": 128,
-  "5F fixture BASIN-501": 512,
+  "5F solid RAILBASE-E1": 128,
+  "5F solid RAILBASE-E2": 128,
   "5F fixture TOILET-501 paper roll": 128,
   "5F fixture KITCHEN-501": 512,
   "5F furniture 05 sofa-2": 512,
-  "5F opening D-BED": 128,
-  "5F opening D-WASH": 128,
-  "5F opening D-LDK": 128,
-  "5F opening D-SR": 128,
-  "5F opening D-WC": 128,
-  "5F opening D-STAIR": 128,
+  "5F fixture BASIN-501": 256,
+  "5F fixture BASIN-501 shelf": 256,
   "5F guest KITCHEN-501 run": 256,
   "5F guest KITCHEN-501 backsplash": 256,
+  "5F fixture SR-501-UNIT": 256,
+  "5F fixture SR-501-UNIT walls": 512,
   "5F stage D-BED door": 256,
   "5F stage D-BED casing": 128,
   "5F stage D-WASH leaf": 256,
@@ -65,110 +57,108 @@
   "5F guest TOILET-501 stool": 128,
   "5F stage D-STAIR casing": 128,
   "5F stage D-STAIR door": 256,
-  "5F stage decor 0 notice-sheet": 128
+  "5F stage decor 0 notice-sheet": 128,
+  "5F stage EV-DOOR lift": 256
  },
  "flat": {
-  "shower pan": [
-   0.552,
-   0.5271,
-   0.5029
-  ],
-  "ext black_steel": [
-   0.0117,
-   0.0117,
-   0.013
-  ],
-  "Chrome.Vent": [
-   0.5137,
-   0.5137,
-   0.5137
-  ],
-  "shower accent": [
-   0.3254,
-   0.2769,
-   0.2216
-  ],
-  "rete": [
-   0.3592,
-   0.3383,
-   0.2988
-  ],
-  "Weaving part_Baked": [
-   0.0,
-   0.0,
-   0.0
-  ],
-  "mirror wet": [
-   0.8388,
-   0.855,
-   0.8631
-  ],
-  "stone #bcb8b0 60x30": [
-   0.4844,
-   0.4613,
-   0.4174
+  "ext rail_bronze": [
+   0.0425,
+   0.0253,
+   0.0186
   ],
   "washer pan": [
    0.7759,
    0.7759,
    0.7454
   ],
+  "stone #bcb8b0 60x30": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "shower SUS 600": [
+   0.5841,
+   0.5841,
+   0.5776
+  ],
   "stone #bcb8b0 60x30 @6719,3836": [
    0.4844,
    0.4613,
    0.4174
   ],
-  "alu": [
-   0.4199,
-   0.4246,
-   0.4142
+  "washbasin SUS hairline": [
+   0.521,
+   0.5089,
+   0.4851
   ],
   "guest paint #d7d4cd": [
    0.64,
    0.6201,
    0.575
   ],
-  "walnut": [
-   0.1388,
-   0.0846,
-   0.0563
+  "chrome": [
+   0.8228,
+   0.8228,
+   0.8388
   ],
-  "hall paint core": [
-   0.4352,
-   0.3737,
-   0.3
+  "Chrome.Vent": [
+   0.5137,
+   0.5137,
+   0.5137
   ],
   "exterior": [
    0.5743,
    0.5454,
    0.4881
   ],
-  "chrome": [
-   0.8228,
-   0.8228,
-   0.8388
+  "rete": [
+   0.3592,
+   0.3383,
+   0.2988
   ],
-  "shower wall": [
-   0.7991,
-   0.7835,
+  "walnut": [
+   0.1388,
+   0.0846,
+   0.0563
+  ],
+  "shower silver anodized": [
+   0.6654,
+   0.6795,
    0.7305
+  ],
+  "roof_mortar": [
+   0.0931,
+   0.0844,
+   0.0743
+  ],
+  "washbasin brushed silver": [
+   0.3916,
+   0.3763,
+   0.3564
+  ],
+  "wallpaper": [
+   0.7921,
+   0.7689,
+   0.7238
+  ],
+  "stair wood": [
+   0.1279,
+   0.0517,
+   0.0224
   ],
   "hall paint warm white": [
    0.688,
    0.64,
    0.5625
   ],
-  "basin": [
-   0.7605,
-   0.7913,
-   0.8069
-  ],
-  "wallpaper": [
-   0.7921,
-   0.7689,
-   0.7238
+  "alu": [
+   0.4199,
+   0.4246,
+   0.4142
   ]
  },
+ "plain": 0,
+ "shaded": 0,
  "cameras": [
   {
    "name": "Cam BED-501 a",

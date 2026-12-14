@@ -217,6 +217,29 @@ const clipTop = new THREE.Plane(new V3(0, -1, 0), 1e5);
 const clipBottom = new THREE.Plane(new V3(0, 1, 0), 1e5);
 const CLIP = [clipTop, clipBottom];
 gtao.normalMaterial.clippingPlanes = CLIP;
+// What lies under a floor and belongs to its view (the stair coming up to the top floor: export_part.py "below") is
+// seen through the opening in that floor only, never hanging under the slab: below the floor, a point counts when the
+// line from the camera to it passes the opening (floors[].well, in plan). One copy per material
+function throughWell(mat, f, wells) {
+  if (!wells.has(mat)) {
+    const m = mat.clone();
+    m.onBeforeCompile = (s) => {
+      s.uniforms.well = { value: new THREE.Vector4(...f.well) };
+      s.uniforms.wellAt = { value: f.elev };
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWell;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvWell = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWell;\nuniform vec4 well;\nuniform float wellAt;')
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+          if (vWell.y < wellAt) {
+            vec2 p = mix(cameraPosition.xz, vWell.xz, (cameraPosition.y - wellAt) / (cameraPosition.y - vWell.y));
+            if (cameraPosition.y < wellAt || p.x < well.x || p.y < well.y || p.x > well.z || p.y > well.w) discard;
+          }`);
+    };
+    m.customProgramCacheKey = () => 'well';
+    wells.set(mat, m);
+  }
+  return wells.get(mat);
+}
 function clipMaterial(m) {
   for (const x of Array.isArray(m) ? m : [m]) {
     x.clippingPlanes = CLIP;
@@ -263,9 +286,9 @@ const stencils = [];
 const groups = new Map();  // group -> [nodes]; a node's userData.base marks it as the exterior part's
 const boxes = new Map();   // group -> Box3
 
-// The sky's soft shade (export_part.py "shade"): a number on every corner of a mesh, here multiplied into its vertex
-// colours, so the light of every kind falls off towards a wall's foot or under a table at no cost per frame. Not on
-// see-through meshes. A material used with the shade is a copy that reads vertex colours (shaded: one copy each)
+// The sky's soft shade (export_part.py "shade"): a number on every corner of a mesh, worked out at the export, here
+// multiplied into its vertex colours, so the light of every kind falls off towards a wall's foot or under a table.
+// Not on see-through meshes. A material used with the shade is a copy that reads vertex colours (shaded: one each)
 function shade(o, shaded) {
   const geo = o.geometry, s = geo.getAttribute('_shade');
   if (!s) return;
@@ -273,24 +296,46 @@ function shade(o, shaded) {
   const mat = o.material;
   if (mat.name === 'site section' || mat.transparent || mat.transmission > 0) return;
   const own = geo.getAttribute('color');  // colours the material already reads from the mesh
-  const c = new Uint8Array(s.count * 3);
+  const n = own?.itemSize === 4 ? 4 : 3;  // their fourth number, how see-through, stays as it is
+  const c = new Uint8Array(s.count * n);
   for (let i = 0; i < s.count; i++) {
     const k = s.getX(i) * 255;
-    c[3 * i] = Math.round(own ? k * own.getX(i) : k);
-    c[3 * i + 1] = Math.round(own ? k * own.getY(i) : k);
-    c[3 * i + 2] = Math.round(own ? k * own.getZ(i) : k);
+    c[n * i] = Math.round(own ? k * own.getX(i) : k);
+    c[n * i + 1] = Math.round(own ? k * own.getY(i) : k);
+    c[n * i + 2] = Math.round(own ? k * own.getZ(i) : k);
+    if (n === 4) c[n * i + 3] = Math.round(own.getW(i) * 255);
   }
-  geo.setAttribute('color', new THREE.BufferAttribute(c, 3, true));
+  geo.setAttribute('color', new THREE.BufferAttribute(c, n, true));
   if (mat.vertexColors) return;
   if (!shaded.has(mat)) shaded.set(mat, Object.assign(mat.clone(), { vertexColors: true }));
   o.material = shaded.get(mat);
 }
 
+// the walls round such an opening, down to the floor the stair starts from: the storey below is not shown, and one
+// would look past the stair at the empty page
+function wellWalls(root) {
+  const under = [];
+  root.traverse((o) => { if (o.userData.site_below) under.push(o); });
+  if (!under.length) return null;
+  const g = under[0].userData.site_group, f = floors.get(g), [x0, z0, x1, z1] = f.well;
+  const box = new THREE.Box3();
+  root.updateMatrixWorld(true);
+  under.forEach((o) => box.expandByObject(o));
+  const top = f.elev - data.slab, h = top - box.min.y;
+  const walls = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, h, z1 - z0),
+    new THREE.MeshStandardMaterial({ color: 0xb9bab4, roughness: 1, side: THREE.BackSide }));
+  walls.position.set((x0 + x1) / 2, top - h / 2, (z0 + z1) / 2);
+  Object.assign(walls.userData, { site_group: g, site_below: 1 });
+  root.add(walls);
+  return walls;
+}
+
 async function addModel(m, root) {
+  const walls = wellWalls(root);
   scene.add(root);
   root.updateMatrixWorld(true);
   const mine = new Map();  // this model's nodes per group
-  const shaded = new Map();
+  const shaded = new Map(), wells = new Map();
   root.traverse((o) => {
     const g = o.userData.site_group;
     if (g) {
@@ -311,16 +356,22 @@ async function addModel(m, root) {
         Object.assign(o.material, { transmission: 0, transparent: true, opacity: 0.16, depthWrite: false, metalness: 0,
           roughness: Math.min(mat.roughness, 0.08) });
       }
-      if (m.base) clipMaterial(o.material);  // a floor's own model comes cut (and its railings a little higher)
+      // a mirror has nothing but an even sky to reflect and reads as a white board: tinted, it reads as glass
+      else if (!mat.map && mat.metalness > 0.98 && mat.roughness <= 0.02) mat.color.set(0x8fa9b8);
+      if (m.base) clipMaterial(o.material);  // a floor's own model comes cut
+      let n = o;
+      while (n && !n.userData.site_group) n = n.parent;
+      if (n?.userData.site_below) o.material = throughWell(o.material, floors.get(n.userData.site_group), wells);
       o.castShadow = !(mat.transmission > 0 || mat.transparent || m.modes.includes(LANDMARK));
       o.receiveShadow = true;
     }
   });
+  if (walls) walls.castShadow = false;
   batch(root);
   for (const n of mine.get(EXTERIOR) || []) n.userData.box = new THREE.Box3().setFromObject(n);  // see show()
   for (const [g, nodes] of mine) {
     const b = boxes.get(g) || new THREE.Box3();
-    nodes.forEach((n) => b.expandByObject(n));
+    nodes.forEach((n) => { if (!n.userData.site_below) b.expandByObject(n); });
     boxes.set(g, b);
   }
 

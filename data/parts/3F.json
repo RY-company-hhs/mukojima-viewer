@@ -1,7 +1,7 @@
 {
- "tris": 354854,
- "objects": 317,
- "images": 351,
+ "tris": 393992,
+ "objects": 330,
+ "images": 352,
  "baked": {
   "3F zone BED-301": 512,
   "3F zone LDK-301": 512,
@@ -9,29 +9,25 @@
   "3F zone DK-302": 512,
   "3F zone BALCONY-302": 512,
   "3F fixture KITCHEN-301": 512,
-  "3F fixture BASIN-301": 512,
   "3F fixture TOILET-301 paper roll": 128,
   "3F fixture TOILET-302 paper roll": 128,
-  "3F fixture BASIN-302": 512,
   "3F fixture KITCHEN-302": 512,
   "3F fixture RACK-302": 256,
   "3F furniture 07 sofa-2": 512,
   "3F furniture 09 dining-table-4": 256,
   "ryokan tatami KOAGARI-301": 512,
   "ryokan kamachi KOAGARI-301": 512,
-  "3F opening D301-WASHITSU": 256,
-  "3F opening D301-BED": 128,
-  "3F opening D-301": 128,
-  "3F opening D301-WASH": 128,
-  "3F opening D301-SR": 128,
-  "3F opening D301-WC": 128,
-  "3F opening D-302": 128,
-  "3F opening D302-WASH": 128,
-  "3F opening D302-SR": 128,
+  "3F fixture BASIN-301": 256,
+  "3F fixture BASIN-301 shelf": 256,
+  "3F fixture BASIN-302": 256,
   "3F guest KITCHEN-301 run": 256,
   "3F guest KITCHEN-301 backsplash": 256,
   "3F guest KITCHEN-302 run": 256,
   "3F guest KITCHEN-302 backsplash": 256,
+  "3F fixture SR-301-UNIT": 256,
+  "3F fixture SR-301-UNIT walls": 512,
+  "3F fixture SR-302-UNIT": 256,
+  "3F fixture SR-302-UNIT walls": 512,
   "3F stage D301-WASHITSU leaf 0": 256,
   "3F stage D301-WASHITSU leaf 1": 256,
   "3F stage D301-WASHITSU leaf 2": 256,
@@ -73,55 +69,11 @@
   "3F stage decor 8 notice-sheet.001": 128,
   "3F guest DK-302 headboard": 512,
   "3F guest TOILET-302 panel": 256,
-  "3F guest TOILET-302 shelf": 128
+  "3F guest TOILET-302 shelf": 128,
+  "3F stage EV-DOOR lift": 256
  },
  "flat": {
-  "shower accent": [
-   0.3254,
-   0.2769,
-   0.2216
-  ],
   "stone #bcb8b0 60x30": [
-   0.4844,
-   0.4613,
-   0.4174
-  ],
-  "stair wood": [
-   0.1279,
-   0.0517,
-   0.0224
-  ],
-  "stone #bcb8b0 60x30 @6719,3887": [
-   0.4844,
-   0.4613,
-   0.4174
-  ],
-  "basin": [
-   0.7605,
-   0.7913,
-   0.8069
-  ],
-  "chrome": [
-   0.8228,
-   0.8228,
-   0.8388
-  ],
-  "washer pan": [
-   0.7759,
-   0.7759,
-   0.7454
-  ],
-  "mirror wet": [
-   0.8388,
-   0.855,
-   0.8631
-  ],
-  "guest paint #d7d4cd": [
-   0.64,
-   0.6201,
-   0.575
-  ],
-  "stone #bcb8b0 60x30 @5987,6299": [
    0.4844,
    0.4613,
    0.4174
@@ -131,84 +83,119 @@
    0.3383,
    0.2988
   ],
-  "Plywoodclair.001": [
-   0.0971,
-   0.0568,
-   0.0356
+  "washbasin SUS hairline": [
+   0.521,
+   0.5089,
+   0.4851
   ],
-  "hall paint warm white": [
-   0.688,
+  "guest paint #d7d4cd": [
    0.64,
-   0.5625
-  ],
-  "walnut chair": [
-   0.0979,
-   0.0597,
-   0.037
+   0.6201,
+   0.575
   ],
   "Chrome.Vent.001": [
    0.5137,
    0.5137,
    0.5137
   ],
-  "rete.001": [
-   0.3592,
-   0.3383,
-   0.2988
+  "walnut chair": [
+   0.0979,
+   0.0597,
+   0.037
   ],
-  "shower wall": [
-   0.7991,
-   0.7835,
-   0.7305
+  "shower SUS 600": [
+   0.5841,
+   0.5841,
+   0.5776
   ],
-  "walnut": [
-   0.1388,
-   0.0846,
-   0.0563
-  ],
-  "exterior": [
-   0.5743,
-   0.5454,
-   0.4881
-  ],
-  "stone #bcb8b0 60x30 @-598,7239": [
-   0.4844,
-   0.4613,
-   0.4174
-  ],
-  "Plywoodclair": [
-   0.0971,
-   0.0568,
-   0.0356
+  "alu": [
+   0.4199,
+   0.4246,
+   0.4142
   ],
   "Chrome.Vent": [
    0.5137,
    0.5137,
    0.5137
   ],
+  "shower silver anodized": [
+   0.6654,
+   0.6795,
+   0.7305
+  ],
+  "exterior": [
+   0.5743,
+   0.5454,
+   0.4881
+  ],
+  "rete.001": [
+   0.3592,
+   0.3383,
+   0.2988
+  ],
+  "Plywoodclair.001": [
+   0.0971,
+   0.0568,
+   0.0356
+  ],
+  "stone #bcb8b0 60x30 @-598,7239": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "walnut": [
+   0.1388,
+   0.0846,
+   0.0563
+  ],
+  "stone #bcb8b0 60x30 @5987,6299": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "hall paint warm white": [
+   0.688,
+   0.64,
+   0.5625
+  ],
+  "washbasin brushed silver": [
+   0.3916,
+   0.3763,
+   0.3564
+  ],
   "wallpaper": [
    0.7921,
    0.7689,
    0.7238
   ],
-  "shower pan": [
-   0.552,
-   0.5271,
-   0.5029
+  "Plywoodclair": [
+   0.0971,
+   0.0568,
+   0.0356
   ],
-  "hall paint core": [
-   0.4352,
-   0.3737,
-   0.3
+  "chrome": [
+   0.8228,
+   0.8228,
+   0.8388
   ],
-  "alu": [
-   0.4199,
-   0.4246,
-   0.4142
+  "stone #bcb8b0 60x30 @6719,3887": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "washer pan": [
+   0.7759,
+   0.7759,
+   0.7454
+  ],
+  "stair wood": [
+   0.1279,
+   0.0517,
+   0.0224
   ]
  },
  "plain": 0,
- "shaded": 317,
+ "shaded": 330,
  "cameras": [
   {
    "name": "Cam WASHITSU-301 a",

@@ -1,7 +1,7 @@
 {
- "tris": 175545,
- "objects": 214,
- "images": 355,
+ "tris": 213005,
+ "objects": 226,
+ "images": 362,
  "baked": {
   "1F zone GARAGE": 512,
   "1F zone EVMR": 256,
@@ -9,87 +9,71 @@
   "1F zone MB": 128,
   "1F zone STAIR-HALL": 256,
   "1F zone EVHALL": 512,
-  "1F zone LOBBY-STEP": 256,
+  "1F zone LOBBY-STEP": 512,
   "1F zone PORCH": 512,
   "1F fixture TOILET-1F paper roll": 128,
-  "1F fixture SHOE-LOCKER": 512,
-  "1F opening D-FIRE": 128,
-  "1F opening D-LINEN": 128,
-  "1F opening D-WC": 128,
-  "1F opening D-ROOM": 128,
-  "1F opening D-G3": 128,
-  "1F opening D-G1": 128,
-  "1F opening D-G2": 128,
-  "1F opening D-GOMI-P": 128,
-  "1F opening D-EVMR": 128,
-  "1F opening D-G-W": 128,
-  "1F opening D-ENT": 128,
-  "1F opening D-MB": 128,
+  "1F fixture LOFT-BED": 512,
   "1F stage D-LINEN door": 256,
   "1F stage D-LINEN casing": 128,
-  "1F stage D-WC door": 256,
-  "1F stage D-WC casing": 128,
   "1F stage decor 1 notice-sheet": 128,
   "1F stage decor 6 wall-art": 128,
+  "1F stage EV-DOOR lift": 256,
   "1F stage reception counter": 256,
   "1F stage W-FRONT reception": 128,
+  "1F stage D-WC door": 256,
+  "1F stage D-WC casing": 128,
   "1F stage decor 2 notice-sheet": 128
  },
  "flat": {
-  "stair door core": [
-   0.4352,
-   0.3737,
-   0.3
+  "hall paint warm white": [
+   0.688,
+   0.64,
+   0.5625
+  ],
+  "wallpaper": [
+   0.7921,
+   0.7689,
+   0.7238
   ],
   "hall paint core": [
    0.4352,
    0.3737,
    0.3
   ],
-  "shutter slats": [
-   0.0908,
-   0.0976,
-   0.1022
-  ],
-  "alu": [
-   0.4199,
-   0.4246,
-   0.4142
+  "stair door core": [
+   0.4352,
+   0.3737,
+   0.3
   ],
   "walnut": [
    0.1388,
    0.0846,
    0.0563
   ],
-  "chrome": [
-   0.8228,
-   0.8228,
-   0.8388
-  ],
-  "hall paint warm white": [
-   0.688,
-   0.64,
-   0.5625
-  ],
   "cushion #bcb2a5": [
    0.4971,
    0.4401,
    0.3719
   ],
-  "Cambridge Desk_Baked": [
-   0.0,
-   0.0,
-   0.0
+  "chrome": [
+   0.8228,
+   0.8228,
+   0.8388
   ],
   "doma_stone": [
    0.0691,
    0.0653,
    0.0618
   ],
-  "wallpaper": [
-   0.7921,
-   0.7689,
-   0.7238
+  "Cambridge Desk_Baked": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "cushion #a59d91": [
+   0.3723,
+   0.3336,
+   0.2801
   ],
   "stair wood": [
    0.1279,
@@ -101,12 +85,14 @@
    0.5454,
    0.4881
   ],
-  "cushion #a59d91": [
-   0.3723,
-   0.3336,
-   0.2801
+  "shutter slats": [
+   0.2079,
+   0.0343,
+   0.0238
   ]
  },
+ "plain": 0,
+ "shaded": 0,
  "cameras": [
   {
    "name": "Cam EVHALL a",

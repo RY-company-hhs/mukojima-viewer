@@ -4,5 +4,7 @@
  "images": 3,
  "baked": {},
  "flat": {},
+ "plain": 0,
+ "shaded": 0,
  "cameras": []
 }

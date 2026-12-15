@@ -68,6 +68,10 @@ const mapTiles = data.geo && data.map ? Promise.allSettled(data.map.tiles.map(([
     return { x, y, layers: readTile(new Uint8Array(await new Response(body).arrayBuffer())) };
   }))) : null;
 document.title = data.title;
+// the day the site last changed (build.py); data published before build.py wrote it has none
+const [upY, upM, upD] = (data.updated || '').split('-').map(Number);
+const UPDATED = data.updated ? `最終更新　${upY}年${upM}月${upD}日` : '';
+$('boot-date').textContent = UPDATED;
 // m above a floor: a floor seen from above is cut there, like the plugin's plan renders. A floor's own model comes cut
 // and closed (build.py); the rest (the skin, the white models) is clipped just above that, so the two never meet
 const PLAN_CUT = data.cut;
@@ -1903,24 +1907,93 @@ function buildStoreys() {  // the floors at the right, from the top down as on a
   }
 }
 
-// the key plan in a panorama: where the camera stands and where it looks
+// the key plan in a panorama: where the camera stands and where it looks; pressed, it opens the whole plan
 function buildMinimap() {
   const f = floors.get(state.mode);
   if (!(f && f.plan)) return;
   const p = f.plan;
   $('mm-img').src = p.img;
+  $('mm-floor').textContent = `${f.name}　間取り`;
   const marks = $('mm-marks');
   marks.setAttribute('viewBox', `0 0 ${p.size[0]} ${p.size[1]}`);
   marks.replaceChildren();
-  const k = (wide() ? 168 : 112) / p.size[1];  // the image's height on screen (style.css .mm-frame img)
-  for (const r of f.rooms || []) {
-    const [x, y] = planPx(p, r.at);
-    const dot = svg('circle', { cx: x, cy: y, r: 5 / k, class: 'mm-dot', tabindex: 0, role: 'button', 'aria-label': r.name }, marks);
-    svg('title', {}, dot).textContent = r.name;
-    press(dot, () => goRoom(f, r));
-  }
+  const k = (wide() ? 168 : 148) / p.size[1];  // the image's height on screen (style.css .mm-frame img)
   svg('path', { id: 'mm-fov', class: 'mm-fov' }, marks);
   svg('circle', { id: 'mm-cam', r: 6 / k, class: 'mm-cam' }, marks);
+}
+
+// the whole plan over a panorama: every floor's cameras where they stand, a press on one goes there. The floor
+// looked at here becomes the floor shown (state.mode) only when one of its cameras is picked: looking at a plan
+// fetches no model
+const planNav = { floor: null };
+function planCams(f) { return viewsFor(f.name).filter((v) => v.pos && (v.pano || v.img)); }
+function openPlan() {
+  planNav.floor = floors.get(state.mode);
+  buildPlan();
+  $('app').classList.add('plan-open');
+}
+function closePlan() { $('app').classList.remove('plan-open'); }
+function pickCam(f, v) {
+  closePlan();
+  if (!v.pano) openRender(v);
+  else if (v.id !== state.view?.id) goTo(v, 'plain', f.name);
+}
+function buildPlan() {
+  const f = planNav.floor, p = f.plan;
+  const have = data.floors.filter((x) => x.plan && planCams(x).length);
+  const levels = $('ps-levels');
+  levels.replaceChildren();
+  for (const x of have) {  // the floor shown in ink; a dot on the floor the camera stands on
+    const b = html('button', { type: 'button', textContent: x.name, className: x.name === state.mode && x !== f ? 'here' : '' }, levels);
+    b.setAttribute('aria-pressed', x === f);
+    b.addEventListener('click', () => { planNav.floor = x; buildPlan(); });
+  }
+  levels.classList.toggle('more', levels.scrollWidth > levels.clientWidth);  // more floors than fit: the row slides
+  const on = levels.querySelector('[aria-pressed="true"]');
+  levels.scrollLeft = on.offsetLeft - (levels.clientWidth - on.offsetWidth) / 2;
+  const plan = $('ps-plan');
+  plan.replaceChildren();
+  const share = (at) => { const [x, y] = planPx(p, at); return [x / p.size[0], y / p.size[1]]; };
+  const img = html('img', { src: p.img, alt: `${f.name} 間取り` }, plan);
+  const names = (f.rooms || []).map((r) => [share(r.at), html('span', { className: 'ps-name', textContent: r.name }, plan)]);
+  const cams = planCams(f).map((v) => [share(v.pos), v]);
+  for (const [[x, y], v] of cams) {
+    const here = v.id === state.view?.id;
+    const b = html('button', { type: 'button', className: `ps-pin${v.pano ? '' : ' img-only'}` }, plan);
+    b.style.left = `${x * 100}%`;
+    b.style.top = `${y * 100}%`;
+    if (here) {
+      camera.getWorldDirection(look);
+      b.style.setProperty('--a', `${Math.atan2(look.z, look.x)}rad`);
+    }
+    b.setAttribute('aria-label', v.label);
+    b.setAttribute('aria-current', here);
+    html('i', {}, b);
+    b.addEventListener('click', (e) => { e.stopPropagation(); pickCam(f, v); });
+  }
+  const place = () => {  // a room's name keeps clear of the cameras and of the names set before it, and inside the plan
+    const W = plan.clientWidth, H = plan.clientHeight, set = [];
+    for (const [[rx, ry], n] of names) {
+      const w = n.offsetWidth / 2 + 4, x = Math.min(Math.max(rx * W, w), W - w);
+      const hit = (y) => cams.some(([[cx, cy]]) => Math.abs(cx * W - x) < w + 8 && Math.abs(cy * H - y) < 15)
+        || set.some((b) => Math.abs(b.x - x) < b.w + w && Math.abs(b.y - y) < 15);
+      const y = [0, 17, -17, 32, -32].map((d) => ry * H + d).find((y) => !hit(y)) ?? ry * H;
+      set.push({ x, y, w });
+      n.style.left = `${x}px`;
+      n.style.top = `${y}px`;
+    }
+  };
+  img.addEventListener('load', place);
+  place();
+  plan.onclick = (e) => {  // a thumb is wider than a mark: the nearest camera within reach
+    const box = plan.getBoundingClientRect();
+    let best = null, d0 = 34;
+    for (const [[x, y], v] of cams) {
+      const d = Math.hypot(e.clientX - box.left - x * box.width, e.clientY - box.top - y * box.height);
+      if (d < d0) { d0 = d; best = v; }
+    }
+    if (best) pickCam(f, best);
+  };
 }
 
 function planPx(p, at) {
@@ -1955,14 +2028,17 @@ function goRoom(f, r) {  // the room's delivery panorama, else the room from abo
 // a delivery image without a panorama opens as the image: the model is not looked at from a delivery camera
 function openRender(v) {
   $('render-img').src = v.img;
-  $('render-caption').textContent = `${v.label}　レンダリング画像`;
+  $('render-caption').textContent = `${v.label}　CG画像`;
   $('render-view').hidden = false;
   $('render-close').focus({ preventScroll: true });
 }
 function closeRender() { $('render-view').hidden = true; }
 
-function panoBack() {  // out of a panorama, to the floor's view it was opened from
+function panoBack() {  // out of a panorama, to the view it was opened from, on the floor the panorama is on
   if (!pano.view) return;
+  limits(state.mode);  // the plan may have led to another floor since: its model is asked for now
+  needModel(state.mode);
+  setOverlay(floors.get(state.mode));
   const list = viewsFor(state.mode);
   goTo(list.find((v) => v.id === state.backId) || list[0], 'out');
 }
@@ -2067,30 +2143,6 @@ function setSheet(s) {
   });
 }
 
-function buildStrip(list) {  // a panorama's floor: its delivery pictures along the bottom, the one open marked
-  const ul = $('pano-strip');
-  if (ul.dataset.mode !== state.mode) {
-    ul.dataset.mode = state.mode;
-    ul.replaceChildren();
-    for (const v of list.filter((x) => x.thumb)) {
-      const b = html('button', { type: 'button', className: v.pano ? '' : 'img-only' }, html('li', {}, ul));
-      b.dataset.view = v.id;
-      b.setAttribute('aria-label', `${v.label}（${v.pano ? '360°' : '画像'}）`);
-      thumbImg(v.thumb, b);
-      html('span', { textContent: v.label }, b);
-      b.addEventListener('click', () => {
-        if (!v.pano) openRender(v);
-        else if (state.view?.id !== v.id) goTo(v, 'plain');
-      });
-    }
-  }
-  for (const b of ul.querySelectorAll('button')) {
-    const on = b.dataset.view === String(state.view?.id);
-    b.setAttribute('aria-current', on);
-    if (on) ul.scrollTo({ left: b.offsetLeft - (ul.clientWidth - b.offsetWidth) / 2, behavior: state.ready && !reduceMotion ? 'smooth' : 'auto' });
-  }
-}
-
 function renderUi() {
   const m = state.mode;
   const f = floors.get(m);
@@ -2129,23 +2181,23 @@ function renderUi() {
 
   // a panorama: the way back, its name, its render, the floor's other pictures
   $('pano-ui').hidden = !inPano;
+  if (!inPano) closePlan();
   $('minimap').hidden = !(inPano && f && f.plan);
   if (inPano) {
     $('pano-back-text').textContent = f ? m : '戻る';
     $('pano-back').setAttribute('aria-label', f ? `${m} の 3D に戻る` : '戻る');
     $('pano-title').textContent = state.view.label;
     $('render-toggle').hidden = !state.view.img;
-    buildStrip(list);
   }
 
   // the sheet's head: the place shown and what it holds
   $('p-title').textContent = ext ? '外観' : st ? '間取り' : m;
   $('p-status').textContent = f && !f.staged ? '躯体のみ' : '';
-  $('p-note').textContent = st ? `階を選ぶと、床から ${PLAN_CUT} m の高さで切った 3D が開きます。` : '';
+  $('p-note').textContent = st ? `階を選ぶと、床から ${PLAN_CUT} m の高さで切った 3D が開きます。` : ext ? UPDATED : '';
   const totals = data.floors.map(floorStats);
   const stats = ext || st
-    ? [[data.floors.length, '階'], [totals.reduce((s, t) => s + t.rooms, 0), '部屋'], [totals.reduce((s, t) => s + t.shots, 0), '交付図']]
-    : [[floorStats(f).rooms, '部屋'], [floorStats(f).shots, '交付図']];
+    ? [[data.floors.length, '階'], [totals.reduce((s, t) => s + t.rooms, 0), '部屋'], [totals.reduce((s, t) => s + t.shots, 0), 'CG画像']]
+    : [[floorStats(f).rooms, '部屋'], [floorStats(f).shots, 'CG画像']];
   const dl = $('p-stats');
   dl.replaceChildren();
   for (const [n, t] of stats) {
@@ -2166,7 +2218,7 @@ function renderUi() {
       html('span', { className: 'fr-num', textContent: fl.name }, b);
       const meta = html('span', { className: 'fr-meta' }, b);
       if (!fl.staged) html('span', { className: 'fr-status', textContent: '躯体のみ（内装前）' }, meta);
-      html('span', { className: 'fr-count', textContent: `部屋 ${s.rooms}　交付図 ${s.shots}` }, meta);
+      html('span', { className: 'fr-count', textContent: `部屋 ${s.rooms}　CG画像 ${s.shots}` }, meta);
       chevron(b);
       b.addEventListener('click', () => pickFloor(fl.name));
       b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setHover(fl.name); });
@@ -2181,7 +2233,7 @@ function renderUi() {
     const ul = $('p-shots');
     ul.replaceChildren();
     const shots = list.filter((v) => v.thumb);
-    if (!shots.length) html('li', { className: 'empty', textContent: 'この階の交付図はまだありません' }, ul);
+    if (!shots.length) html('li', { className: 'empty', textContent: 'この階のCG画像はまだありません' }, ul);
     for (const v of shots) {
       const b = html('button', { type: 'button' }, html('li', {}, ul));
       b.setAttribute('aria-label', `${v.label}（${v.pano ? '360°' : '画像'}）`);
@@ -2232,11 +2284,15 @@ $('credit-i').addEventListener('click', () => $('credit-i').setAttribute('aria-e
 $('render-toggle').addEventListener('click', () => { if (state.view && state.view.img) openRender(state.view); });
 $('render-close').addEventListener('click', closeRender);
 $('pano-back').addEventListener('click', panoBack);
+$('minimap').addEventListener('click', openPlan);
+$('ps-close').addEventListener('click', closePlan);
+$('plan-scrim').addEventListener('click', closePlan);
 $('blend-range').addEventListener('input', (e) => setBlend(e.target.value / 100));
 $('blend-toggle').addEventListener('click', () => setBlend(state.blend > 0 ? 0 : state.blendLast, true));
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (!$('render-view').hidden) closeRender();
+  else if ($('app').classList.contains('plan-open')) closePlan();
   else if (pano.view) panoBack();
   else if (!wide()) setSheet('peek');
 });

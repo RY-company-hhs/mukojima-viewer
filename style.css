@@ -89,22 +89,49 @@ button {
   box-shadow: var(--shadow);
 }
 
-/* room names on the cut, as small tags */
+/* on a floor's cut: the delivery cameras' marks, as on the whole plan, and the rooms' names */
 /* a layer of its own: the renderer orders the tags by depth with z-index, which stays under the controls */
 .labels { position: absolute; z-index: 1; inset: 0; pointer-events: none; transition: opacity 0.3s; }
-.labels.quiet { opacity: 0; transition: none; }
-.label {
-  font-size: 11px;
-  line-height: 1;
-  padding: 4px 7px 5px;
-  color: var(--ink);
-  background: rgb(251 251 249 / 0.92);
-  border-radius: 5px;
-  box-shadow: 0 0 0 0.5px var(--line-2);
+.labels.quiet { opacity: 0; transition: opacity 0.12s; }
+.label { display: grid; place-items: center; pointer-events: none; }
+.label span {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
   white-space: nowrap;
   opacity: var(--rooms, 1);
-  transition: opacity 0.3s;
+  text-shadow: 0 0 1px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 7px #fff;
+  transition: opacity 0.3s, transform 0.25s var(--ease);
 }
+.label.go span { font-weight: 600; color: var(--ink); }
+/* a camera: its mark is small, a press within reach of it counts (app.js), so the marks take no pointer */
+.pin { width: var(--tap); height: var(--tap); display: grid; place-items: center; pointer-events: none; }
+.pin i, .ps-pin i {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px #fff, 0 2px 6px rgb(14 17 38 / 0.45);
+  transition: transform 0.22s var(--ease), background var(--t-fast);
+}
+.pin.img-only i, .ps-pin.img-only i { border-radius: 2px; }
+.pin.hot i, .pin:focus-visible i, .ps-pin.hot i { transform: scale(1.55); background: var(--accent); }
+.pin:focus-visible { outline: none; }
+/* the mark that was pressed, until its panorama is there (over the frame held meanwhile) */
+.ring { position: absolute; z-index: 3; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px #fff; pointer-events: none; opacity: 0; transition: opacity 0.25s; }
+.ring.on { opacity: 1; transition: none; }
+.ring.on::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--accent); animation: ring 1s var(--ease) infinite; }
+@keyframes ring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3.4); opacity: 0; } }
+/* what a camera sees, at a mouse's pointer */
+.peek { position: absolute; z-index: 3; left: 0; top: 0; width: 196px; padding: 5px 5px 0; border-radius: 11px; background: var(--solid); box-shadow: var(--shadow); pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity 0.14s, transform 0.2s var(--ease); }
+.peek.on { opacity: 1; transform: none; }
+.peek img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 7px; background: var(--tint); }
+.peek span { display: block; padding: 6px 5px 8px; font-size: 12.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* the place names on the map: text on the ground, as maps write it (no chip), a light halo to read over the map and
    the model; the kind sets the weight: water blue and spaced, stations with their mark, towns and small places quiet */
 .place span {
@@ -258,10 +285,10 @@ button {
   position: absolute;
   z-index: 4;
   top: calc(var(--sat) + var(--gap) + var(--tap) + 8px);
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: calc(100% - 2 * var(--gap));
-  margin: 0;
+  left: var(--gap);
+  right: calc(var(--gap) + 62px);  /* clear of the view's tools */
+  width: fit-content;
+  margin: 0 auto;
   padding: 9px 12px;
   border-radius: 10px;
   display: flex;
@@ -271,7 +298,7 @@ button {
   line-height: 1.45;
   color: var(--ink-2);
   font-feature-settings: "palt", "tnum";
-  animation: show 0.3s var(--ease) both;
+  animation: show 0.3s var(--ease) 0.4s both;  /* a model that is there at once says nothing */
 }
 .fetch .bar { width: 56px; flex: none; }
 .fetch.failed { color: var(--accent); }
@@ -298,6 +325,7 @@ button {
 .rail.away { opacity: 0; transform: translate(10px, -50%); pointer-events: none; }
 .storey {
   position: relative;
+  z-index: 1;
   flex: none;
   width: 50px;
   height: var(--tap);
@@ -320,13 +348,27 @@ button {
 }
 .storey.white { color: var(--ink-3); font-weight: 400; }  /* no fit-out yet */
 .storey:hover, .storey.hot { background: var(--tint); }
-.storey[aria-current="true"] { background: var(--ink); color: #fff; }
+.rail-thumb {  /* the ink under the floor one is on slides to the one picked */
+  position: absolute;
+  top: 0;
+  left: 3px;
+  right: 3px;
+  height: var(--tap);
+  border-radius: 9px;
+  background: var(--ink);
+  opacity: 0;
+  transition: transform 0.45s var(--ease), opacity var(--t-fast);
+}
+.storey[aria-current="true"], .storey[aria-current="true"]:hover { background: none; color: #fff; }
+.storey.several[aria-current="true"]::after { content: none; }
+.storey small { display: block; margin-top: -1px; font-size: 9.5px; font-weight: 500; line-height: 1; letter-spacing: 0.06em; color: var(--ink-3); transition: color var(--t-fast); }
+.storey[aria-current="true"] small { color: rgb(255 255 255 / 0.72); }
 .storey[aria-current="true"]::before, .storey[aria-current="true"] + .storey::before { opacity: 0; }
 .storey[aria-current="true"]::after {  /* the level mark of where you are */
   content: "";
   position: absolute;
   left: 50%;
-  bottom: 5px;
+  bottom: 3px;
   width: 0;
   height: 0;
   margin-left: -3.5px;
@@ -587,74 +629,47 @@ button {
 .fr-count { font-size: 11.5px; color: var(--ink-3); font-feature-settings: "tnum"; }
 .chev { width: 16px; height: 16px; fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
 
-/* the delivery images: a row to swipe on a phone */
-.shots {
-  list-style: none;
-  margin: 0 -20px;
-  padding: 0 20px 6px;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 150px;
-  gap: 12px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding: 0 20px;
-  scrollbar-width: none;
-  /* the row runs on past the sheet's edges: it thins out there rather than being cut */
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22px, #000 calc(100% - 30px), transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 22px, #000 calc(100% - 30px), transparent 100%);
-}
-.shots li { min-width: 0; scroll-snap-align: start; }
-.shots button { position: relative; display: block; width: 100%; text-align: left; }
-.shot-img { display: block; overflow: hidden; aspect-ratio: 3 / 2; border-radius: 8px; background: var(--tint); }
-.shots img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.6s var(--ease), opacity var(--t);
-}
-.shots img[data-wait] { opacity: 0; }
-.shots button:hover img { transform: scale(1.04); }
-.tag360 {
-  position: absolute;
+/* a storey's layouts: a key each, in the sheet's head and over the whole plan */
+.layouts { position: relative; display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgb(32 38 79 / 0.07); }
+.layouts button {
+  position: relative;
   z-index: 1;
-  top: 6px;
-  left: 6px;
-  padding: 2px 5px 3px;
-  border-radius: 4px;
-  background: rgb(32 38 79 / 0.86);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: 0.04em;
-}
-.shots .cap {
-  display: block;
-  margin-top: 7px;
-  font-size: 12.5px;
-  line-height: 1.4;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.empty { margin: 0; font-size: 12.5px; color: var(--ink-3); }
-
-.rooms { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.rooms button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 40px;
+  flex: 1 0 auto;
+  min-width: 56px;
+  height: 38px;
   padding: 0 12px;
   border-radius: 9px;
-  box-shadow: inset 0 0 0 1px var(--line-2);
-  font-size: 13.5px;
-  transition: background var(--t-fast), box-shadow var(--t-fast);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--ink-2);
+  transition: color var(--t) var(--ease);
 }
-.rooms button:hover { background: var(--tint); box-shadow: inset 0 0 0 1px var(--ink-3); }
-.rooms small { font-size: 10.5px; color: var(--ink-3); font-feature-settings: "tnum"; }
+.layouts button[aria-pressed="true"] { color: #fff; }
+.layouts.single { background: none; }
+.layouts.single::after { content: "この階に提案はありません"; flex: 1; height: 38px; display: grid; place-items: center; font-size: 12.5px; color: var(--ink-3); }
+.sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.sec-head h2 { margin: 0; }
+.line-button { min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 13.5px; font-weight: 500; box-shadow: inset 0 0 0 1px var(--line-2); transition: background var(--t-fast); }
+.line-button:hover { background: var(--tint); }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.card { display: flex; gap: 14px; width: 100%; padding: 10px 12px 10px 10px; border-radius: 12px; text-align: left; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow var(--t-fast), background var(--t-fast); }
+.card:hover { background: var(--tint); }
+.card[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
+.card-plan { flex: none; width: 70px; display: grid; place-items: center; }
+.card-plan img { display: block; max-width: 100%; height: 92px; object-fit: contain; transition: opacity var(--t); }
+.card-plan img[data-wait] { opacity: 0; }
+.card-text { display: block; min-width: 0; align-self: center; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
+.card-text b { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink-3); }
+.card[aria-pressed="true"] .card-text b { color: var(--accent); }
+.card-text strong { display: block; margin-bottom: 2px; font-size: 15px; font-weight: 500; color: var(--ink); }
+.card-text > span { display: block; }
+.card-text small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--ink-3); }
+/* a floor with nothing more to say under its head */
+.bare .handle { visibility: hidden; }
+.bare .sheet-head { cursor: default; }
+.bare .sheet-body { display: none; }
 
 /* ---- a panorama: the picture alone, the way back, and the floor's other pictures along the bottom */
 .pano-ui { position: absolute; inset: 0; z-index: 4; pointer-events: none; animation: show 0.4s var(--ease) both; }
@@ -739,22 +754,31 @@ button.chip:hover { background: var(--solid); }
 .plan-open .plan-scrim { opacity: 1; pointer-events: auto; }
 .ps-head { flex: none; padding: 14px 10px 0 16px; display: flex; align-items: center; gap: 6px; }
 /* the floors: a key each, spread when they are few, a row to slide along when they are many */
-.ps-levels { flex: 1; min-width: 0; display: flex; gap: 2px; padding: 4px; border-radius: 14px; background: rgb(32 38 79 / 0.07); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.ps-levels { position: relative; flex: 1; min-width: 0; display: flex; gap: 2px; padding: 4px; border-radius: 14px; background: rgb(32 38 79 / 0.07); overflow-x: auto; scrollbar-width: none; }
 .ps-levels::-webkit-scrollbar { display: none; }
 .ps-levels.more { -webkit-mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
-.ps-levels button { flex: 1 0 52px; position: relative; min-height: 40px; border-radius: 10px; scroll-snap-align: center; font-size: 14px; font-weight: 500; letter-spacing: 0.05em; font-variant-numeric: tabular-nums; color: var(--ink-2); transition: background 0.25s, color 0.25s; }
-.ps-levels button[aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: 0 2px 8px -2px rgb(18 22 48 / 0.5); }
+.ps-levels button { flex: 1 0 52px; position: relative; z-index: 1; min-height: 40px; border-radius: 10px; font-size: 14px; font-weight: 500; letter-spacing: 0.05em; font-variant-numeric: tabular-nums; color: var(--ink-2); transition: color 0.25s; }
+.ps-levels button[aria-pressed="true"] { color: #fff; }
+.ps-levels .seg-thumb { top: 4px; bottom: 4px; border-radius: 10px; transition: none; }  /* follows the finger (app.js) */
+.ps-levels button[aria-pressed="true"]::after { opacity: 0; }
 .ps-levels button.here::after { content: ""; position: absolute; right: 9px; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 .ps-close { flex: none; width: var(--tap); height: var(--tap); display: grid; place-items: center; color: var(--ink-2); }
 .ps-close svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
-.ps-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 18px 22px; scrollbar-width: none; }
-.ps-plan { position: relative; width: fit-content; margin: 0 auto; cursor: pointer; }
-.ps-plan img { display: block; width: auto; max-width: 100%; height: auto; max-height: 68vh; max-height: 68dvh; mix-blend-mode: multiply; }
+.ps-layouts { flex: none; margin: 8px 16px 0; }
+.ps-body { position: relative; flex: none; padding: 14px 18px 24px; }
+/* plans laid in one frame, one over the other: the frame's size never changes with the floor */
+.plan-stage { --h: min(68dvh, 620px); position: relative; width: min(100%, calc(var(--h) * var(--ratio))); aspect-ratio: var(--ratio); margin: 0 auto; }
+.plan-layer { position: absolute; inset: 0; visibility: hidden; will-change: opacity, transform; }
+.plan-layer.on { visibility: visible; }
+.plan-layer img { position: absolute; display: block; height: auto; user-select: none; -webkit-user-select: none; }
+.plan-marks { position: absolute; inset: 0; }
+/* the pages that slide under the finger; what is seen passes over with them */
+.ps-track { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ps-track::-webkit-scrollbar { display: none; }
+.ps-track div { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
 .ps-name { position: absolute; transform: translate(-50%, -50%); font-size: 10.5px; font-weight: 500; letter-spacing: 0.05em; white-space: nowrap; pointer-events: none; text-shadow: 0 0 1px var(--solid), 0 0 2px var(--solid), 0 0 3px var(--solid), 0 0 5px var(--solid), 0 0 7px var(--solid); }
 /* a camera: its mark is small, a press within reach of it counts (app.js), so the buttons take no pointer */
 .ps-pin { position: absolute; width: var(--tap); height: var(--tap); margin: calc(var(--tap) / -2) 0 0 calc(var(--tap) / -2); display: grid; place-items: center; pointer-events: none; }
-.ps-pin i { position: relative; width: 11px; height: 11px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px #fff, 0 2px 6px rgb(14 17 38 / 0.45); }
-.ps-pin.img-only i { border-radius: 2px; }
 .ps-pin[aria-current="true"] { z-index: 2; }
 .ps-pin[aria-current="true"] i { width: 16px; height: 16px; background: var(--accent); box-shadow: 0 0 0 2px #fff, 0 2px 8px rgb(14 17 38 / 0.6); }
 .ps-pin[aria-current="true"]::before {  /* what it looks at, fading out */
@@ -767,6 +791,36 @@ button.chip:hover { background: var(--solid); }
   -webkit-mask: radial-gradient(circle, #000 8%, transparent 68%);
   mask: radial-gradient(circle, #000 8%, transparent 68%);
 }
+
+/* two layouts of a storey over each other, a line between them */
+.pair { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; background: var(--paper); animation: show 0.3s var(--ease) both; }
+.pair-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: calc(var(--sat) + 8px) 8px 0 20px; }
+.pair-head h2 { margin: 0; font-size: 17px; font-weight: 500; letter-spacing: 0.04em; }
+.pair-sides { flex: none; display: flex; justify-content: space-between; gap: 12px; width: 100%; max-width: 560px; margin: 6px auto 0; padding: 0 18px; }
+.pair-sides select {
+  -webkit-appearance: none;
+  appearance: none;
+  height: var(--tap);
+  padding: 0 34px 0 14px;
+  border: 0;
+  border-radius: 11px;
+  font: inherit;
+  font-size: 16px;  /* smaller, and iOS zooms the page in on it */
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--solid) no-repeat right 12px center / 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%234f5576' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.pair-body { flex: 1; min-height: 0; display: grid; place-items: center; padding: 14px 26px; }
+.pair-body .plan-stage { --h: calc(100dvh - 390px); cursor: ew-resize; touch-action: none; }
+.pair-line { position: absolute; z-index: 1; top: -10px; bottom: -10px; width: 2px; margin-left: -1px; background: var(--accent); touch-action: none; outline: none; }
+.pair-line svg { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 11px; border-radius: 50%; background: var(--accent); fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; box-shadow: 0 3px 12px rgb(14 17 38 / 0.35); }
+.pair-line:focus-visible svg { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pair-facts { flex: none; width: 100%; max-width: 560px; margin: 0 auto; padding: 0 18px calc(var(--sab) + 18px); }
+.pair-facts div { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 12px; padding: 8px 2px; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink-2); font-feature-settings: "palt", "tnum"; }
+.pair-facts div b { font-size: 12px; font-weight: 500; color: var(--ink-3); }
+.pair-facts div span:last-child { text-align: right; }
+.pair-facts .differs span { font-weight: 600; color: var(--ink); }
 
 /* the Blender render of a camera, over everything */
 .render-view {
@@ -851,8 +905,10 @@ button.chip:hover { background: var(--solid); }
   .handle { display: none; }
   .sheet-head { cursor: default; padding: 18px 22px 16px; touch-action: pan-x pan-y; user-select: text; -webkit-user-select: text; }
   .sheet h1 { font-size: 30px; }
+  .sheet-head .layouts button { min-width: 50px; padding: 0 10px; font-size: 13.5px; }
+  .sheet-head .head-row { gap: 10px; }
   .sheet-body { padding: 0 22px 24px; }
-  .shots { margin: 0; padding: 0; grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; gap: 16px 12px; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .bare .handle { display: none; }
   .dock { left: calc(var(--card) + var(--gap) * 2); bottom: calc(var(--gap) + 4px); }
   .hint { left: calc(var(--card) / 2 + var(--gap) + 50%); bottom: calc(var(--gap) * 2 + var(--tap) + 12px); }
   .in-pano .hint { left: 50%; bottom: calc(var(--gap) * 2); }

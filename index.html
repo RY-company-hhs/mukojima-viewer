@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=8f5a6bd63b">
+<link rel="stylesheet" href="style.css?v=1be9706db9">
 <script type="importmap">
 {"imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -66,6 +66,8 @@
     </div>
   </div>
 
+  <i class="ring" id="ring" aria-hidden="true"></i>
+  <div class="peek" id="peek" aria-hidden="true"><img id="peek-img" alt=""><span id="peek-cap"></span></div>
   <p class="hint" id="hint"></p>
   <div class="credit" id="credit" hidden>
     <a id="credit-link" target="_blank" rel="noopener"></a>
@@ -88,10 +90,11 @@
     <div class="plan-scrim" id="plan-scrim"></div>
     <section class="plan-sheet" id="plan-sheet" aria-label="間取り">
       <div class="ps-head">
-        <div class="ps-levels" id="ps-levels" role="group" aria-label="階"></div>
+        <div class="ps-levels" id="ps-levels" role="group" aria-label="階"><span class="seg-thumb" aria-hidden="true"></span></div>
         <button type="button" class="ps-close" id="ps-close" aria-label="閉じる"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
       </div>
-      <div class="ps-body"><div class="ps-plan" id="ps-plan"></div></div>
+      <div class="layouts ps-layouts" id="ps-layouts" role="group" aria-label="プラン"><span class="seg-thumb" aria-hidden="true"></span></div>
+      <div class="ps-body"><div class="plan-stage" id="ps-stage"></div><div class="ps-track" id="ps-track"></div></div>
     </section>
   </div>
 
@@ -103,6 +106,23 @@
     </div>
   </div>
 
+  <section class="pair" id="pair" aria-label="プラン比較" hidden>
+    <div class="pair-head">
+      <h2 id="pair-title"></h2>
+      <button type="button" class="ps-close" id="pair-close" aria-label="閉じる"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+    </div>
+    <div class="pair-sides">
+      <select id="pair-a" aria-label="左のプラン"></select>
+      <select id="pair-b" aria-label="右のプラン"></select>
+    </div>
+    <div class="pair-body">
+      <div class="plan-stage" id="pair-stage">
+        <div class="pair-line" id="pair-line" role="slider" tabindex="0" aria-label="境目" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div>
+      </div>
+    </div>
+    <div class="pair-facts" id="pair-facts"></div>
+  </section>
+
   <section class="sheet" id="panel" aria-label="情報">
     <div class="sheet-head" id="sheet-head" tabindex="0">
       <span class="handle" aria-hidden="true"></span>
@@ -112,26 +132,23 @@
           <h1><span id="p-title"></span><span class="badge" id="p-status"></span></h1>
         </div>
         <dl class="cells" id="p-stats"></dl>
+        <div class="layouts" id="p-layouts" role="group" aria-label="プラン" hidden><span class="seg-thumb" aria-hidden="true"></span></div>
       </div>
     </div>
     <div class="sheet-body" id="panel-in">
       <p class="note" id="p-note"></p>
-      <section class="sec" id="sec-shots">
-        <h2>CG画像</h2>
-        <ul class="shots" id="p-shots"></ul>
+      <section class="sec" id="sec-layouts" hidden>
+        <div class="sec-head"><h2>プラン</h2><button type="button" class="line-button" id="pair-open">プラン比較</button></div>
+        <ul class="cards" id="p-cards"></ul>
       </section>
       <section class="sec" id="sec-floors">
         <h2>各階</h2>
         <ul class="floor-list" id="p-floors"></ul>
       </section>
-      <section class="sec" id="sec-rooms">
-        <h2>部屋</h2>
-        <ul class="rooms" id="p-rooms"></ul>
-      </section>
     </div>
   </section>
 </div>
 
-<script type="module" src="app.js?v=f592221586"></script>
+<script type="module" src="app.js?v=7ddf0c3f89"></script>
 </body>
 </html>

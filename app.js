@@ -93,8 +93,8 @@ measure();
 const floors = new Map(data.floors.map((f) => [f.name, f]));
 // Proposals (案): other layouts of a storey. One is a floor of its own in everything but the storey it stands on: its
 // model, plan, drawing, rooms and cameras go by its name ("2F@A"), so it is opened, looked at and left like a floor.
-// data.proposals: {id, floor, label, title, note, facts: [[what, value], ...]} and what a floor has (elev, plan, rooms,
-// drawing, ...); the floor as planned can carry title, note and facts too
+// data.proposals: {id, floor, label, title, note} and what a floor has (elev, plan, rooms, drawing, ...); the floor as
+// planned can carry title and note too
 for (const p of data.proposals || []) {
   const name = `${p.floor}@${p.id}`;
   floors.set(name, { ...p, name, storey: p.floor });
@@ -803,10 +803,14 @@ function readTile(buf) {
 }
 const mapOn = () => mapReady && state.mode === EXTERIOR && !pano.view;
 
-// on a floor's cut: every delivery camera's mark where it stands, as on the whole plan over a panorama, and the rooms'
-// names (the plan's rooms where there is a plan, the drawing's labels otherwise). A press on a mark, or on the name of
-// a room that has one, goes into its panorama (markAt). They lie at the cut, where the eye reads the rooms' outlines
-const marks = new Map();  // mode -> [{ o, el, v: a camera } or { o, el, cam: the camera its name leads to }]
+// on a floor's cut, the ways into its panoramas and the rooms' names (the plan's rooms where there is a plan, the
+// drawing's labels otherwise). With a mouse every delivery camera has its mark where it stands, as on the whole plan
+// over a panorama, and shows what it sees when pointed at; the names lie in the middle of their rooms. A finger points
+// at nothing before it presses: there a room has one mark, in its middle with its name under it, and leads to the
+// room's first camera (the others are on the whole plan), the rooms without a camera go unnamed (the drawing names
+// them). Marks and names are fixed to the floor: nothing steps aside while the view turns (declutter). They lie at
+// the cut, where the eye reads the rooms' outlines. A press on a mark or a name: markAt
+const marks = new Map();  // mode -> [{ o, v: the camera it leads to, el: its mark, name: its words }]; a mark has el, v
 for (const f of floors.values()) {
   const list = [];
   const put = (el, at) => {
@@ -816,25 +820,30 @@ for (const f of floors.values()) {
     labelScene.add(o);
     return o;
   };
-  const cams = planCams(f);
-  for (const v of cams) {
+  const mark = (v, at, text) => {
     const el = document.createElement('button');
     el.type = 'button';
     el.className = `pin${v.pano ? '' : ' img-only'}`;
     el.setAttribute('aria-label', `${v.label}（${v.pano ? '360°' : 'CG画像'}）`);
     html('i', {}, el);
-    const k = { o: put(el, v.pos), el, v };
+    const k = { o: put(el, at), el, v, name: text ? html('span', { className: 'name', textContent: text }, el) : null };
     el.addEventListener('click', () => enterMark(k));  // the keyboard's way: a press comes by the canvas
     list.push(k);
-  }
-  const names = f.rooms ? f.rooms.map((r) => ({ text: r.name, at: r.at, view: r.view }))
+    return k;
+  };
+  const cams = planCams(f);
+  const names = f.rooms ? f.rooms.map((r) => ({ text: r.name, at: r.mid ?? r.at, v: cams.find((v) => v.id === r.view) }))
     : data.labels.filter((l) => l.floor === f.name).map((l) => ({ text: l.text, at: l.pos }));
-  const cam = (n) => list.find((k) => k.v && k.v.id === n.view);
-  names.sort((x, y) => !cam(x) - !cam(y));  // where two names meet, the room one can go into keeps its place
-  for (const n of names) {
-    const el = Object.assign(document.createElement('div'), { className: `label${cam(n) ? ' go' : ''}` });
-    html('span', { textContent: n.text }, el);
-    list.push({ o: put(el, n.at), el, cam: cam(n) });
+  names.sort((x, y) => !x.v - !y.v);  // where two names meet, the room one can go into keeps its
+  if (touch && names.some((n) => n.v)) {
+    for (const n of names) if (n.v) mark(n.v, n.at, n.text);
+    for (const v of cams) if (!names.some((n) => n.v?.room === v.room)) mark(v, v.pos);  // a camera in no room of the plan
+  } else {
+    const own = new Map(cams.map((v) => [v, mark(v, v.pos)]));
+    for (const n of names) {
+      const el = Object.assign(document.createElement('div'), { className: `label${n.v ? ' go' : ''}` });
+      list.push({ o: put(el, n.at), el: null, v: null, to: own.get(n.v), name: html('span', { className: 'name', textContent: n.text }, el) });
+    }
   }
   marks.set(f.name, list);
 }
@@ -1301,9 +1310,10 @@ function show() {
   stencils.forEach((s) => { s.visible = cut && s.userData.group === m; });
   capSheet.visible = cut;
   for (const [mode, list] of marks) {
-    for (const { o, el, v } of list) {  // a label of a scene that is not drawn stays where it was: hide the element too
+    for (const { o, v, name } of list) {  // a label of a scene that is not drawn stays where it was: hide the element too
       o.visible = cut && mode === m && (!!v || state.labels);
-      el.style.visibility = o.visible ? '' : 'hidden';
+      o.element.style.visibility = o.visible ? '' : 'hidden';
+      if (v && name) name.hidden = !state.labels;
     }
   }
   places.forEach((p) => {
@@ -1338,6 +1348,7 @@ const pano = { view: null, ready: false, yaw: 0, pitch: 0, ahead: new V3(), job:
 const panoLoader = new THREE.TextureLoader();
 const HINT = touch ? '1本指で回転　2本指で移動・拡大' : 'ドラッグで回転　右ドラッグで移動　ホイールで拡大・縮小';
 const HINT_FLOOR = touch ? '●か部屋名をタップして室内へ　1本指で回転' : '●か部屋名をクリックして室内へ　ドラッグで回転　ホイールで拡大・縮小';
+const floorHint = () => (marks.get(state.mode).some((k) => k.v) ? HINT_FLOOR : HINT);  // a proposal may have no camera yet
 const HINT_STACK = touch ? '階をタップして開く　1本指で回転' : '階をクリックして開く　ドラッグで回転';
 const HINT_PANO = touch ? '指でなぞって見回す　2本指で拡大・縮小' : 'ドラッグで見回す　ホイールで拡大・縮小';
 
@@ -1506,6 +1517,7 @@ function pickSheet(e) {
 
 // ---- the marks on a floor: what a press means, what is pointed at, the way in
 const marksOn = () => floors.has(state.mode) && !pano.view && !swap.to;
+const NAME_UNDER = 9;  // px from a mark's middle down to its name (style.css .pin .name)
 const at3 = new V3();
 function onScreen(o) {  // where a label stands, px from the stage's corner
   at3.copy(o.position).project(camera);
@@ -1519,16 +1531,20 @@ function nearest(list, x, y, reach) {  // a thumb is wider than a mark: the near
   }
   return best;
 }
-const REACH = touch ? 34 : 22;
+const REACH = touch ? 42 : 22;  // a finger finds one mark to a room, further apart
 function markAt(e) {
   const box = stage.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
   const list = marks.get(state.mode);
   const cams = list.filter((k) => k.v).map((k) => [onScreen(k.o), k]);
-  return nearest(cams, x, y, 13) ?? list.find((k) => {  // right on a mark, on a room's name, near a mark
-    if (!k.cam || !k.o.visible || k.el.style.visibility) return false;
-    const r = k.el.firstElementChild.getBoundingClientRect();
-    return e.clientX > r.left - 8 && e.clientX < r.right + 8 && e.clientY > r.top - 8 && e.clientY < r.bottom + 8;
-  })?.cam ?? nearest(cams, x, y, REACH);
+  const named = () => list.find((k) => {
+    if (!(k.v || k.to) || !k.name || k.name.hidden || !k.o.visible || k.off) return false;
+    const r = k.name.getBoundingClientRect();
+    return e.clientX > r.left - 8 && e.clientX < r.right + 8 && e.clientY > r.top - 6 && e.clientY < r.bottom + 6;
+  });
+  const near = nearest(cams, x, y, 13);  // right on a mark, on a room's name, near a mark
+  if (near) return near;
+  const k = named();
+  return k ? k.to ?? k : nearest(cams, x, y, REACH);
 }
 let hot = null;
 function setHot(k, peek = false) {  // the mark under the pointer or the thumb; a mouse is shown what it sees
@@ -1719,11 +1735,12 @@ function goTo(view, kind = 'plain', mode = null) {
   show();
   if (view.pano) openPano(view, kind);  // released when its preview is in
   else if (fadeOn) {
-    const from = kind === 'leave' && marks.get(mode)?.find((k) => k.v && k.v.id === was.id);
+    const from = kind === 'leave' && (marks.get(mode)?.find((k) => k.v?.id === was.id)
+      ?? marks.get(mode)?.find((k) => k.v && k.v.room === was.room));
     camera.updateMatrixWorld();
     release(kind === 'morph' ? 'plain' : kind, from ? onScreen(from.o) : null);
   }
-  hint(pano.view ? HINT_PANO : state.mode === STACK ? HINT_STACK : floors.has(state.mode) ? HINT_FLOOR : HINT,
+  hint(pano.view ? HINT_PANO : state.mode === STACK ? HINT_STACK : floors.has(state.mode) ? floorHint() : HINT,
     view.kind === 'oblique' || view.kind === STACK);
   renderUi();
 }
@@ -1732,8 +1749,6 @@ controls.addEventListener('start', () => {
   $('hint').classList.add('gone');
   state.moved = true;  // the visitor's own view from now on: a new screen shape leaves it as it is
 });
-
-function floorIndex(name) { return data.floors.findIndex((f) => f.name === name); }
 
 // ---- from one floor to another, or to another layout of the same storey. The camera keeps where it stands over the
 // floor; the building moves: the model lies down into its plan, the plans change places (the floor above comes from
@@ -1803,7 +1818,7 @@ function goFloor(name, at = {}) {  // at.once: no motion between the floors (the
       swap.to = null;
       swap.jobs = [];
       labelRenderer.render(labelScene, camera);
-      declutter();
+      declutter(true);
       labelsEl.classList.remove('quiet');
       standUp();
     })];
@@ -1822,7 +1837,7 @@ function land() {  // the place shown becomes the floor on its way, seen from th
   setOverlay(f);
   setRise(0);
   show();
-  hint(HINT_FLOOR, true);
+  hint(floorHint(), true);
   renderUi();
   panelEnter();
 }
@@ -2082,7 +2097,7 @@ function goFloorFromSheet(name) {
   show();
   resetSheets(1);
   release('plain');
-  hint(HINT_FLOOR, true);
+  hint(floorHint(), true);
   renderUi();
   panelEnter();
   setTimeout(standUp, 320);  // once the sheet's card has gone
@@ -2528,16 +2543,6 @@ function setPair(i, name) {  // never the same on both sides: the other side tak
   }
   $('pair-a').value = pair.sides[0];
   $('pair-b').value = pair.sides[1];
-  const [a, b] = pair.sides.map((n) => floors.get(n)), facts = [a, b].map((f) => new Map(f.facts || []));
-  const t = $('pair-facts');
-  t.replaceChildren();
-  for (const key of new Set([...facts[0].keys(), ...facts[1].keys()])) {
-    const [x, y] = facts.map((m) => m.get(key) ?? '—');
-    const row = html('div', { className: x === y ? '' : 'differs' }, t);
-    html('span', { textContent: x }, row);
-    html('b', { textContent: key }, row);
-    html('span', { textContent: y }, row);
-  }
   drawLine(pair.x);
 }
 function drawLine(x) {
@@ -2908,18 +2913,39 @@ for (const m of models.filter((m) => m.modes.includes(LANDMARK))) {
   fetchModel(m, () => {}).then((root) => addModel(m, root)).then(show).catch((e) => console.warn('landmark', e));
 }
 
-// names that would overlap: the one drawn later steps back, a place name also where it would lie on the building,
-// under the page's controls or across the screen's edge; judged while the view moves (every DECLUTTER_EVERY ms: the
-// view glides on for a second or more after a drag) and once more when it has settled
+// names that would overlap: the later one fades out, a place name also where it would lie on the building, under the
+// page's controls or across the screen's edge. No name ever moves from its place, and none blinks: one that shows goes
+// only when another really lies on it, one that is gone comes back only with room to spare, and neither sooner than
+// REST after it last changed. Judged while the view moves (every DECLUTTER_EVERY ms: the view glides on for a second or
+// more after a drag) and once more when it has settled
 const DECLUTTER_EVERY = 200;
-const ASIDE = [[0, 0], [0, 15], [0, -15], [22, 0], [-22, 0], [0, 27], [0, -27], [30, 15], [-30, 15], [30, -15], [-30, -15], [44, 0], [-44, 0]];  // px a room's name may step aside
+const REST = 700;
 let settle = 0;
 let decluttered = 0;
 const corner = new V3();
 const CONTROLS = ['.tabs', '.tools', '#storeys', '#dock', '#hint', '#panel', '#credit'];
-function declutter() {
-  const kept = [];
-  const over = (r, list) => list.some((k) => r.left < k.right + 4 && r.right > k.left - 4 && r.top < k.bottom + 2 && r.bottom > k.top - 2);
+const boxAt = (x, y, w, h) => ({ left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2 });
+function declutter(at_once = false) {
+  const now = performance.now(), kept = [];
+  const over = (r, list, gap) => list.some((k) => r.left < k.right + gap && r.right > k.left - gap && r.top < k.bottom + gap && r.bottom > k.top - gap);
+  const judge = (k, el, r, others, out = () => false) => {
+    const hit = over(r, kept, k.off ? 7 : -2) || over(r, others, k.off ? 7 : -2) || out(k.off ? 8 : 0);
+    if (hit !== !!k.off && (at_once || !(now - k.since < REST))) {
+      k.off = hit;
+      k.since = now;
+      el.classList.toggle('off', hit);
+    }
+    if (!k.off) kept.push(r);
+  };
+  const list = (marks.get(state.mode) ?? []).filter((k) => k.o.visible);
+  const dots = new Map(list.filter((k) => k.v).map((k) => [k, boxAt(...onScreen(k.o), 13, 13)]));
+  for (const k of list) {
+    if (!k.name || k.name.hidden) continue;
+    if (!k.w) [k.w, k.h] = [k.name.offsetWidth, k.name.offsetHeight];
+    const [x, y] = onScreen(k.o);
+    judge(k, k.name, boxAt(x, k.v ? y + NAME_UNDER + k.h / 2 : y, k.w, k.h - 3), [...dots].filter(([d]) => d !== k).map(([, r]) => r));
+  }
+  if (state.mode !== EXTERIOR) return;
   const box = stage.getBoundingClientRect();
   const busy = CONTROLS.map((s) => document.querySelector(s)).filter((e) => e?.offsetParent).map((e) => e.getBoundingClientRect());
   const b = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };  // the building on the screen
@@ -2929,28 +2955,15 @@ function declutter() {
     Object.assign(b, { left: Math.min(b.left, x), right: Math.max(b.right, x), top: Math.min(b.top, y), bottom: Math.max(b.bottom, y) });
   }
   busy.push(b);
-  for (const { o, el, v } of marks.get(state.mode) ?? []) {  // the cameras' marks first: a room's name steps aside
-    if (v && o.visible) kept.push(el.firstElementChild.getBoundingClientRect());
-  }
-  for (const { o, el, v } of marks.get(state.mode) ?? []) {
-    if (v || !o.visible) continue;
-    const s = el.firstElementChild, r = el.getBoundingClientRect();  // the element keeps its place, its words step aside
-    const at = ([x, y]) => ({ left: r.left + x, right: r.right + x, top: r.top + y, bottom: r.bottom + y });
-    const d = ASIDE.find((x) => !over(at(x), kept));
-    el.style.visibility = d ? '' : 'hidden';
-    if (!d) continue;
-    s.style.transform = `translate(${d[0]}px, ${d[1]}px)`;
-    kept.push(at(d));
-  }
   for (const t of places) {
     if (!t.visible) continue;
-    const r = (t.element.firstElementChild || t.element).getBoundingClientRect();
-    const hit = over(r, kept) || over(r, busy)
-      || r.left < box.left + 4 || r.right > box.right - 4 || r.top < box.top + 4 || r.bottom > box.bottom - 4;
-    t.element.style.visibility = hit ? 'hidden' : '';
-    if (!hit) kept.push(r);
+    const r = t.element.firstElementChild.getBoundingClientRect();
+    judge(t.userData, t.element, r, busy,
+      (m) => r.left < box.left + 4 + m || r.right > box.right - 4 - m || r.top < box.top + 4 + m || r.bottom > box.bottom - 4 - m);
   }
 }
+// the words are measured again once they are set in their own font
+document.fonts?.ready.then(() => { for (const list of marks.values()) for (const k of list) k.w = 0; });
 
 const nameEnds = [new V3(), new V3()];
 function turnNames() {  // a river's or a bridge's name along it on the screen, never upside down
@@ -2961,8 +2974,9 @@ function turnNames() {  // a river's or a bridge's name along it on the screen, 
     a.copy(p.position).project(camera);
     b.copy(p.position).addScaledVector(p.userData.along, 10).project(camera);
     let r = Math.atan2((a.y - b.y) * h, (b.x - a.x) * w);
-    if (r > Math.PI / 2) r -= Math.PI;
-    else if (r < -Math.PI / 2) r += Math.PI;
+    const d = p.userData;  // turned round when it would stand on its head, and not back and forth about the upright
+    d.turned = Math.abs(r) > Math.PI / 2 + (d.turned ? -0.2 : 0.2);
+    if (d.turned) r -= Math.sign(r) * Math.PI;
     p.element.firstElementChild.style.transform = `rotate(${r.toFixed(3)}rad)`;
   }
 }

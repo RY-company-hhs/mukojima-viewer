@@ -94,7 +94,7 @@ button {
 .labels { position: absolute; z-index: 1; inset: 0; pointer-events: none; transition: opacity 0.3s; }
 .labels.quiet { opacity: 0; transition: opacity 0.12s; }
 .label { display: grid; place-items: center; pointer-events: none; }
-.label span {
+.label .name, .pin .name {
   display: block;
   font-size: 11.5px;
   font-weight: 500;
@@ -104,9 +104,13 @@ button {
   white-space: nowrap;
   opacity: var(--rooms, 1);
   text-shadow: 0 0 1px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 7px #fff;
-  transition: opacity 0.3s, transform 0.25s var(--ease);
+  transition: opacity 0.35s;
 }
-.label.go span { font-weight: 600; color: var(--ink); }
+.label.go .name, .pin .name { font-weight: 600; color: var(--ink); }
+.pin .name { position: absolute; left: 50%; top: calc(50% + 9px); transform: translateX(-50%); }  /* app.js NAME_UNDER */
+.label .name.off, .pin .name.off { opacity: 0; }
+.place { transition: opacity 0.35s; }
+.place.off { opacity: 0; }
 /* a camera: its mark is small, a press within reach of it counts (app.js), so the marks take no pointer */
 .pin { width: var(--tap); height: var(--tap); display: grid; place-items: center; pointer-events: none; }
 .pin i, .ps-pin i {
@@ -144,7 +148,7 @@ button {
   white-space: nowrap;
   opacity: calc(0.4 + 0.6 * var(--o, 1));
   text-shadow: 0 0 1px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 5px rgb(255 255 255 / 0.9);
-  animation: place-in 0.6s ease both;
+  animation: place-in 0.6s ease backwards;
 }
 .place.water span { color: #2459a0; letter-spacing: 0.3em; }
 .place.station span::before {
@@ -811,16 +815,11 @@ button.chip:hover { background: var(--solid); }
   background: var(--solid) no-repeat right 12px center / 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%234f5576' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   box-shadow: inset 0 0 0 1px var(--line-2);
 }
-.pair-body { flex: 1; min-height: 0; display: grid; place-items: center; padding: 14px 26px; }
-.pair-body .plan-stage { --h: calc(100dvh - 390px); cursor: ew-resize; touch-action: none; }
+.pair-body { flex: 1; min-height: 0; display: grid; place-items: center; padding: 14px 16px calc(var(--sab) + 18px); }
+.pair-body .plan-stage { --h: calc(100dvh - var(--sat) - var(--sab) - 168px); cursor: ew-resize; touch-action: none; }
 .pair-line { position: absolute; z-index: 1; top: -10px; bottom: -10px; width: 2px; margin-left: -1px; background: var(--accent); touch-action: none; outline: none; }
 .pair-line svg { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 11px; border-radius: 50%; background: var(--accent); fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; box-shadow: 0 3px 12px rgb(14 17 38 / 0.35); }
 .pair-line:focus-visible svg { outline: 2px solid var(--ink); outline-offset: 2px; }
-.pair-facts { flex: none; width: 100%; max-width: 560px; margin: 0 auto; padding: 0 18px calc(var(--sab) + 18px); }
-.pair-facts div { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 12px; padding: 8px 2px; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink-2); font-feature-settings: "palt", "tnum"; }
-.pair-facts div b { font-size: 12px; font-weight: 500; color: var(--ink-3); }
-.pair-facts div span:last-child { text-align: right; }
-.pair-facts .differs span { font-weight: 600; color: var(--ink); }
 
 /* the Blender render of a camera, over everything */
 .render-view {

@@ -487,7 +487,9 @@
     ],
     "base": "drawings/2F",
     "v": "0b0451bb24"
-   }
+   },
+   "title": "2室（和室・寝室つき）",
+   "note": "いまの計画。"
   },
   {
    "name": "3F",
@@ -1171,6 +1173,22 @@
    "v": "23e1543a53",
    "modes": [
     "5F"
+   ]
+  },
+  {
+   "file": "models/2F_A.glb",
+   "bytes": 6243944,
+   "v": "A",
+   "modes": [
+    "2F@A"
+   ]
+  },
+  {
+   "file": "models/2F_B.glb",
+   "bytes": 5478052,
+   "v": "B",
+   "modes": [
+    "2F@B"
    ]
   }
  ],
@@ -4255,6 +4273,669 @@
      "tile": "m"
     }
    }
+  },
+  {
+   "name": "Cam WASHITSU-301 a",
+   "mode": "2F@A",
+   "pos": [
+    3.15,
+    4.39,
+    2.45
+   ],
+   "fwd": [
+    -0.8345,
+    0.0,
+    -0.5511
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "和室 5.5帖",
+   "tag": "a",
+   "room": "WASHITSU-301",
+   "img": "renders/3F/Cam_WASHITSU-301_a.webp",
+   "thumb": "renders/3F/Cam_WASHITSU-301_a_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_WASHITSU-301_a",
+    "cols": 4,
+    "rows": 2,
+    "v": "8412eb09a1",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam WASHITSU-301 b",
+   "mode": "2F@A",
+   "pos": [
+    3.15,
+    4.39,
+    0.45
+   ],
+   "fwd": [
+    -0.8094,
+    -0.0,
+    0.5872
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "和室 5.5帖",
+   "tag": "b",
+   "room": "WASHITSU-301",
+   "img": "renders/3F/Cam_WASHITSU-301_b.webp",
+   "thumb": "renders/3F/Cam_WASHITSU-301_b_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_WASHITSU-301_b",
+    "cols": 4,
+    "rows": 2,
+    "v": "4db24a74d1",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam BED-301 a",
+   "mode": "2F@A",
+   "pos": [
+    3.75,
+    4.19,
+    2.55
+   ],
+   "fwd": [
+    0.8137,
+    0.0,
+    -0.5812
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "寝室 7.2帖",
+   "tag": "a",
+   "room": "BED-301",
+   "img": "renders/3F/Cam_BED-301_a.webp",
+   "thumb": "renders/3F/Cam_BED-301_a_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_BED-301_a",
+    "cols": 4,
+    "rows": 2,
+    "v": "eff35ceadc",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam BED-301 b",
+   "mode": "2F@A",
+   "pos": [
+    5.244,
+    3.99,
+    2.55
+   ],
+   "fwd": [
+    -0.0,
+    0.0,
+    -1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.75,
+   "th": 0.5,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "寝室 7.2帖",
+   "tag": "b",
+   "room": "BED-301",
+   "img": "renders/3F/Cam_BED-301_b.webp",
+   "thumb": "renders/3F/Cam_BED-301_b_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_BED-301_b",
+    "cols": 4,
+    "rows": 2,
+    "v": "d839b60505",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam LDK-301 a",
+   "mode": "2F@A",
+   "pos": [
+    5.15,
+    4.19,
+    5.55
+   ],
+   "fwd": [
+    -0.8513,
+    0.0,
+    -0.5247
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "LDK 11.0帖",
+   "tag": "a",
+   "room": "LDK-301",
+   "img": "renders/3F/Cam_LDK-301_a.webp",
+   "thumb": "renders/3F/Cam_LDK-301_a_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_LDK-301_a",
+    "cols": 4,
+    "rows": 2,
+    "v": "d400eac9d7",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam LDK-301 b",
+   "mode": "2F@A",
+   "pos": [
+    4.75,
+    4.19,
+    3.15
+   ],
+   "fwd": [
+    -0.901,
+    0.0,
+    0.4338
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "LDK 11.0帖",
+   "tag": "b",
+   "room": "LDK-301",
+   "img": "renders/3F/Cam_LDK-301_b.webp",
+   "thumb": "renders/3F/Cam_LDK-301_b_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_LDK-301_b",
+    "cols": 4,
+    "rows": 2,
+    "v": "4b98f6e01c",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam WASH-301 a",
+   "mode": "2F@A",
+   "pos": [
+    6.02,
+    4.44,
+    5.23
+   ],
+   "fwd": [
+    0.7567,
+    0.0,
+    -0.6538
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.72,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "洗面室(+200)",
+   "tag": "a",
+   "room": "WASH-301",
+   "img": "renders/3F/Cam_WASH-301_a.webp",
+   "thumb": "renders/3F/Cam_WASH-301_a_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_WASH-301_a",
+    "cols": 4,
+    "rows": 2,
+    "v": "f3d423c87b",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam WASH-301 sr",
+   "mode": "2F@A",
+   "pos": [
+    6.044,
+    4.38,
+    3.637
+   ],
+   "fwd": [
+    0.9705,
+    0.0,
+    -0.241
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.8,
+   "th": 1.0,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "洗面室(+200)",
+   "tag": "sr",
+   "room": "WASH-301",
+   "img": "renders/3F/Cam_WASH-301_sr.webp",
+   "thumb": "renders/3F/Cam_WASH-301_sr_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_WASH-301_sr",
+    "cols": 4,
+    "rows": 2,
+    "v": "22e712ab78",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam WC-301 a",
+   "mode": "2F@A",
+   "pos": [
+    6.08,
+    4.39,
+    6.3
+   ],
+   "fwd": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.67765,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "WC",
+   "tag": "a",
+   "room": "WC-301",
+   "img": "renders/3F/Cam_WC-301_a.webp",
+   "thumb": "renders/3F/Cam_WC-301_a_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_WC-301_a",
+    "cols": 4,
+    "rows": 2,
+    "v": "91ad19c127",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam DK-302 a",
+   "mode": "2F@A",
+   "pos": [
+    5.25,
+    4.19,
+    8.7
+   ],
+   "fwd": [
+    -0.7659,
+    0.0,
+    0.6429
+   ],
+   "up": [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "DK+寝室 12.2帖",
+   "tag": "a",
+   "room": "DK-302",
+   "img": "renders/3F/Cam_DK-302_a.webp",
+   "thumb": "renders/3F/Cam_DK-302_a_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_DK-302_a",
+    "cols": 4,
+    "rows": 2,
+    "v": "b1e9749c51",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam DK-302 b",
+   "mode": "2F@A",
+   "pos": [
+    0.6,
+    4.19,
+    8.75
+   ],
+   "fwd": [
+    0.9094,
+    0.0,
+    0.416
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "DK+寝室 12.2帖",
+   "tag": "b",
+   "room": "DK-302",
+   "img": "renders/3F/Cam_DK-302_b.webp",
+   "thumb": "renders/3F/Cam_DK-302_b_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_DK-302_b",
+    "cols": 4,
+    "rows": 2,
+    "v": "afa0fe7bc4",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam WASH-302 a",
+   "mode": "2F@A",
+   "pos": [
+    0.6,
+    4.44,
+    8.2
+   ],
+   "fwd": [
+    -0.4679,
+    -0.0,
+    -0.8838
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.72,
+   "th": 0.9,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "洗面室・WC(+200)",
+   "tag": "a",
+   "room": "WASH-302",
+   "img": "renders/3F/Cam_WASH-302_a.webp",
+   "thumb": "renders/3F/Cam_WASH-302_a_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_WASH-302_a",
+    "cols": 4,
+    "rows": 2,
+    "v": "3fd104c2ef",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam WASH-302 b",
+   "mode": "2F@A",
+   "pos": [
+    0.23,
+    4.24,
+    8.16
+   ],
+   "fwd": [
+    0.8195,
+    0.0,
+    -0.573
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.65455,
+   "th": 0.81818,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "洗面室・WC(+200)",
+   "tag": "b",
+   "room": "WASH-302",
+   "img": "renders/3F/Cam_WASH-302_b.webp",
+   "thumb": "renders/3F/Cam_WASH-302_b_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_WASH-302_b",
+    "cols": 4,
+    "rows": 2,
+    "v": "0153dc7ebc",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam WASH-302 sr",
+   "mode": "2F@A",
+   "pos": [
+    0.491,
+    4.38,
+    6.564
+   ],
+   "fwd": [
+    0.9599,
+    0.0,
+    -0.2803
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.8,
+   "th": 1.0,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "洗面室・WC(+200)",
+   "tag": "sr",
+   "room": "WASH-302",
+   "img": "renders/3F/Cam_WASH-302_sr.webp",
+   "thumb": "renders/3F/Cam_WASH-302_sr_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_WASH-302_sr",
+    "cols": 4,
+    "rows": 2,
+    "v": "8d1d87ec75",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam EVHALL stair",
+   "mode": "2F@A",
+   "pos": [
+    5.4,
+    4.24,
+    7.0
+   ],
+   "fwd": [
+    -0.9999,
+    0.0,
+    -0.0167
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "EVホール・階段室",
+   "tag": "stair",
+   "room": "EVHALL",
+   "img": "renders/3F/Cam_EVHALL_stair.webp",
+   "thumb": "renders/3F/Cam_EVHALL_stair_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_EVHALL_stair",
+    "cols": 4,
+    "rows": 2,
+    "v": "0de21bbd86",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam EVHALL landing",
+   "mode": "2F@A",
+   "pos": [
+    2.75,
+    5.94,
+    7.75
+   ],
+   "fwd": [
+    0.7788,
+    0.0,
+    -0.6273
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "EVホール・階段室",
+   "tag": "landing",
+   "room": "EVHALL",
+   "img": "renders/3F/Cam_EVHALL_landing.webp",
+   "thumb": "renders/3F/Cam_EVHALL_landing_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_EVHALL_landing",
+    "cols": 4,
+    "rows": 2,
+    "v": "a9b1b0407c",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam EVHALL a",
+   "mode": "2F@A",
+   "pos": [
+    4.72,
+    4.24,
+    6.06
+   ],
+   "fwd": [
+    0.4737,
+    0.0,
+    0.8807
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "tw": 0.9,
+   "th": 0.6,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "EVホール・階段室",
+   "tag": "a",
+   "room": "EVHALL",
+   "img": "renders/3F/Cam_EVHALL_a.webp",
+   "thumb": "renders/3F/Cam_EVHALL_a_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_EVHALL_a",
+    "cols": 4,
+    "rows": 2,
+    "v": "ec2200a5e9",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
   }
  ],
  "labels": [
@@ -5267,5 +5948,455 @@
   ],
   "gzip": true,
   "v": "2febe680a7"
- }
+ },
+ "proposals": [
+  {
+   "elev": 2.94,
+   "h": 3.15,
+   "wall_h": 2.45,
+   "x": [
+    -0.598,
+    7.551
+   ],
+   "staged": true,
+   "plan": {
+    "img": "plans/3F.webp",
+    "size": [
+     1025,
+     1400
+    ],
+    "origin": [
+     -1218.8838146365779,
+     -474.0000009536743
+    ],
+    "ppmm": 0.11028832783615468
+   },
+   "rooms": [
+    {
+     "id": "WASHITSU-301",
+     "name": "和室 5.5帖",
+     "at": [
+      0.55,
+      2.99,
+      2.353
+     ],
+     "mid": [
+      1.875,
+      2.99,
+      1.428
+     ],
+     "view": "Cam WASHITSU-301 a"
+    },
+    {
+     "id": "BED-301",
+     "name": "寝室 7.2帖",
+     "at": [
+      5.286,
+      2.99,
+      2.353
+     ],
+     "mid": [
+      5.461,
+      2.99,
+      1.428
+     ],
+     "view": "Cam BED-301 a"
+    },
+    {
+     "id": "LDK-301",
+     "name": "LDK 11.0帖",
+     "at": [
+      2.25,
+      2.99,
+      4.987
+     ],
+     "mid": [
+      2.975,
+      2.99,
+      4.362
+     ],
+     "view": "Cam LDK-301 a"
+    },
+    {
+     "id": "SR-301",
+     "name": "SR 0914",
+     "at": [
+      7.474,
+      2.99,
+      3.375
+     ],
+     "mid": [
+      6.749,
+      2.99,
+      3.35
+     ],
+     "view": null
+    },
+    {
+     "id": "WASH-301",
+     "name": "洗面室(+200)",
+     "at": [
+      6.386,
+      2.99,
+      4.637
+     ],
+     "mid": [
+      6.711,
+      2.99,
+      4.712
+     ],
+     "view": "Cam WASH-301 a"
+    },
+    {
+     "id": "WC-301",
+     "name": "WC",
+     "at": [
+      6.337,
+      2.99,
+      6.286
+     ],
+     "mid": [
+      6.712,
+      2.99,
+      6.311
+     ],
+     "view": "Cam WC-301 a"
+    },
+    {
+     "id": "EVHALL",
+     "name": "EVホール・階段室",
+     "at": [
+      5.062,
+      2.99,
+      7.426
+     ],
+     "mid": [
+      5.087,
+      2.99,
+      7.101
+     ],
+     "view": "Cam EVHALL stair"
+    },
+    {
+     "id": "EV",
+     "name": "小型EV",
+     "at": [
+      6.602,
+      2.99,
+      7.562
+     ],
+     "mid": [
+      6.627,
+      2.99,
+      7.537
+     ],
+     "view": null
+    },
+    {
+     "id": "SR-302",
+     "name": "SR 0912",
+     "at": [
+      1.643,
+      2.99,
+      6.27
+     ],
+     "mid": [
+      1.018,
+      2.99,
+      6.245
+     ],
+     "view": null
+    },
+    {
+     "id": "WASH-302",
+     "name": "洗面室・WC(+200)",
+     "at": [
+      0.552,
+      2.99,
+      7.387
+     ],
+     "mid": [
+      0.577,
+      2.99,
+      7.512
+     ],
+     "view": "Cam WASH-302 a"
+    },
+    {
+     "id": "DK-302",
+     "name": "DK+寝室 12.2帖",
+     "at": [
+      2.65,
+      2.99,
+      8.911
+     ],
+     "mid": [
+      2.325,
+      2.99,
+      9.936
+     ],
+     "view": "Cam DK-302 a"
+    },
+    {
+     "id": "BALCONY-302",
+     "name": "バルコニー",
+     "at": [
+      6.202,
+      2.99,
+      8.812
+     ],
+     "mid": [
+      6.627,
+      2.99,
+      9.987
+     ],
+     "view": null
+    }
+   ],
+   "drawing": {
+    "rect": [
+     -6.0,
+     -3.2,
+     17.5,
+     20.8
+    ],
+    "sizes": [
+     4096,
+     2048,
+     1024
+    ],
+    "base": "drawings/3F",
+    "v": "9be304388f"
+   },
+   "id": "A",
+   "floor": "2F",
+   "label": "A案",
+   "title": "202を広いワンルームに",
+   "note": "【画面サンプル】和室と寝室をやめてDKと一体に。南東にバルコニーをとる。"
+  },
+  {
+   "elev": 2.94,
+   "h": 3.15,
+   "wall_h": 2.45,
+   "x": [
+    -0.6,
+    7.551
+   ],
+   "staged": true,
+   "plan": {
+    "img": "plans/4F.webp",
+    "size": [
+     1025,
+     1400
+    ],
+    "origin": [
+     -1221.2322648489935,
+     -474.0000009536743
+    ],
+    "ppmm": 0.11026226706641346
+   },
+   "rooms": [
+    {
+     "id": "WASHITSU-401",
+     "name": "和室 5.5帖",
+     "at": [
+      0.55,
+      2.99,
+      2.353
+     ],
+     "mid": [
+      1.875,
+      2.99,
+      1.428
+     ],
+     "view": null
+    },
+    {
+     "id": "BED-401",
+     "name": "寝室 7.2帖",
+     "at": [
+      5.284,
+      2.99,
+      2.353
+     ],
+     "mid": [
+      5.459,
+      2.99,
+      1.428
+     ],
+     "view": null
+    },
+    {
+     "id": "LDK-401",
+     "name": "LDK 11.0帖",
+     "at": [
+      2.25,
+      2.99,
+      4.987
+     ],
+     "mid": [
+      2.975,
+      2.99,
+      4.362
+     ],
+     "view": null
+    },
+    {
+     "id": "SR-401",
+     "name": "SR 0914",
+     "at": [
+      7.474,
+      2.99,
+      3.375
+     ],
+     "mid": [
+      6.749,
+      2.99,
+      3.35
+     ],
+     "view": null
+    },
+    {
+     "id": "WASH-401",
+     "name": "洗面室(+200)",
+     "at": [
+      6.386,
+      2.99,
+      4.637
+     ],
+     "mid": [
+      6.711,
+      2.99,
+      4.712
+     ],
+     "view": null
+    },
+    {
+     "id": "WC-401",
+     "name": "WC",
+     "at": [
+      6.335,
+      2.99,
+      6.286
+     ],
+     "mid": [
+      6.71,
+      2.99,
+      6.311
+     ],
+     "view": null
+    },
+    {
+     "id": "EVHALL",
+     "name": "EVホール・階段室",
+     "at": [
+      5.06,
+      2.99,
+      7.426
+     ],
+     "mid": [
+      5.085,
+      2.99,
+      7.101
+     ],
+     "view": null
+    },
+    {
+     "id": "EV",
+     "name": "小型EV",
+     "at": [
+      6.7,
+      2.99,
+      7.562
+     ],
+     "mid": [
+      6.675,
+      2.99,
+      7.537
+     ],
+     "view": null
+    },
+    {
+     "id": "SR-402",
+     "name": "SR 0912",
+     "at": [
+      1.643,
+      2.99,
+      6.27
+     ],
+     "mid": [
+      1.018,
+      2.99,
+      6.245
+     ],
+     "view": null
+    },
+    {
+     "id": "WASH-402",
+     "name": "洗面室・WC(+200)",
+     "at": [
+      0.65,
+      2.99,
+      7.387
+     ],
+     "mid": [
+      0.575,
+      2.99,
+      7.512
+     ],
+     "view": null
+    },
+    {
+     "id": "DK-402",
+     "name": "DK+寝室 12.2帖",
+     "at": [
+      2.65,
+      2.99,
+      8.911
+     ],
+     "mid": [
+      2.325,
+      2.99,
+      9.936
+     ],
+     "view": null
+    },
+    {
+     "id": "BALCONY-402",
+     "name": "バルコニー",
+     "at": [
+      6.202,
+      2.99,
+      8.812
+     ],
+     "mid": [
+      6.627,
+      2.99,
+      9.987
+     ],
+     "view": null
+    }
+   ],
+   "drawing": {
+    "rect": [
+     -6.0,
+     -3.2,
+     17.5,
+     20.8
+    ],
+    "sizes": [
+     4096,
+     2048,
+     1024
+    ],
+    "base": "drawings/4F",
+    "v": "2bacedc44a"
+   },
+   "id": "B",
+   "floor": "2F",
+   "label": "B案",
+   "title": "A案の家具配置ちがい",
+   "note": "【画面サンプル】3Dまで作成した段階の見え方。"
+  }
+ ]
 }

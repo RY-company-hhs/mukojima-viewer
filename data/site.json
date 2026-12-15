@@ -262,7 +262,7 @@
      "at": [
       5.062,
       2.99,
-      7.399
+      7.426
      ],
      "view": "Cam EVHALL stair"
     },
@@ -290,7 +290,7 @@
      "id": "WASH-202",
      "name": "洗面室・WC(+200)",
      "at": [
-      0.552,
+      0.652,
       2.99,
       7.387
      ],
@@ -442,7 +442,7 @@
      "at": [
       5.062,
       6.14,
-      7.399
+      7.426
      ],
      "view": "Cam EVHALL stair"
     },
@@ -602,7 +602,7 @@
      "at": [
       5.06,
       9.27,
-      7.399
+      7.426
      ],
      "view": "Cam EVHALL stair"
     },
@@ -630,7 +630,7 @@
      "id": "WASH-402",
      "name": "洗面室・WC(+200)",
      "at": [
-      0.55,
+      0.65,
       9.27,
       7.387
      ],
@@ -726,9 +726,9 @@
      "id": "WASH-501",
      "name": "洗面室(+200)",
      "at": [
-      6.486,
+      6.386,
       12.2,
-      4.486
+      4.686
      ],
      "view": "Cam WASH-501 a"
     },
@@ -748,7 +748,7 @@
      "at": [
       5.062,
       12.2,
-      7.499
+      7.526
      ],
      "view": "Cam HALL a"
     },
@@ -788,7 +788,7 @@
      "at": [
       0.902,
       12.2,
-      9.441
+      8.641
      ],
      "view": "Cam ROOFBAL-W a"
     }
@@ -813,8 +813,8 @@
  "models": [
   {
    "file": "models/exterior.glb",
-   "bytes": 7320068,
-   "v": "5b56bf4406",
+   "bytes": 7336912,
+   "v": "ddfc57376e",
    "modes": [
     "1F",
     "2F",
@@ -834,40 +834,40 @@
   },
   {
    "file": "models/1F.glb",
-   "bytes": 4066640,
-   "v": "70d9828cff",
+   "bytes": 4092888,
+   "v": "557cd8da51",
    "modes": [
     "1F"
    ]
   },
   {
    "file": "models/2F.glb",
-   "bytes": 5589048,
-   "v": "f2b7a8726a",
+   "bytes": 5665656,
+   "v": "541605bfb6",
    "modes": [
     "2F"
    ]
   },
   {
    "file": "models/3F.glb",
-   "bytes": 6147384,
-   "v": "696e0defd9",
+   "bytes": 6244280,
+   "v": "9b459d9d9b",
    "modes": [
     "3F"
    ]
   },
   {
    "file": "models/4F.glb",
-   "bytes": 5410756,
-   "v": "85e7bae3c8",
+   "bytes": 5478388,
+   "v": "2870942268",
    "modes": [
     "4F"
    ]
   },
   {
    "file": "models/5F.glb",
-   "bytes": 3987328,
-   "v": "c5d1094933",
+   "bytes": 4086944,
+   "v": "23e1543a53",
    "modes": [
     "5F"
    ]
@@ -878,14 +878,14 @@
    "name": "Cam EVHALL a",
    "mode": "1F",
    "pos": [
-    3.56,
+    3.25,
     1.22,
-    11.05
+    10.65
    ],
    "fwd": [
-    0.7425,
+    0.8575,
     0.0,
-    -0.6698
+    -0.5145
    ],
    "up": [
     -0.0,
@@ -905,7 +905,7 @@
     "dir": "pano/1F/Cam_EVHALL_a",
     "cols": 4,
     "rows": 2,
-    "v": "f5b5d10c17",
+    "v": "b3bd17dc60",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -944,7 +944,7 @@
     "dir": "pano/1F/Cam_EVHALL_b",
     "cols": 4,
     "rows": 2,
-    "v": "7097cc5a22",
+    "v": "4e5fcd7f44",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -983,7 +983,7 @@
     "dir": "pano/1F/Cam_EVHALL_c",
     "cols": 4,
     "rows": 2,
-    "v": "9ea9f7dead",
+    "v": "be3fb10284",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1022,7 +1022,7 @@
     "dir": "pano/1F/Cam_EVHALL_d",
     "cols": 4,
     "rows": 2,
-    "v": "2b58bd049e",
+    "v": "e09c538be4",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1061,7 +1061,7 @@
     "dir": "pano/1F/Cam_STAIR-HALL_stair",
     "cols": 4,
     "rows": 2,
-    "v": "175ce8f77e",
+    "v": "217d074d17",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1100,7 +1100,7 @@
     "dir": "pano/1F/Cam_STAIR-HALL_landing",
     "cols": 4,
     "rows": 2,
-    "v": "ecc9d9d14b",
+    "v": "e929b88845",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1139,7 +1139,7 @@
     "dir": "pano/1F/Cam_ROOM-SE_a",
     "cols": 4,
     "rows": 2,
-    "v": "5bcd6b435d",
+    "v": "f34e3044d3",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1151,14 +1151,14 @@
    "name": "Cam ROOM-SE b",
    "mode": "1F",
    "pos": [
-    7.15,
+    6.85,
     1.3,
     10.95
    ],
    "fwd": [
-    -0.7635,
+    -0.6858,
     0.0,
-    -0.6458
+    -0.7278
    ],
    "up": [
     0.0,
@@ -1178,7 +1178,7 @@
     "dir": "pano/1F/Cam_ROOM-SE_b",
     "cols": 4,
     "rows": 2,
-    "v": "b78f7ff1a2",
+    "v": "1e1d8442ab",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1217,7 +1217,7 @@
     "dir": "pano/1F/Cam_WC1F_a",
     "cols": 4,
     "rows": 2,
-    "v": "4a003d86aa",
+    "v": "b3102f6dfc",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1256,7 +1256,7 @@
     "dir": "pano/1F/Cam_GOMI_a",
     "cols": 4,
     "rows": 2,
-    "v": "502ed31157",
+    "v": "5e1b2d5081",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1268,14 +1268,14 @@
    "name": "Cam LINEN a",
    "mode": "1F",
    "pos": [
-    3.6,
+    3.65,
     1.15,
-    7.7
+    7.8
    ],
    "fwd": [
-    -0.9719,
+    -0.9648,
     0.0,
-    -0.2356
+    -0.2631
    ],
    "up": [
     0.0,
@@ -1295,7 +1295,7 @@
     "dir": "pano/1F/Cam_LINEN_a",
     "cols": 4,
     "rows": 2,
-    "v": "b6f229e742",
+    "v": "7ae2d1036f",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1334,7 +1334,7 @@
     "dir": "pano/1F/Cam_EVMR_a",
     "cols": 4,
     "rows": 2,
-    "v": "bed9a047d6",
+    "v": "f8584e0371",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1373,7 +1373,7 @@
     "dir": "pano/1F/Cam_GARAGE_a",
     "cols": 4,
     "rows": 2,
-    "v": "2c931bcb86",
+    "v": "fa49fdc5b2",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1412,7 +1412,7 @@
     "dir": "pano/1F/Cam_GARAGE_b",
     "cols": 4,
     "rows": 2,
-    "v": "e02fd31f09",
+    "v": "4fe2051cbd",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1451,7 +1451,7 @@
     "dir": "pano/1F/Cam_PORCH_a",
     "cols": 4,
     "rows": 2,
-    "v": "e535c4fca4",
+    "v": "11e2e1b6f1",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1490,7 +1490,7 @@
     "dir": "pano/2F/Cam_WASHITSU-201_a",
     "cols": 4,
     "rows": 2,
-    "v": "6433350f84",
+    "v": "f90a208648",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1529,7 +1529,7 @@
     "dir": "pano/2F/Cam_WASHITSU-201_b",
     "cols": 4,
     "rows": 2,
-    "v": "78e0c6b736",
+    "v": "c6dd15bad9",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1568,7 +1568,7 @@
     "dir": "pano/2F/Cam_BED-201_a",
     "cols": 4,
     "rows": 2,
-    "v": "0cbdc04595",
+    "v": "52b92e5ed7",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1607,7 +1607,7 @@
     "dir": "pano/2F/Cam_BED-201_b",
     "cols": 4,
     "rows": 2,
-    "v": "a443a321af",
+    "v": "e8de4e4b82",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1646,7 +1646,7 @@
     "dir": "pano/2F/Cam_LDK-201_a",
     "cols": 4,
     "rows": 2,
-    "v": "d107a8cb72",
+    "v": "408997cda9",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1685,7 +1685,7 @@
     "dir": "pano/2F/Cam_LDK-201_b",
     "cols": 4,
     "rows": 2,
-    "v": "77e0cbce28",
+    "v": "55c5a649b4",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1697,19 +1697,19 @@
    "name": "Cam WASH-201 a",
    "mode": "2F",
    "pos": [
-    6.15,
+    6.02,
     4.44,
-    5.7
+    5.23
    ],
    "fwd": [
-    0.493,
+    0.7567,
     0.0,
-    -0.87
+    -0.6538
    ],
    "up": [
     -0.0,
     1.0,
-    0.0
+    -0.0
    ],
    "tw": 0.72,
    "th": 0.9,
@@ -1724,7 +1724,7 @@
     "dir": "pano/2F/Cam_WASH-201_a",
     "cols": 4,
     "rows": 2,
-    "v": "3b2da29654",
+    "v": "bcb3c36871",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1736,22 +1736,22 @@
    "name": "Cam WASH-201 sr",
    "mode": "2F",
    "pos": [
-    7.15,
-    4.49,
-    3.7
+    6.044,
+    4.38,
+    3.637
    ],
    "fwd": [
-    -0.6731,
+    0.9707,
     0.0,
-    -0.7395
+    -0.2405
    ],
    "up": [
-    0.0,
+    -0.0,
     1.0,
     0.0
    ],
-   "tw": 0.72,
-   "th": 0.9,
+   "tw": 0.8,
+   "th": 1.0,
    "ox": 0.0,
    "oy": 0.0,
    "label": "洗面室(+200)",
@@ -1763,7 +1763,7 @@
     "dir": "pano/2F/Cam_WASH-201_sr",
     "cols": 4,
     "rows": 2,
-    "v": "b5edbe67f1",
+    "v": "a53d7fd144",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1802,7 +1802,7 @@
     "dir": "pano/2F/Cam_WC-201_a",
     "cols": 4,
     "rows": 2,
-    "v": "6e5957daa3",
+    "v": "6bd1afbec2",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1841,7 +1841,7 @@
     "dir": "pano/2F/Cam_WASHITSU-202_a",
     "cols": 4,
     "rows": 2,
-    "v": "e84a3587d7",
+    "v": "d28eed8ceb",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1880,7 +1880,7 @@
     "dir": "pano/2F/Cam_WASHITSU-202_b",
     "cols": 4,
     "rows": 2,
-    "v": "fa7370102e",
+    "v": "95011e2d61",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1919,7 +1919,7 @@
     "dir": "pano/2F/Cam_DK-202_a",
     "cols": 4,
     "rows": 2,
-    "v": "0d05013245",
+    "v": "9c9587e1bf",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1958,7 +1958,7 @@
     "dir": "pano/2F/Cam_BED-202_a",
     "cols": 4,
     "rows": 2,
-    "v": "2b1b973f91",
+    "v": "63f8c17562",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -1997,7 +1997,46 @@
     "dir": "pano/2F/Cam_WASH-202_a",
     "cols": 4,
     "rows": 2,
-    "v": "2a84769bba",
+    "v": "13fe0e4e45",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam WASH-202 b",
+   "mode": "2F",
+   "pos": [
+    0.23,
+    4.24,
+    8.16
+   ],
+   "fwd": [
+    0.8195,
+    0.0,
+    -0.573
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.65455,
+   "th": 0.81818,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "洗面室・WC(+200)",
+   "tag": "b",
+   "room": "WASH-202",
+   "img": "renders/2F/Cam_WASH-202_b.webp",
+   "thumb": "renders/2F/Cam_WASH-202_b_t.webp",
+   "pano": {
+    "dir": "pano/2F/Cam_WASH-202_b",
+    "cols": 4,
+    "rows": 2,
+    "v": "536d8a86a5",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2009,22 +2048,22 @@
    "name": "Cam WASH-202 sr",
    "mode": "2F",
    "pos": [
-    1.35,
-    4.49,
-    6.65
+    0.491,
+    4.38,
+    6.564
    ],
    "fwd": [
-    -0.6088,
+    0.9599,
     0.0,
-    -0.7933
+    -0.2803
    ],
    "up": [
-    0.0,
+    -0.0,
     1.0,
     0.0
    ],
-   "tw": 0.72,
-   "th": 0.9,
+   "tw": 0.8,
+   "th": 1.0,
    "ox": 0.0,
    "oy": 0.0,
    "label": "洗面室・WC(+200)",
@@ -2036,7 +2075,7 @@
     "dir": "pano/2F/Cam_WASH-202_sr",
     "cols": 4,
     "rows": 2,
-    "v": "4d9a5fc208",
+    "v": "24750908d3",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2075,7 +2114,7 @@
     "dir": "pano/2F/Cam_EVHALL_stair",
     "cols": 4,
     "rows": 2,
-    "v": "17c30d6318",
+    "v": "8c33826be2",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2114,7 +2153,7 @@
     "dir": "pano/2F/Cam_EVHALL_landing",
     "cols": 4,
     "rows": 2,
-    "v": "9b74e8ce82",
+    "v": "84cc8008e4",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2153,7 +2192,7 @@
     "dir": "pano/2F/Cam_EVHALL_a",
     "cols": 4,
     "rows": 2,
-    "v": "56aa8b02e5",
+    "v": "6f3afc719c",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2192,7 +2231,7 @@
     "dir": "pano/3F/Cam_WASHITSU-301_a",
     "cols": 4,
     "rows": 2,
-    "v": "63165caf15",
+    "v": "8412eb09a1",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2231,7 +2270,7 @@
     "dir": "pano/3F/Cam_WASHITSU-301_b",
     "cols": 4,
     "rows": 2,
-    "v": "7487f213e6",
+    "v": "4db24a74d1",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2270,7 +2309,7 @@
     "dir": "pano/3F/Cam_BED-301_a",
     "cols": 4,
     "rows": 2,
-    "v": "34725e35f8",
+    "v": "eff35ceadc",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2309,7 +2348,7 @@
     "dir": "pano/3F/Cam_BED-301_b",
     "cols": 4,
     "rows": 2,
-    "v": "8d04e665cc",
+    "v": "d839b60505",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2348,7 +2387,7 @@
     "dir": "pano/3F/Cam_LDK-301_a",
     "cols": 4,
     "rows": 2,
-    "v": "db8e928ebb",
+    "v": "d400eac9d7",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2387,7 +2426,7 @@
     "dir": "pano/3F/Cam_LDK-301_b",
     "cols": 4,
     "rows": 2,
-    "v": "2ed2baafff",
+    "v": "4b98f6e01c",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2399,19 +2438,19 @@
    "name": "Cam WASH-301 a",
    "mode": "3F",
    "pos": [
-    6.15,
+    6.02,
     7.59,
-    5.7
+    5.23
    ],
    "fwd": [
-    0.493,
+    0.7567,
     0.0,
-    -0.87
+    -0.6538
    ],
    "up": [
     -0.0,
     1.0,
-    0.0
+    -0.0
    ],
    "tw": 0.72,
    "th": 0.9,
@@ -2426,7 +2465,7 @@
     "dir": "pano/3F/Cam_WASH-301_a",
     "cols": 4,
     "rows": 2,
-    "v": "1937935034",
+    "v": "f3d423c87b",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2438,22 +2477,22 @@
    "name": "Cam WASH-301 sr",
    "mode": "3F",
    "pos": [
-    7.15,
-    7.64,
-    3.7
+    6.044,
+    7.53,
+    3.637
    ],
    "fwd": [
-    -0.674,
+    0.9705,
     0.0,
-    -0.7387
+    -0.241
    ],
    "up": [
-    0.0,
+    -0.0,
     1.0,
-    -0.0
+    0.0
    ],
-   "tw": 0.72,
-   "th": 0.9,
+   "tw": 0.8,
+   "th": 1.0,
    "ox": 0.0,
    "oy": 0.0,
    "label": "洗面室(+200)",
@@ -2465,7 +2504,7 @@
     "dir": "pano/3F/Cam_WASH-301_sr",
     "cols": 4,
     "rows": 2,
-    "v": "b6f6db70da",
+    "v": "22e712ab78",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2504,7 +2543,7 @@
     "dir": "pano/3F/Cam_WC-301_a",
     "cols": 4,
     "rows": 2,
-    "v": "978332f89b",
+    "v": "91ad19c127",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2543,7 +2582,7 @@
     "dir": "pano/3F/Cam_DK-302_a",
     "cols": 4,
     "rows": 2,
-    "v": "afe600ded8",
+    "v": "b1e9749c51",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2582,7 +2621,7 @@
     "dir": "pano/3F/Cam_DK-302_b",
     "cols": 4,
     "rows": 2,
-    "v": "4dbccc3cd0",
+    "v": "afa0fe7bc4",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2621,7 +2660,46 @@
     "dir": "pano/3F/Cam_WASH-302_a",
     "cols": 4,
     "rows": 2,
-    "v": "2fa9dbb6b3",
+    "v": "3fd104c2ef",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam WASH-302 b",
+   "mode": "3F",
+   "pos": [
+    0.23,
+    7.39,
+    8.16
+   ],
+   "fwd": [
+    0.8195,
+    0.0,
+    -0.573
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.65455,
+   "th": 0.81818,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "洗面室・WC(+200)",
+   "tag": "b",
+   "room": "WASH-302",
+   "img": "renders/3F/Cam_WASH-302_b.webp",
+   "thumb": "renders/3F/Cam_WASH-302_b_t.webp",
+   "pano": {
+    "dir": "pano/3F/Cam_WASH-302_b",
+    "cols": 4,
+    "rows": 2,
+    "v": "0153dc7ebc",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2633,22 +2711,22 @@
    "name": "Cam WASH-302 sr",
    "mode": "3F",
    "pos": [
-    1.35,
-    7.64,
-    6.65
+    0.491,
+    7.53,
+    6.564
    ],
    "fwd": [
-    -0.6097,
+    0.9599,
     0.0,
-    -0.7926
+    -0.2803
    ],
    "up": [
-    0.0,
+    -0.0,
     1.0,
-    -0.0
+    0.0
    ],
-   "tw": 0.72,
-   "th": 0.9,
+   "tw": 0.8,
+   "th": 1.0,
    "ox": 0.0,
    "oy": 0.0,
    "label": "洗面室・WC(+200)",
@@ -2660,7 +2738,7 @@
     "dir": "pano/3F/Cam_WASH-302_sr",
     "cols": 4,
     "rows": 2,
-    "v": "85fceaa727",
+    "v": "8d1d87ec75",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2699,7 +2777,7 @@
     "dir": "pano/3F/Cam_EVHALL_stair",
     "cols": 4,
     "rows": 2,
-    "v": "e5dfb8d5b6",
+    "v": "0de21bbd86",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2738,7 +2816,7 @@
     "dir": "pano/3F/Cam_EVHALL_landing",
     "cols": 4,
     "rows": 2,
-    "v": "0543b022e0",
+    "v": "a9b1b0407c",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2777,7 +2855,7 @@
     "dir": "pano/3F/Cam_EVHALL_a",
     "cols": 4,
     "rows": 2,
-    "v": "785038c287",
+    "v": "ec2200a5e9",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2816,7 +2894,7 @@
     "dir": "pano/4F/Cam_WASHITSU-401_a",
     "cols": 4,
     "rows": 2,
-    "v": "599b7cf5c3",
+    "v": "dc72036749",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2855,7 +2933,7 @@
     "dir": "pano/4F/Cam_WASHITSU-401_b",
     "cols": 4,
     "rows": 2,
-    "v": "5cfe4fe97e",
+    "v": "efd8f09d0b",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2894,7 +2972,7 @@
     "dir": "pano/4F/Cam_BED-401_a",
     "cols": 4,
     "rows": 2,
-    "v": "3edcc434c3",
+    "v": "7c5c521b9b",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2933,7 +3011,7 @@
     "dir": "pano/4F/Cam_BED-401_b",
     "cols": 4,
     "rows": 2,
-    "v": "c580504b80",
+    "v": "1fb5cc7687",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2972,7 +3050,7 @@
     "dir": "pano/4F/Cam_LDK-401_a",
     "cols": 4,
     "rows": 2,
-    "v": "0b66b95879",
+    "v": "64a45d9ea1",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3011,7 +3089,7 @@
     "dir": "pano/4F/Cam_LDK-401_b",
     "cols": 4,
     "rows": 2,
-    "v": "cf8f57c4a9",
+    "v": "868f0297b0",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3023,19 +3101,19 @@
    "name": "Cam WASH-401 a",
    "mode": "4F",
    "pos": [
-    6.15,
+    6.02,
     10.72,
-    5.7
+    5.23
    ],
    "fwd": [
-    0.493,
+    0.7567,
     0.0,
-    -0.87
+    -0.6538
    ],
    "up": [
     -0.0,
     1.0,
-    0.0
+    -0.0
    ],
    "tw": 0.72,
    "th": 0.9,
@@ -3050,7 +3128,7 @@
     "dir": "pano/4F/Cam_WASH-401_a",
     "cols": 4,
     "rows": 2,
-    "v": "77de8b6c81",
+    "v": "4f95409978",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3062,22 +3140,22 @@
    "name": "Cam WASH-401 sr",
    "mode": "4F",
    "pos": [
-    7.15,
-    10.77,
-    3.7
+    6.042,
+    10.66,
+    3.637
    ],
    "fwd": [
-    -0.674,
+    0.9706,
     0.0,
-    -0.7387
+    -0.2406
    ],
    "up": [
-    0.0,
+    -0.0,
     1.0,
     -0.0
    ],
-   "tw": 0.72,
-   "th": 0.9,
+   "tw": 0.8,
+   "th": 1.0,
    "ox": 0.0,
    "oy": 0.0,
    "label": "洗面室(+200)",
@@ -3089,7 +3167,7 @@
     "dir": "pano/4F/Cam_WASH-401_sr",
     "cols": 4,
     "rows": 2,
-    "v": "d06c867b26",
+    "v": "a5cc2bf942",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3128,7 +3206,7 @@
     "dir": "pano/4F/Cam_WC-401_a",
     "cols": 4,
     "rows": 2,
-    "v": "5fef8efdd3",
+    "v": "de36d4b61f",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3167,7 +3245,7 @@
     "dir": "pano/4F/Cam_DK-402_a",
     "cols": 4,
     "rows": 2,
-    "v": "ef850a2780",
+    "v": "e8725652c0",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3206,7 +3284,7 @@
     "dir": "pano/4F/Cam_DK-402_b",
     "cols": 4,
     "rows": 2,
-    "v": "da198e3124",
+    "v": "58a6600b33",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3245,7 +3323,46 @@
     "dir": "pano/4F/Cam_WASH-402_a",
     "cols": 4,
     "rows": 2,
-    "v": "3f1fbbe245",
+    "v": "778b07ca24",
+    "phone": {
+     "cols": 2,
+     "rows": 1,
+     "tile": "m"
+    }
+   }
+  },
+  {
+   "name": "Cam WASH-402 b",
+   "mode": "4F",
+   "pos": [
+    0.23,
+    10.52,
+    8.16
+   ],
+   "fwd": [
+    0.8195,
+    0.0,
+    -0.573
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "tw": 0.65455,
+   "th": 0.81818,
+   "ox": 0.0,
+   "oy": 0.0,
+   "label": "洗面室・WC(+200)",
+   "tag": "b",
+   "room": "WASH-402",
+   "img": "renders/4F/Cam_WASH-402_b.webp",
+   "thumb": "renders/4F/Cam_WASH-402_b_t.webp",
+   "pano": {
+    "dir": "pano/4F/Cam_WASH-402_b",
+    "cols": 4,
+    "rows": 2,
+    "v": "190aa0ff7f",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3257,22 +3374,22 @@
    "name": "Cam WASH-402 sr",
    "mode": "4F",
    "pos": [
-    1.35,
-    10.77,
-    6.65
+    0.491,
+    10.66,
+    6.564
    ],
    "fwd": [
-    -0.6097,
+    0.9599,
     0.0,
-    -0.7926
+    -0.2803
    ],
    "up": [
-    0.0,
+    -0.0,
     1.0,
-    -0.0
+    0.0
    ],
-   "tw": 0.72,
-   "th": 0.9,
+   "tw": 0.8,
+   "th": 1.0,
    "ox": 0.0,
    "oy": 0.0,
    "label": "洗面室・WC(+200)",
@@ -3284,7 +3401,7 @@
     "dir": "pano/4F/Cam_WASH-402_sr",
     "cols": 4,
     "rows": 2,
-    "v": "fc0d392936",
+    "v": "4997979aca",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3323,7 +3440,7 @@
     "dir": "pano/4F/Cam_EVHALL_stair",
     "cols": 4,
     "rows": 2,
-    "v": "70a1785158",
+    "v": "249ebe0939",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3362,7 +3479,7 @@
     "dir": "pano/4F/Cam_EVHALL_landing",
     "cols": 4,
     "rows": 2,
-    "v": "1f0bd47e17",
+    "v": "b9ae3a0575",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3401,7 +3518,7 @@
     "dir": "pano/4F/Cam_EVHALL_a",
     "cols": 4,
     "rows": 2,
-    "v": "0555151ee9",
+    "v": "9816d658e7",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3440,7 +3557,7 @@
     "dir": "pano/5F/Cam_BED-501_a",
     "cols": 4,
     "rows": 2,
-    "v": "5754d9b079",
+    "v": "a6b6cfe201",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3479,7 +3596,7 @@
     "dir": "pano/5F/Cam_BED-501_b",
     "cols": 4,
     "rows": 2,
-    "v": "03d6caea80",
+    "v": "fcbcdbd547",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3518,7 +3635,7 @@
     "dir": "pano/5F/Cam_LDK-501_a",
     "cols": 4,
     "rows": 2,
-    "v": "40f339b739",
+    "v": "68b2d8e61a",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3557,7 +3674,7 @@
     "dir": "pano/5F/Cam_LDK-501_b",
     "cols": 4,
     "rows": 2,
-    "v": "d19745649b",
+    "v": "7a28ded88f",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3569,24 +3686,24 @@
    "name": "Cam WASH-501 a",
    "mode": "5F",
    "pos": [
-    6.1,
+    6.02,
     13.65,
-    5.35
+    5.18
    ],
    "fwd": [
-    0.5843,
+    0.7567,
     0.0,
-    -0.8115
+    -0.6538
    ],
    "up": [
     -0.0,
     1.0,
-    0.0
+    -0.0
    ],
    "tw": 0.72,
    "th": 0.9,
    "ox": 0.0,
-   "oy": 0.0,
+   "oy": -0.054,
    "label": "洗面室(+200)",
    "tag": "a",
    "room": "WASH-501",
@@ -3596,7 +3713,7 @@
     "dir": "pano/5F/Cam_WASH-501_a",
     "cols": 4,
     "rows": 2,
-    "v": "f72a8404b6",
+    "v": "9f1e2d8c16",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3608,22 +3725,22 @@
    "name": "Cam WASH-501 sr",
    "mode": "5F",
    "pos": [
-    7.15,
-    13.7,
-    3.64
+    6.044,
+    13.59,
+    3.578
    ],
    "fwd": [
-    -0.6736,
+    0.9705,
     0.0,
-    -0.7391
+    -0.241
    ],
    "up": [
-    0.0,
+    -0.0,
     1.0,
-    -0.0
+    0.0
    ],
-   "tw": 0.72,
-   "th": 0.9,
+   "tw": 0.8,
+   "th": 1.0,
    "ox": 0.0,
    "oy": 0.0,
    "label": "洗面室(+200)",
@@ -3635,7 +3752,7 @@
     "dir": "pano/5F/Cam_WASH-501_sr",
     "cols": 4,
     "rows": 2,
-    "v": "7a8f4a0cf1",
+    "v": "ebef94e77d",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3674,7 +3791,7 @@
     "dir": "pano/5F/Cam_WC-501_a",
     "cols": 4,
     "rows": 2,
-    "v": "98e4c8c757",
+    "v": "ea90ad76e3",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3713,7 +3830,7 @@
     "dir": "pano/5F/Cam_HALL_a",
     "cols": 4,
     "rows": 2,
-    "v": "719447049e",
+    "v": "2cb2c54ec2",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3752,7 +3869,7 @@
     "dir": "pano/5F/Cam_ROOFBAL-N_a",
     "cols": 4,
     "rows": 2,
-    "v": "905a865c6f",
+    "v": "e58cac3a66",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3791,7 +3908,7 @@
     "dir": "pano/5F/Cam_ROOFBAL-N_b",
     "cols": 4,
     "rows": 2,
-    "v": "c88702df52",
+    "v": "f8ec8d7436",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3830,7 +3947,7 @@
     "dir": "pano/5F/Cam_ROOFBAL-W_a",
     "cols": 4,
     "rows": 2,
-    "v": "946a3070ce",
+    "v": "babb821e31",
     "phone": {
      "cols": 2,
      "rows": 1,

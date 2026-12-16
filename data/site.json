@@ -1,18 +1,12 @@
 {
  "title": "(仮称)向島3丁目ホテル",
- "updated": "2026-12-15",
+ "updated": "2026-12-16",
  "cut": 1.4,
  "slab": 0.15,
  "floors": [
   {
    "name": "1F",
    "elev": 0.0,
-   "h": 2.94,
-   "wall_h": 2.55,
-   "x": [
-    -0.348,
-    7.551
-   ],
    "staged": true,
    "plan": {
     "img": "plans/1F.webp",
@@ -242,12 +236,6 @@
   {
    "name": "2F",
    "elev": 2.94,
-   "h": 3.15,
-   "wall_h": 2.45,
-   "x": [
-    -0.598,
-    7.551
-   ],
    "staged": true,
    "plan": {
     "img": "plans/2F.webp",
@@ -492,12 +480,6 @@
   {
    "name": "3F",
    "elev": 6.09,
-   "h": 3.13,
-   "wall_h": 2.45,
-   "x": [
-    -0.598,
-    7.551
-   ],
    "staged": true,
    "plan": {
     "img": "plans/3F.webp",
@@ -712,12 +694,6 @@
   {
    "name": "4F",
    "elev": 9.22,
-   "h": 2.93,
-   "wall_h": 2.45,
-   "x": [
-    -0.6,
-    7.551
-   ],
    "staged": true,
    "plan": {
     "img": "plans/4F.webp",
@@ -932,12 +908,6 @@
   {
    "name": "5F",
    "elev": 12.15,
-   "h": 2.75,
-   "wall_h": 2.3,
-   "x": [
-    0.052,
-    7.551
-   ],
    "staged": true,
    "well": [
     1.929,
@@ -1143,32 +1113,32 @@
   },
   {
    "file": "models/2F.glb",
-   "bytes": 5665656,
-   "v": "541605bfb6",
+   "bytes": 5670920,
+   "v": "416e482ce4",
    "modes": [
     "2F"
    ]
   },
   {
    "file": "models/3F.glb",
-   "bytes": 6244280,
-   "v": "9b459d9d9b",
+   "bytes": 6247452,
+   "v": "7965625767",
    "modes": [
     "3F"
    ]
   },
   {
    "file": "models/4F.glb",
-   "bytes": 5478388,
-   "v": "2870942268",
+   "bytes": 5483624,
+   "v": "4a282575cd",
    "modes": [
     "4F"
    ]
   },
   {
    "file": "models/5F.glb",
-   "bytes": 4086944,
-   "v": "23e1543a53",
+   "bytes": 4091776,
+   "v": "ea6d2cb948",
    "modes": [
     "5F"
    ]
@@ -2025,7 +1995,7 @@
     "dir": "pano/2F/Cam_WASH-201_a",
     "cols": 4,
     "rows": 2,
-    "v": "bcb3c36871",
+    "v": "19cbea79b5",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2064,7 +2034,7 @@
     "dir": "pano/2F/Cam_WASH-201_sr",
     "cols": 4,
     "rows": 2,
-    "v": "a53d7fd144",
+    "v": "930376a710",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2766,7 +2736,7 @@
     "dir": "pano/3F/Cam_WASH-301_a",
     "cols": 4,
     "rows": 2,
-    "v": "f3d423c87b",
+    "v": "4c8eb70a24",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2805,7 +2775,7 @@
     "dir": "pano/3F/Cam_WASH-301_sr",
     "cols": 4,
     "rows": 2,
-    "v": "22e712ab78",
+    "v": "1a9d40c28b",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3429,7 +3399,7 @@
     "dir": "pano/4F/Cam_WASH-401_a",
     "cols": 4,
     "rows": 2,
-    "v": "4f95409978",
+    "v": "e4d292b709",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3468,7 +3438,7 @@
     "dir": "pano/4F/Cam_WASH-401_sr",
     "cols": 4,
     "rows": 2,
-    "v": "a5cc2bf942",
+    "v": "da92367d7e",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -4014,7 +3984,7 @@
     "dir": "pano/5F/Cam_WASH-501_a",
     "cols": 4,
     "rows": 2,
-    "v": "9f1e2d8c16",
+    "v": "7d280ffba5",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -4053,7 +4023,7 @@
     "dir": "pano/5F/Cam_WASH-501_sr",
     "cols": 4,
     "rows": 2,
-    "v": "ebef94e77d",
+    "v": "ee03f351ed",
     "phone": {
      "cols": 2,
      "rows": 1,

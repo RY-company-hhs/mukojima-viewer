@@ -93,18 +93,22 @@ measure();
 const floors = new Map(data.floors.map((f) => [f.name, f]));
 // Proposals (案): other layouts of a storey. One is a floor of its own in everything but the storey it stands on: its
 // model, plan, drawing, rooms and cameras go by its name ("2F@A"), so it is opened, looked at and left like a floor.
-// data.proposals: {id, floor, label, title, note} and what a floor has (elev, plan, rooms, drawing, ...); the floor as
-// planned can carry title and note too
+// data.proposals: {id, floor, label, title, note} and what a floor has (elev, plan, rooms, drawing, ...); the floor
+// as planned can carry title and note too.
+// Every layout of a storey that has proposals comes with its plan (build.py)
 for (const p of data.proposals || []) {
   const name = `${p.floor}@${p.id}`;
   floors.set(name, { ...p, name, storey: p.floor });
 }
-const AS_PLANNED = '現計画';
+const AS_PLANNED = data.as_planned || '現計画';
 const storeyOf = (mode) => floors.get(mode)?.storey ?? mode;
 const layoutsOf = (storey) => [...floors.values()].filter((f) => storeyOf(f.name) === storey);  // as planned, then the proposals
 const layoutName = (f) => (f.storey ? f.label : AS_PLANNED);
 const hasProposals = !!data.proposals?.length;
 let picked = null;  // the proposal looked at last: another storey opens in it too when it has one
+const keepLayout = (name) => {  // on a floor, however one came to it
+  if (layoutsOf(storeyOf(name)).length > 1) picked = floors.get(name).storey ? name.slice(storeyOf(name).length + 1) : null;
+};
 const layoutFor = (storey) => (floors.has(`${storey}@${picked}`) ? `${storey}@${picked}` : storey);
 // the first download, one line on the waiting sheet (p: 0..1)
 function loadDraw(p, got, total) {
@@ -270,8 +274,8 @@ function clipMaterial(m) {
 }
 
 // ---- the models. The page waits only for the exterior part: the building's skin and every floor as a white model.
-// A floor's own model (furnished) is fetched when that floor is opened (or pointed at in the stack); until it is there
-// the white model stands in for it. The model is only seen from outside and from above: a delivery camera shows its
+// A floor's own model (furnished) is fetched when that floor is opened (or pointed at in the stack); until it is
+// ready its plan lies there flat (rise; a floor without a plan or a model of its own is shown white). The model is only seen from outside and from above: a delivery camera shows its
 // panorama, never the model from where it stands. A phone keeps one floor's own model, the floor last picked, and
 // fetches one at a time: furnished floors held or decoded side by side take more memory than a phone's browser lets
 // a page have, and it reloads the page
@@ -1703,6 +1707,7 @@ function goTo(view, kind = 'plain', mode = null) {
   state.mode = mode;
   state.view = view;
   state.moved = false;
+  keepLayout(mode);
   if (view.kind === 'oblique' || view.kind === 'top') state.backId = view.id;  // where a panorama goes back to
   if (view.pano) setSheet('peek');
   $('render-view').hidden = true;
@@ -1782,7 +1787,7 @@ function finishSwap() {  // something else was asked for meanwhile: the floor on
 function goFloor(name, at = {}) {  // at.once: no motion between the floors (the checks)
   if (name === (swap.to ?? state.mode) && !pano.view) return;
   const f = floors.get(name), was = floors.get(state.mode);
-  if (layoutsOf(storeyOf(name)).length > 1) picked = f.storey ? name.slice(f.storey.length + 1) : null;
+  keepLayout(name);
   setSheet('peek');
   setHot(null);
   if (at.once || reduceMotion || pano.view || !stands(was) || !stands(f) || !flatOf(was).there) {
@@ -2143,10 +2148,6 @@ function html(tag, props, parent) {
   parent.appendChild(e);
   return e;
 }
-function press(e, fn) {
-  e.addEventListener('click', fn);
-  e.addEventListener('keydown', (k) => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); fn(); } });
-}
 function hint(text, again = false) {
   $('hint').textContent = text;
   if (again) $('hint').classList.remove('gone');
@@ -2177,7 +2178,7 @@ function pickFloor(storey) {
   else if (own(state.mode)?.failed) needModel(state.mode);  // its model failed: picking the floor again fetches it again
 }
 
-// a floor's own model, fetched on the first visit; the view changes over to it when it arrives. On a phone (ONE_FLOOR)
+// a floor's own model, fetched on the first visit; the floor stands up in it when it is ready. On a phone (ONE_FLOOR)
 // the floor picked last is the one kept: the one before goes once the frame that still shows it has been held (goTo()
 // holds it after this), and a floor picked while another is on its way waits for it
 let wanted = null;  // ONE_FLOOR: the model of the floor picked last
@@ -2367,7 +2368,7 @@ function planLayer(f, parent, pins) {  // a floor's plan with its rooms' names a
 // slides over them: the browser's own scrolling, with its run-on and its snap); the keys along the head go straight to
 // a floor. The floor looked at here becomes the floor shown (state.mode) only when one of its cameras is picked:
 // looking at a plan fetches no model
-const planNav = { storeys: data.floors.filter((x) => x.plan && planCams(x).length).map((f) => f.name),
+const planNav = { storeys: data.floors.filter((x) => x.plan && layoutsOf(x.name).some((l) => planCams(l).length)).map((f) => f.name),
   at: 0, shown: new Map(), layers: new Map(), glide: null };  // at: where in the row; shown: storey -> its layout shown
 const planMode = (i) => planNav.shown.get(planNav.storeys[i]);
 function planLayerOf(mode) {
@@ -2595,7 +2596,8 @@ function updateMinimapCamera() {
 // a delivery image without a panorama opens as the image: the model is not looked at from a delivery camera
 function openRender(v) {
   $('render-img').src = v.img;
-  $('render-caption').textContent = `${v.label}　CG画像`;
+  const f = floors.get(v.mode);
+  $('render-caption').textContent = `${f?.storey ? `${f.label}　` : ''}${v.label}　CG画像`;
   $('render-view').hidden = false;
   $('render-close').focus({ preventScroll: true });
 }
@@ -2746,7 +2748,7 @@ function renderUi() {
   $('row-drawing').hidden = !(st || (f && f.drawing));
   fetchStatus();
 
-  // a panorama: the way back, its name, its render, the floor's other pictures
+  // a panorama: the way back, its name, its render, the key plan
   $('pano-ui').hidden = !inPano;
   if (!inPano) closePlan();
   $('minimap').hidden = !(inPano && f && f.plan);
@@ -2774,7 +2776,7 @@ function renderUi() {
     html('dd', { textContent: n }, d);
   }
 
-  // the sheet's body: the floors (outside, 間取り), or a floor's pictures and rooms
+  // the sheet's body: the floors (outside, 間取り), or a storey's layouts
   $('sec-floors').hidden = !(ext || st);
   if (panelMode !== m && (ext || st)) {
     const ul = $('p-floors');

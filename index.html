@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=00d06ad6fb">
+<link rel="stylesheet" href="style.css?v=2ec32bf6df">
 <script type="importmap">
 {"imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -29,7 +29,7 @@
   </div>
   <span class="probe" id="probe" aria-hidden="true"></span>
 
-  <header class="top" id="top">
+  <header class="top">
     <div class="top-left">
       <nav class="tabs glass" aria-label="表示">
         <span class="tab-thumb" aria-hidden="true"></span>
@@ -81,14 +81,14 @@
       <button type="button" class="chip glass" id="render-toggle" aria-label="同じ視点のCG画像を開く">CG画像</button>
     </div>
     <button type="button" class="keyplan glass" id="minimap" aria-label="間取りを開く" hidden>
-      <span class="mm-frame" id="mm-frame">
+      <span class="mm-frame">
         <img id="mm-img" alt="">
         <svg id="mm-marks"></svg>
       </span>
       <span class="mm-cap"><span id="mm-floor"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"/></svg></span>
     </button>
     <div class="plan-scrim" id="plan-scrim"></div>
-    <section class="plan-sheet" id="plan-sheet" aria-label="間取り">
+    <section class="plan-sheet" aria-label="間取り">
       <div class="ps-head">
         <div class="ps-levels" id="ps-levels" role="group" aria-label="階"><span class="seg-thumb" aria-hidden="true"></span></div>
         <button type="button" class="ps-close" id="ps-close" aria-label="閉じる"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
@@ -148,6 +148,6 @@
   </section>
 </div>
 
-<script type="module" src="app.js?v=86c99eeba5"></script>
+<script type="module" src="app.js?v=d3ecf257e5"></script>
 </body>
 </html>

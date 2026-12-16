@@ -89,7 +89,7 @@ button {
   box-shadow: var(--shadow);
 }
 
-/* on a floor's cut: the delivery cameras' marks, as on the whole plan, and the rooms' names */
+/* on a floor's cut: the ways into its panoramas (on a phone one to a room, its name under it) and the rooms' names */
 /* a layer of its own: the renderer orders the tags by depth with z-index, which stays under the controls */
 .labels { position: absolute; z-index: 1; inset: 0; pointer-events: none; transition: opacity 0.3s; }
 .labels.quiet { opacity: 0; transition: opacity 0.12s; }
@@ -284,7 +284,7 @@ button {
 .compass .nl { fill: var(--ink); font-size: 9.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
 #needle { transform-origin: 20px 20px; }
 
-/* a floor's own model on its way (the white model stands in meanwhile) */
+/* a floor's own model on its way (its plan lies there meanwhile) */
 .fetch {
   position: absolute;
   z-index: 4;
@@ -675,7 +675,7 @@ button {
 .bare .sheet-head { cursor: default; }
 .bare .sheet-body { display: none; }
 
-/* ---- a panorama: the picture alone, the way back, and the floor's other pictures along the bottom */
+/* ---- a panorama: the picture alone, the way back, the render and the key plan */
 .pano-ui { position: absolute; inset: 0; z-index: 4; pointer-events: none; animation: show 0.4s var(--ease) both; }
 .pano-top {
   position: absolute;

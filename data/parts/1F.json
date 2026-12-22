@@ -1,65 +1,38 @@
 {
- "tris": 219337,
- "objects": 226,
- "images": 362,
+ "tris": 288275,
+ "objects": 4,
+ "images": 370,
  "baked": {
-  "1F zone GARAGE": 512,
-  "1F zone EVMR": 256,
-  "1F zone GOMI": 512,
-  "1F zone MB": 128,
-  "1F zone STAIR-HALL": 256,
-  "1F zone EVHALL": 512,
-  "1F zone LOBBY-STEP": 512,
-  "1F zone PORCH": 512,
+  "1F zone GARAGE": 2048,
+  "1F zone EVMR": 1024,
+  "1F zone GOMI": 1024,
+  "1F zone MB": 512,
+  "1F zone STAIR-HALL": 512,
+  "1F zone EVHALL": 2048,
+  "1F zone LOBBY-STEP": 1024,
+  "1F zone LOBBY-LOW": 1024,
+  "1F zone PORCH": 2048,
   "1F fixture TOILET-1F paper roll": 128,
-  "1F fixture LOFT-BED": 512,
-  "1F stage D-LINEN door": 256,
-  "1F stage D-LINEN casing": 128,
+  "1F fixture LOFT-BED": 1024,
+  "1F stair detail 階段": 2048,
+  "1F stage glazed corner kerb": 256,
+  "1F stage D-LINEN door": 512,
+  "1F stage D-LINEN casing": 256,
+  "1F stage D-ROOM door": 512,
+  "1F stage D-ROOM casing": 256,
   "1F stage decor 1 notice-sheet": 128,
-  "1F stage decor 6 wall-art": 128,
-  "1F stage EV-DOOR lift": 256,
-  "1F stage reception counter": 256,
-  "1F stage W-FRONT reception": 128,
-  "1F stage D-WC door": 256,
-  "1F stage D-WC casing": 128,
+  "1F stage decor 6 wall-art": 256,
+  "1F stage EV-DOOR lift": 1024,
+  "1F stage reception block": 512,
+  "1F stage reception counter": 512,
+  "1F stage W-FRONT reception": 512,
+  "1F stage decor 1 desk": 512,
+  "1F stage D-WC door": 512,
+  "1F stage D-WC casing": 256,
+  "1F stage decor 0 panel-wood": 256,
   "1F stage decor 2 notice-sheet": 128
  },
  "flat": {
-  "doma_stone": [
-   0.0691,
-   0.0653,
-   0.0618
-  ],
-  "Cambridge Desk_Baked": [
-   0.0,
-   0.0,
-   0.0
-  ],
-  "cushion #a59d91": [
-   0.3723,
-   0.3336,
-   0.2801
-  ],
-  "stair wood": [
-   0.1279,
-   0.0517,
-   0.0224
-  ],
-  "exterior": [
-   0.5743,
-   0.5454,
-   0.4881
-  ],
-  "walnut": [
-   0.1388,
-   0.0846,
-   0.0563
-  ],
-  "stair door core": [
-   0.4352,
-   0.3737,
-   0.3
-  ],
   "hall paint warm white": [
    0.688,
    0.64,
@@ -84,10 +57,36 @@
    0.4352,
    0.3737,
    0.3
+  ],
+  "stair door core": [
+   0.4352,
+   0.3737,
+   0.3
+  ],
+  "cushion #a59d91": [
+   0.3723,
+   0.3336,
+   0.2801
+  ],
+  "exterior": [
+   0.5743,
+   0.5454,
+   0.4881
   ]
  },
  "plain": 0,
  "shaded": 0,
+ "lit": {
+  "px_per_m": {
+   "colours": 273,
+   "light": 59
+  },
+  "level": {
+   "sky": 0.989,
+   "sun": 1.197,
+   "lamps": 3.954
+  }
+ },
  "cameras": [
   {
    "name": "Cam EVHALL a",

@@ -1,6 +1,6 @@
 {
  "title": "(仮称)向島3丁目ホテル",
- "updated": "2026-12-17",
+ "updated": "2026-12-23",
  "cut": 1.4,
  "slab": 0.15,
  "floors": [
@@ -1105,59 +1105,66 @@
   },
   {
    "file": "models/1F.glb",
-   "bytes": 4092888,
-   "v": "557cd8da51",
+   "bytes": 4086496,
+   "v": "d0df72ac39",
    "modes": [
     "1F"
-   ]
+   ],
+   "lit": true
   },
   {
    "file": "models/2F.glb",
-   "bytes": 5670920,
-   "v": "416e482ce4",
+   "bytes": 5793424,
+   "v": "7ad45db715",
    "modes": [
     "2F"
-   ]
+   ],
+   "lit": true
   },
   {
    "file": "models/3F.glb",
-   "bytes": 6247452,
-   "v": "7965625767",
+   "bytes": 5527544,
+   "v": "af34ee09d4",
    "modes": [
     "3F"
-   ]
+   ],
+   "lit": true
   },
   {
    "file": "models/4F.glb",
-   "bytes": 5483624,
-   "v": "4a282575cd",
+   "bytes": 5667192,
+   "v": "4900625594",
    "modes": [
     "4F"
-   ]
+   ],
+   "lit": true
   },
   {
    "file": "models/5F.glb",
-   "bytes": 4091776,
-   "v": "ea6d2cb948",
+   "bytes": 5295256,
+   "v": "ef77dd3ab0",
    "modes": [
     "5F"
-   ]
+   ],
+   "lit": true
   },
   {
    "file": "models/2F@A.glb",
-   "bytes": 5772716,
-   "v": "f30e4506d0",
+   "bytes": 5823372,
+   "v": "a994f0a5e9",
    "modes": [
     "2F@A"
-   ]
+   ],
+   "lit": true
   },
   {
    "file": "models/2F@B.glb",
-   "bytes": 5854944,
-   "v": "b859d03d74",
+   "bytes": 5997728,
+   "v": "ba9f925fbc",
    "modes": [
     "2F@B"
-   ]
+   ],
+   "lit": true
   }
  ],
  "views": [

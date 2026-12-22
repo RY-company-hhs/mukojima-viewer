@@ -1,87 +1,178 @@
 {
- "tris": 410028,
- "objects": 330,
- "images": 352,
+ "tris": 370357,
+ "objects": 8,
+ "images": 363,
  "baked": {
-  "3F zone BED-301": 512,
-  "3F zone LDK-301": 512,
-  "3F zone EVHALL": 256,
-  "3F zone DK-302": 512,
-  "3F zone BALCONY-302": 512,
-  "3F fixture KITCHEN-301": 512,
+  "3F zone BED-301": 2048,
+  "3F zone LDK-301": 2048,
+  "3F zone EVHALL": 1024,
+  "3F zone DK-302": 2048,
+  "3F zone BALCONY-302": 1024,
+  "3F fixture KITCHEN-301": 1024,
   "3F fixture TOILET-301 paper roll": 128,
   "3F fixture TOILET-302 paper roll": 128,
-  "3F fixture KITCHEN-302": 512,
-  "3F fixture RACK-302": 256,
-  "3F furniture 07 sofa-2": 512,
-  "3F furniture 09 dining-table-4": 256,
-  "ryokan tatami KOAGARI-301": 512,
-  "ryokan kamachi KOAGARI-301": 512,
-  "3F fixture BASIN-301": 256,
-  "3F fixture BASIN-301 shelf": 256,
-  "3F fixture BASIN-302": 256,
-  "3F guest KITCHEN-301 run": 256,
-  "3F guest KITCHEN-301 backsplash": 256,
-  "3F guest KITCHEN-302 run": 256,
-  "3F guest KITCHEN-302 backsplash": 256,
-  "3F fixture SR-301-UNIT": 256,
-  "3F fixture SR-301-UNIT walls": 512,
-  "3F fixture SR-302-UNIT": 256,
-  "3F fixture SR-302-UNIT walls": 512,
-  "3F stage D301-WASHITSU leaf 0": 256,
-  "3F stage D301-WASHITSU leaf 1": 256,
-  "3F stage D301-WASHITSU leaf 2": 256,
-  "3F stage D301-WASHITSU leaf 3": 256,
-  "3F stage D301-WASHITSU casing": 128,
-  "3F stage baseboard": 128,
-  "3F stage D301-BED leaf": 256,
-  "3F stage D301-BED casing": 128,
-  "3F stage baseboard.001": 256,
-  "3F guest BED-301 headboard": 512,
-  "3F stage D-301 casing": 128,
-  "3F stage D-301 door": 256,
-  "3F stage D301-WASH leaf": 256,
-  "3F stage D301-WASH casing": 128,
-  "3F stage baseboard.002": 256,
-  "3F stage W-LDK301-W drape L": 128,
-  "3F stage W-LDK301-W drape R": 128,
-  "3F stage W-LDK301-W sheer": 128,
-  "3F stage rug": 256,
+  "3F fixture KITCHEN-302": 1024,
+  "3F fixture RACK-302": 1024,
+  "3F furniture 03 nightstand": 512,
+  "3F furniture 07 sofa-2": 1024,
+  "3F furniture 09 dining-table-4": 512,
+  "3F furniture 10 chair": 256,
+  "3F furniture 11 chair": 256,
+  "3F furniture 12 chair": 256,
+  "3F furniture 13 chair": 256,
+  "3F furniture 16 nightstand": 512,
+  "ryokan tatami KOAGARI-301": 2048,
+  "ryokan kamachi KOAGARI-301": 1024,
+  "ryokan counter TV-301": 1024,
+  "ryokan counter RACK-302": 512,
+  "3F fixture BASIN-301": 512,
+  "3F fixture BASIN-301 shelf": 512,
+  "3F fixture BASIN-302": 512,
+  "3F stair detail 階段": 2048,
+  "3F guest KITCHEN-301 run": 1024,
+  "3F guest KITCHEN-301 backsplash": 512,
+  "3F guest KITCHEN-302 run": 1024,
+  "3F guest KITCHEN-302 backsplash": 512,
+  "3F fixture SR-301-UNIT": 512,
+  "3F fixture SR-301-UNIT walls": 1024,
+  "3F fixture SR-302-UNIT": 512,
+  "3F fixture SR-302-UNIT walls": 1024,
+  "3F stage D301-WASHITSU leaf 0": 512,
+  "3F stage D301-WASHITSU leaf 1": 512,
+  "3F stage D301-WASHITSU leaf 2": 512,
+  "3F stage D301-WASHITSU leaf 3": 512,
+  "3F stage D301-WASHITSU casing": 256,
+  "3F stage baseboard": 512,
+  "3F stage D301-BED leaf": 512,
+  "3F stage D301-BED casing": 256,
+  "3F stage baseboard.001": 512,
+  "3F guest BED-301 headboard": 1024,
+  "3F guest BED-301 headboard ledge": 512,
+  "3F stage D-301 casing": 256,
+  "3F stage D-301 door": 512,
+  "3F stage D301-WASH leaf": 512,
+  "3F stage D301-WASH casing": 256,
+  "3F stage baseboard.002": 512,
+  "3F stage W-LDK301-W drape L": 512,
+  "3F stage W-LDK301-W drape R": 512,
+  "3F stage W-LDK301-W sheer": 256,
+  "3F stage rug": 1024,
   "3F stage decor 6 dish-towel": 128,
-  "3F stage decor 7 wall-art": 128,
+  "3F stage decor 7 wall-art": 256,
   "3F stage decor 8 notice-sheet": 128,
   "3F stage decor 11 paperback": 128,
-  "3F stage D301-WC leaf": 256,
-  "3F stage D301-WC casing": 128,
-  "3F guest TOILET-301 panel": 128,
-  "3F guest TOILET-301 shelf": 128,
+  "3F stage D301-WC leaf": 512,
+  "3F stage D301-WC casing": 256,
+  "3F guest TOILET-301 panel": 512,
+  "3F guest TOILET-301 shelf": 256,
   "3F guest TOILET-301 stool": 128,
-  "3F stage D-302 casing": 128,
-  "3F stage D-302 door": 256,
-  "3F stage D302-WASH leaf": 256,
-  "3F stage D302-WASH casing": 128,
-  "3F stage baseboard.005": 256,
-  "3F stage W-BAL302 drape L": 128,
-  "3F stage W-BAL302 drape R": 128,
-  "3F stage W-BAL302 sheer": 128,
+  "3F stage D-302 casing": 256,
+  "3F stage D-302 door": 512,
+  "3F stage D302-WASH leaf": 512,
+  "3F stage D302-WASH casing": 256,
+  "3F stage baseboard.005": 512,
+  "3F stage W-BAL302 drape L": 256,
+  "3F stage W-BAL302 drape R": 512,
+  "3F stage W-BAL302 sheer": 512,
   "3F stage decor 0 tent-card": 128,
   "3F stage decor 6 dish-towel.001": 128,
   "3F stage decor 8 notice-sheet.001": 128,
-  "3F guest DK-302 headboard": 512,
-  "3F guest TOILET-302 panel": 256,
-  "3F guest TOILET-302 shelf": 128,
-  "3F stage EV-DOOR lift": 256
+  "3F guest DK-302 headboard": 1024,
+  "3F guest DK-302 headboard ledge": 256,
+  "3F guest TOILET-302 panel": 512,
+  "3F guest TOILET-302 shelf": 256,
+  "3F stage EV-DOOR lift": 1024
  },
  "flat": {
+  "wallpaper": [
+   0.7921,
+   0.7689,
+   0.7238
+  ],
+  "Plywoodclair": [
+   0.0971,
+   0.0568,
+   0.0356
+  ],
+  "chrome": [
+   0.8228,
+   0.8228,
+   0.8388
+  ],
+  "stone #bcb8b0 60x30 @6719,3887": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "shower silver anodized": [
+   0.6654,
+   0.6795,
+   0.7305
+  ],
+  "stone #bcb8b0 60x30": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "Plywoodclair.001": [
+   0.0971,
+   0.0568,
+   0.0356
+  ],
+  "washbasin SUS hairline": [
+   0.521,
+   0.5089,
+   0.4851
+  ],
+  "Chrome.Vent": [
+   0.5137,
+   0.5137,
+   0.5137
+  ],
+  "guest paint #d7d4cd": [
+   0.64,
+   0.6201,
+   0.575
+  ],
+  "rete": [
+   0.3592,
+   0.3383,
+   0.2988
+  ],
+  "washer pan": [
+   0.7759,
+   0.7759,
+   0.7454
+  ],
+  "Chrome.Vent.001": [
+   0.5137,
+   0.5137,
+   0.5137
+  ],
+  "shower SUS 600": [
+   0.5841,
+   0.5841,
+   0.5776
+  ],
+  "alu": [
+   0.4199,
+   0.4246,
+   0.4142
+  ],
+  "exterior": [
+   0.5743,
+   0.5454,
+   0.4881
+  ],
   "stone #bcb8b0 60x30 @-598,7239": [
    0.4844,
    0.4613,
    0.4174
   ],
-  "walnut": [
-   0.1388,
-   0.0846,
-   0.0563
+  "rete.001": [
+   0.3592,
+   0.3383,
+   0.2988
   ],
   "hall paint warm white": [
    0.688,
@@ -97,105 +188,21 @@
    0.3916,
    0.3763,
    0.3564
-  ],
-  "rete": [
-   0.3592,
-   0.3383,
-   0.2988
-  ],
-  "exterior": [
-   0.5743,
-   0.5454,
-   0.4881
-  ],
-  "wallpaper": [
-   0.7921,
-   0.7689,
-   0.7238
-  ],
-  "Plywoodclair": [
-   0.0971,
-   0.0568,
-   0.0356
-  ],
-  "shower silver anodized": [
-   0.6654,
-   0.6795,
-   0.7305
-  ],
-  "chrome": [
-   0.8228,
-   0.8228,
-   0.8388
-  ],
-  "stone #bcb8b0 60x30 @6719,3887": [
-   0.4844,
-   0.4613,
-   0.4174
-  ],
-  "rete.001": [
-   0.3592,
-   0.3383,
-   0.2988
-  ],
-  "stair wood": [
-   0.1279,
-   0.0517,
-   0.0224
-  ],
-  "stone #bcb8b0 60x30": [
-   0.4844,
-   0.4613,
-   0.4174
-  ],
-  "washbasin SUS hairline": [
-   0.521,
-   0.5089,
-   0.4851
-  ],
-  "guest paint #d7d4cd": [
-   0.64,
-   0.6201,
-   0.575
-  ],
-  "Chrome.Vent.001": [
-   0.5137,
-   0.5137,
-   0.5137
-  ],
-  "Plywoodclair.001": [
-   0.0971,
-   0.0568,
-   0.0356
-  ],
-  "washer pan": [
-   0.7759,
-   0.7759,
-   0.7454
-  ],
-  "walnut chair": [
-   0.0979,
-   0.0597,
-   0.037
-  ],
-  "shower SUS 600": [
-   0.5841,
-   0.5841,
-   0.5776
-  ],
-  "alu": [
-   0.4199,
-   0.4246,
-   0.4142
-  ],
-  "Chrome.Vent": [
-   0.5137,
-   0.5137,
-   0.5137
   ]
  },
  "plain": 0,
- "shaded": 330,
+ "shaded": 0,
+ "lit": {
+  "px_per_m": {
+   "colours": 200,
+   "light": 54
+  },
+  "level": {
+   "sky": 0.951,
+   "sun": 1.239,
+   "lamps": 2.076
+  }
+ },
  "cameras": [
   {
    "name": "Cam WASHITSU-301 a",

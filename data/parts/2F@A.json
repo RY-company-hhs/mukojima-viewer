@@ -1,109 +1,144 @@
 {
- "tris": 357755,
- "objects": 388,
- "images": 338,
+ "tris": 398709,
+ "objects": 8,
+ "images": 348,
  "baked": {
-  "2F@A zone BED-201": 512,
-  "2F@A zone LDK-201": 512,
-  "2F@A zone EVHALL": 256,
-  "2F@A zone DK-202": 512,
-  "2F@A zone BED-202": 512,
-  "2F@A zone DRESS-201": 256,
-  "2F@A fixture KITCHEN-201": 512,
+  "2F@A zone BED-201": 2048,
+  "2F@A zone LDK-201": 2048,
+  "2F@A zone EVHALL": 1024,
+  "2F@A zone DK-202": 2048,
+  "2F@A zone BED-202": 1024,
+  "2F@A zone DRESS-201": 1024,
+  "2F@A fixture KITCHEN-201": 1024,
   "2F@A fixture TOILET-201 paper roll": 128,
   "2F@A fixture TOILET-202 paper roll": 128,
-  "2F@A fixture KITCHEN-202": 512,
+  "2F@A fixture KITCHEN-202": 1024,
   "2F@A fixture TOILET2-201 paper roll": 128,
-  "2F@A fixture CLOSET-BED202": 256,
-  "2F@A furniture 07 sofa-2": 512,
-  "2F@A furniture 09 dining-table-4": 256,
-  "ryokan tatami KOAGARI-201": 512,
-  "ryokan kamachi KOAGARI-201": 512,
-  "ryokan tatami KOAGARI-202": 512,
-  "ryokan kamachi KOAGARI-202": 256,
-  "2F@A fixture BASIN-201": 256,
-  "2F@A fixture BASIN-201 shelf": 256,
-  "2F@A fixture BASIN-202": 256,
-  "2F@A guest KITCHEN-201 run": 256,
-  "2F@A guest KITCHEN-201 backsplash": 256,
-  "2F@A guest KITCHEN-202 run": 256,
-  "2F@A guest KITCHEN-202 backsplash": 256,
-  "2F@A fixture SR-201-UNIT": 256,
-  "2F@A fixture SR-201-UNIT walls": 512,
-  "2F@A fixture SR-202-UNIT": 256,
-  "2F@A fixture SR-202-UNIT walls": 512,
-  "2F@A stage D201-WASHITSU leaf 0": 256,
-  "2F@A stage D201-WASHITSU leaf 1": 256,
-  "2F@A stage D201-WASHITSU leaf 2": 256,
-  "2F@A stage D201-WASHITSU leaf 3": 256,
-  "2F@A stage D201-WASHITSU casing": 128,
-  "2F@A stage baseboard": 128,
-  "2F@A stage D201-BED leaf": 256,
-  "2F@A stage D201-BED casing": 128,
-  "2F@A stage baseboard.001": 256,
-  "2F@A guest BED-201 headboard": 512,
-  "2F@A stage D-201 casing": 128,
-  "2F@A stage D-201 door": 256,
-  "2F@A stage baseboard.002": 256,
-  "2F@A stage W-LDK201-W drape L": 128,
-  "2F@A stage W-LDK201-W drape R": 128,
-  "2F@A stage W-LDK201-W sheer": 128,
-  "2F@A stage rug": 256,
+  "2F@A fixture CLOSET-BED202": 1024,
+  "2F@A furniture 03 nightstand": 512,
+  "2F@A furniture 07 sofa-2": 1024,
+  "2F@A furniture 09 dining-table-4": 512,
+  "2F@A furniture 10 chair": 256,
+  "2F@A furniture 11 chair": 256,
+  "2F@A furniture 12 chair": 256,
+  "2F@A furniture 13 chair": 256,
+  "2F@A furniture 15 nightstand": 512,
+  "ryokan tatami KOAGARI-201": 2048,
+  "ryokan kamachi KOAGARI-201": 1024,
+  "ryokan tatami KOAGARI-202": 1024,
+  "ryokan kamachi KOAGARI-202": 1024,
+  "ryokan counter TV-201": 512,
+  "2F@A fixture BASIN-201": 512,
+  "2F@A fixture BASIN-201 shelf": 512,
+  "2F@A fixture BASIN-202": 512,
+  "2F@A stair detail 階段": 2048,
+  "2F@A guest KITCHEN-201 run": 1024,
+  "2F@A guest KITCHEN-201 backsplash": 512,
+  "2F@A guest KITCHEN-202 run": 1024,
+  "2F@A guest KITCHEN-202 backsplash": 512,
+  "2F@A fixture SR-201-UNIT": 512,
+  "2F@A fixture SR-201-UNIT walls": 1024,
+  "2F@A fixture SR-202-UNIT": 512,
+  "2F@A fixture SR-202-UNIT walls": 1024,
+  "2F@A stage D201-WASHITSU leaf 0": 512,
+  "2F@A stage D201-WASHITSU leaf 1": 512,
+  "2F@A stage D201-WASHITSU leaf 2": 512,
+  "2F@A stage D201-WASHITSU leaf 3": 512,
+  "2F@A stage D201-WASHITSU casing": 256,
+  "2F@A stage baseboard": 512,
+  "2F@A stage D201-BED leaf": 512,
+  "2F@A stage D201-BED casing": 256,
+  "2F@A stage baseboard.001": 512,
+  "2F@A guest BED-201 headboard": 1024,
+  "2F@A guest BED-201 headboard ledge": 512,
+  "2F@A stage D-201 casing": 256,
+  "2F@A stage D-201 door": 512,
+  "2F@A stage baseboard.002": 512,
+  "2F@A stage W-LDK201-W drape L": 512,
+  "2F@A stage W-LDK201-W drape R": 512,
+  "2F@A stage W-LDK201-W sheer": 256,
+  "2F@A stage rug": 1024,
   "2F@A stage decor 5 dish-towel": 128,
-  "2F@A stage decor 6 wall-art": 128,
+  "2F@A stage decor 6 wall-art": 256,
   "2F@A stage decor 7 notice-sheet": 128,
   "2F@A stage decor 10 paperback": 128,
-  "2F@A stage D201-DRESS door": 128,
-  "2F@A stage D201-DRESS casing": 128,
-  "2F@A stage D201-WC leaf": 256,
-  "2F@A stage D201-WC casing": 128,
-  "2F@A stage D201-WC2 leaf": 256,
-  "2F@A stage D201-WC2 casing": 128,
-  "2F@A guest TOILET2-201 panel": 128,
-  "2F@A guest TOILET2-201 shelf": 128,
-  "2F@A guest TOILET-201 panel": 128,
-  "2F@A guest TOILET-201 shelf": 128,
+  "2F@A stage D201-DRESS door": 512,
+  "2F@A stage D201-DRESS casing": 256,
+  "2F@A stage D201-WC leaf": 512,
+  "2F@A stage D201-WC casing": 256,
+  "2F@A stage D201-WC2 leaf": 512,
+  "2F@A stage D201-WC2 casing": 256,
+  "2F@A guest TOILET2-201 panel": 512,
+  "2F@A guest TOILET2-201 shelf": 256,
+  "2F@A guest TOILET-201 panel": 512,
+  "2F@A guest TOILET-201 shelf": 256,
   "2F@A guest TOILET-201 stool": 128,
-  "2F@A stage D202-WA-W leaf 0": 256,
-  "2F@A stage D202-WA-W leaf 1": 256,
-  "2F@A stage D202-WA-W casing": 128,
-  "2F@A stage baseboard.007": 128,
+  "2F@A stage D202-WA-W leaf 0": 512,
+  "2F@A stage D202-WA-W leaf 1": 512,
+  "2F@A stage D202-WA-W casing": 256,
+  "2F@A stage baseboard.007": 256,
   "2F@A stage decor 2 sconce": 128,
-  "2F@A stage D-202 casing": 128,
-  "2F@A stage D-202 door": 256,
-  "2F@A stage D202-WASH leaf": 256,
-  "2F@A stage D202-WASH casing": 128,
-  "2F@A stage D202-BED leaf": 256,
-  "2F@A stage D202-BED casing": 128,
-  "2F@A stage baseboard.008": 256,
-  "2F@A stage W-DK202-W drape L": 128,
-  "2F@A stage W-DK202-W drape R": 128,
-  "2F@A stage W-DK202-W sheer": 128,
+  "2F@A stage D-202 casing": 256,
+  "2F@A stage D-202 door": 512,
+  "2F@A stage D202-WASH leaf": 512,
+  "2F@A stage D202-WASH casing": 256,
+  "2F@A stage D202-BED leaf": 512,
+  "2F@A stage D202-BED casing": 256,
+  "2F@A stage baseboard.008": 512,
+  "2F@A stage W-DK202-W drape L": 512,
+  "2F@A stage W-DK202-W drape R": 512,
+  "2F@A stage W-DK202-W sheer": 256,
   "2F@A stage decor 0 tent-card": 128,
   "2F@A stage decor 3 notice-sheet": 128,
   "2F@A stage decor 9 dish-towel": 128,
-  "2F@A stage baseboard.009": 128,
-  "2F@A stage W-BED202-E drape L": 128,
-  "2F@A stage W-BED202-E drape R": 128,
-  "2F@A stage W-BED202-E sheer": 128,
-  "2F@A guest BED-202 headboard": 256,
-  "2F@A stage D202-WC leaf 0": 128,
-  "2F@A stage D202-WC leaf 1": 128,
-  "2F@A stage D202-WC casing": 128,
-  "2F@A guest TOILET-202 panel": 256,
-  "2F@A guest TOILET-202 shelf": 128,
-  "2F@A stage EV-DOOR lift": 256
+  "2F@A stage baseboard.009": 512,
+  "2F@A stage W-BED202-E drape L": 512,
+  "2F@A stage W-BED202-E drape R": 512,
+  "2F@A stage W-BED202-E sheer": 256,
+  "2F@A guest BED-202 headboard": 1024,
+  "2F@A guest BED-202 headboard ledge": 256,
+  "2F@A stage D202-WC leaf 0": 256,
+  "2F@A stage D202-WC leaf 1": 256,
+  "2F@A stage D202-WC casing": 256,
+  "2F@A guest TOILET-202 panel": 512,
+  "2F@A guest TOILET-202 shelf": 256,
+  "2F@A stage EV-DOOR lift": 1024
  },
  "flat": {
-  "Plywoodclair.002": [
-   0.0971,
-   0.0568,
-   0.0356
+  "guest paint #d7d4cd": [
+   0.64,
+   0.6201,
+   0.575
   ],
-  "rete.001": [
+  "shower silver anodized": [
+   0.6654,
+   0.6795,
+   0.7305
+  ],
+  "chrome": [
+   0.8228,
+   0.8228,
+   0.8388
+  ],
+  "rete": [
    0.3592,
    0.3383,
    0.2988
+  ],
+  "hall paint warm white": [
+   0.688,
+   0.64,
+   0.5625
+  ],
+  "exterior": [
+   0.5743,
+   0.5454,
+   0.4881
+  ],
+  "Plywoodclair.001": [
+   0.0971,
+   0.0568,
+   0.0356
   ],
   "stone #bcb8b0 60x30 @-181,6137": [
    0.4844,
@@ -125,15 +160,10 @@
    0.461,
    0.4171
   ],
-  "walnut chair": [
-   0.0979,
-   0.0597,
-   0.037
-  ],
-  "stair wood": [
-   0.1279,
-   0.0517,
-   0.0224
+  "shower SUS 600": [
+   0.5841,
+   0.5841,
+   0.5776
   ],
   "Chrome.Vent.001": [
    0.5137,
@@ -150,11 +180,6 @@
    0.7759,
    0.7454
   ],
-  "walnut": [
-   0.1388,
-   0.0846,
-   0.0563
-  ],
   "stone #bcb8b0 60x30 @5987,6299": [
    0.4844,
    0.4613,
@@ -164,11 +189,6 @@
    0.3916,
    0.3763,
    0.3564
-  ],
-  "shower SUS 600": [
-   0.5841,
-   0.5841,
-   0.5776
   ],
   "Plywoodclair": [
    0.0971,
@@ -180,59 +200,45 @@
    0.5137,
    0.5137
   ],
-  "wallpaper": [
-   0.7921,
-   0.7689,
-   0.7238
+  "alu": [
+   0.4199,
+   0.4246,
+   0.4142
+  ],
+  "rete.001": [
+   0.3592,
+   0.3383,
+   0.2988
+  ],
+  "Plywoodclair.002": [
+   0.0971,
+   0.0568,
+   0.0356
   ],
   "stone #bcb8b0 60x30 @-598,7574.5": [
    0.4844,
    0.4613,
    0.4174
   ],
-  "alu": [
-   0.4199,
-   0.4246,
-   0.4142
-  ],
-  "guest paint #d7d4cd": [
-   0.64,
-   0.6201,
-   0.575
-  ],
-  "shower silver anodized": [
-   0.6654,
-   0.6795,
-   0.7305
-  ],
-  "Plywoodclair.001": [
-   0.0971,
-   0.0568,
-   0.0356
-  ],
-  "chrome": [
-   0.8228,
-   0.8228,
-   0.8388
-  ],
-  "rete": [
-   0.3592,
-   0.3383,
-   0.2988
-  ],
-  "hall paint warm white": [
-   0.688,
-   0.64,
-   0.5625
-  ],
-  "exterior": [
-   0.5743,
-   0.5454,
-   0.4881
+  "wallpaper": [
+   0.7921,
+   0.7689,
+   0.7238
   ]
  },
  "plain": 0,
  "shaded": 0,
+ "lit": {
+  "px_per_m": {
+   "colours": 187,
+   "light": 48
+  },
+  "level": {
+   "sky": 0.979,
+   "sun": 1.265,
+   "lamps": 2.223
+  }
+ },
  "cameras": [
   {
    "name": "Cam WASHITSU-201 a",

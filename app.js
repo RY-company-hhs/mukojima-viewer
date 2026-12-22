@@ -9,6 +9,7 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 import { Sky } from 'three/addons/objects/Sky.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -356,13 +357,39 @@ function wellWalls(root) {
   return walls;
 }
 
+// A floor with its light worked out in Blender (bake_light.py): the opaque faces show colour (picture x corners) times
+// light (a picture on the second UV map, sent in the emission slot) and take none of the page's; its metal mirrors a room
+let roomTex = null;
+function litMaterial(m, made) {
+  if (m.name === 'site baked') {
+    if (!made.has(m)) {
+      for (const t of [m.map, m.emissiveMap]) if (t) t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      made.set(m, new THREE.MeshBasicMaterial({ name: m.name, map: m.map, vertexColors: true, lightMap: m.emissiveMap,
+        lightMapIntensity: Math.PI * (m.userData.gain ?? 1) }));
+      m.dispose();
+    }
+    return made.get(m);
+  }
+  if (!/^site (metal|mirror)/.test(m.name)) return null;
+  m.envMap = roomTex ??= pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  m.envMapIntensity = m.name === 'site mirror' ? 0.9 : 0.75;
+  m.envMapRotation.set(0, 0.6, 0);
+  // and nothing of the page's sun: its light is in the bake already, and on a flat lid its highlight is a white sheet
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('reflectedLight.directSpecular + reflectedLight.indirectSpecular',
+      'reflectedLight.indirectSpecular');
+  };
+  m.customProgramCacheKey = () => 'site metal';
+  return m;
+}
+
 async function addModel(m, root) {
   const walls = wellWalls(root);
   root.visible = m.base;  // a floor's own model waits out of sight until it is ready (prepare)
   scene.add(root);
   root.updateMatrixWorld(true);
   const mine = new Map();  // this model's nodes per group
-  const shaded = new Map(), wells = new Map();
+  const shaded = new Map(), wells = new Map(), made = new Map();
   root.traverse((o) => {
     const g = o.userData.site_group;
     if (g) {
@@ -371,6 +398,15 @@ async function addModel(m, root) {
         if (!map.has(g)) map.set(g, []);
         map.get(g).push(o);
       }
+    }
+    const lit = o.isMesh && litMaterial(o.material, made);
+    if (lit) {
+      if (lit !== o.material) o.geometry.deleteAttribute('normal');  // nothing reads it
+      let n = o;
+      while (n && !n.userData.site_group) n = n.parent;
+      o.material = n?.userData.site_below ? throughWell(lit, floors.get(n.userData.site_group), wells) : lit;
+      o.castShadow = o.receiveShadow = true;
+      return;
     }
     if (o.isMesh) shade(o, shaded);
     if (o.isMesh && o.material.name === 'site section') {
@@ -960,7 +996,8 @@ function setRise(k) {
       root.updateMatrix();
     }
     const [lo, hi] = band(f.name);
-    clipTop.constant = lerp(lo, hi, k);
+    // under a lit floor's own section, or the skin's edge draws lines on it
+    clipTop.constant = lerp(lo, hi - (models.find((x) => x.root === root && root)?.lit ? 0.008 : 0), k);
     clipBottom.constant = -lo;
     capSheet.position.y = clipTop.constant - 0.001;
     overlay.position.y = f.elev + k * CLIP_AT + 0.002;
@@ -1179,7 +1216,7 @@ function stackPose() {
 // ---- views
 // how much of the drawing lies over the model whenever a floor is opened, and over the sheets when 間取り opens from
 // the outside; within a floor, and back from a floor to 間取り, it stays as the visitor set it
-const BLEND = 0.6;
+const BLEND = 0.6;  // a floor opens with its drawing over the model: whoever comes sees at once that there are both
 const state = { mode: EXTERIOR, view: null, frame: null, fov: FOV, dirty: true, labels: true, ready: false, busy: false,
   hover: null, blend: 0, blendLast: BLEND,
   free: null };  // the free part of the screen while a sheet goes between the stack and a floor, whose free parts differ

@@ -985,6 +985,7 @@ function band(mode) {  // a floor's heights: from its slab up to the cut
   return [((boxes.get(mode) ?? boxes.get(storeyOf(mode)))?.min.y ?? f.elev - 0.3) - 0.005, f.elev + CLIP_AT];
 }
 function setRise(k) {
+  const up = rise.k > 0;
   rise.k = k;
   const f = floors.get(state.mode);
   sun.shadow.intensity = f ? THREE.MathUtils.smoothstep(k, 0.6, 1) : 1;  // the shadows are those of the standing floor
@@ -1004,6 +1005,7 @@ function setRise(k) {
     for (const { o } of marks.get(f.name)) o.position.y = f.elev + k * PLAN_CUT;
   } else clipTop.constant = clipBottom.constant = 1e5;
   layFlats();
+  if (up !== k > 0) show();  // what a floor shows depends on whether it stands at all
 }
 const overlay = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), drawingMaterial(null));
 overlay.visible = false;
@@ -1837,6 +1839,7 @@ function goFloor(name, at = {}) {  // at.once: no motion between the floors (the
     standUp();
     return;
   }
+  if (camAnim) { const c = camAnim; stop(c); c.step(1); c.done?.(); }  // it turns to a place on the floor being left
   flatOf(f);
   swap.jobs.forEach(stop);
   swap.to = name;

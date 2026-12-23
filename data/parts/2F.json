@@ -1,7 +1,7 @@
 {
- "tris": 386202,
+ "tris": 488351,
  "objects": 8,
- "images": 371,
+ "images": 382,
  "baked": {
   "2F zone BED-201": 2048,
   "2F zone LDK-201": 2048,
@@ -13,6 +13,11 @@
   "2F fixture TOILET-202 paper roll": 128,
   "2F fixture KITCHEN-202": 1024,
   "2F fixture CLOSET-202": 1024,
+  "2F fixture CLOSET-202 hanger 1": 128,
+  "2F fixture CLOSET-202 hanger 2": 128,
+  "2F fixture CLOSET-202 hanger 3": 128,
+  "2F fixture CLOSET-202 hanger 4": 128,
+  "2F fixture CLOSET-202 hanger 5": 128,
   "2F furniture 03 nightstand": 512,
   "2F furniture 07 sofa-2": 1024,
   "2F furniture 09 dining-table-4": 512,
@@ -43,57 +48,61 @@
   "2F stage D201-WASHITSU leaf 1": 512,
   "2F stage D201-WASHITSU leaf 2": 512,
   "2F stage D201-WASHITSU leaf 3": 512,
-  "2F stage D201-WASHITSU casing": 256,
+  "2F stage D201-WASHITSU casing": 512,
   "2F stage baseboard": 512,
+  "2F stage W-WASHITSU201-N blind": 512,
+  "2F stage W-WASHITSU201-W blind": 512,
   "2F stage D201-BED leaf": 512,
-  "2F stage D201-BED casing": 256,
+  "2F stage D201-BED casing": 512,
   "2F stage baseboard.001": 512,
+  "2F stage W-BED201-N blind": 512,
+  "2F stage W-BED201-E blind": 256,
   "2F guest BED-201 headboard": 1024,
   "2F guest BED-201 headboard ledge": 512,
-  "2F stage D-201 casing": 256,
+  "2F stage D-201 casing": 512,
   "2F stage D-201 door": 512,
   "2F stage D201-WASH leaf": 512,
-  "2F stage D201-WASH casing": 256,
+  "2F stage D201-WASH casing": 512,
   "2F stage baseboard.002": 512,
   "2F stage W-LDK201-W drape L": 512,
   "2F stage W-LDK201-W drape R": 512,
-  "2F stage W-LDK201-W sheer": 256,
+  "2F stage W-LDK201-W sheer": 512,
   "2F stage rug": 1024,
   "2F stage decor 6 dish-towel": 128,
   "2F stage decor 7 wall-art": 256,
-  "2F stage decor 8 notice-sheet": 128,
+  "2F stage decor 8 notice-sheet": 256,
   "2F stage decor 11 paperback": 128,
   "2F stage D201-WC leaf": 512,
-  "2F stage D201-WC casing": 256,
+  "2F stage D201-WC casing": 512,
   "2F guest TOILET-201 panel": 512,
   "2F guest TOILET-201 shelf": 256,
   "2F guest TOILET-201 stool": 128,
   "2F stage D202-WA-N leaf 0": 512,
   "2F stage D202-WA-N leaf 1": 512,
-  "2F stage D202-WA-N casing": 256,
+  "2F stage D202-WA-N casing": 512,
   "2F stage D202-WA-W leaf 0": 512,
   "2F stage D202-WA-W leaf 1": 512,
-  "2F stage D202-WA-W casing": 256,
-  "2F stage D202-OSHIIRE casing": 256,
+  "2F stage D202-WA-W casing": 512,
+  "2F stage D202-OSHIIRE casing": 512,
   "2F stage baseboard.005": 256,
   "2F stage decor 4 sconce": 128,
-  "2F stage D-202 casing": 256,
+  "2F stage D-202 casing": 512,
   "2F stage D-202 door": 512,
   "2F stage D202-WASH leaf": 512,
-  "2F stage D202-WASH casing": 256,
+  "2F stage D202-WASH casing": 512,
   "2F stage D202-BED leaf": 512,
-  "2F stage D202-BED casing": 256,
+  "2F stage D202-BED casing": 512,
   "2F stage baseboard.006": 512,
   "2F stage W-DK202-W drape L": 512,
   "2F stage W-DK202-W drape R": 512,
-  "2F stage W-DK202-W sheer": 256,
+  "2F stage W-DK202-W sheer": 512,
   "2F stage decor 0 tent-card": 128,
   "2F stage decor 5 dish-towel": 128,
-  "2F stage decor 7 notice-sheet": 128,
+  "2F stage decor 7 notice-sheet": 256,
   "2F stage baseboard.007": 512,
   "2F stage W-BED202-E drape L": 512,
   "2F stage W-BED202-E drape R": 512,
-  "2F stage W-BED202-E sheer": 256,
+  "2F stage W-BED202-E sheer": 512,
   "2F guest BED-202 headboard": 1024,
   "2F guest BED-202 headboard ledge": 256,
   "2F guest TOILET-202 panel": 512,
@@ -101,15 +110,35 @@
   "2F stage EV-DOOR lift": 1024
  },
  "flat": {
+  "guest paint #d7d4cd": [
+   0.64,
+   0.6201,
+   0.575
+  ],
+  "rete.001": [
+   0.3592,
+   0.3383,
+   0.2988
+  ],
+  "stone #bcb8b0 60x30 @5987,6299": [
+   0.4844,
+   0.4613,
+   0.4174
+  ],
+  "washbasin brushed silver": [
+   0.3916,
+   0.3763,
+   0.3564
+  ],
   "chrome": [
    0.8228,
    0.8228,
    0.8388
   ],
-  "rete": [
-   0.3592,
-   0.3383,
-   0.2988
+  "shower SUS 600": [
+   0.5841,
+   0.5841,
+   0.5776
   ],
   "hall paint warm white": [
    0.688,
@@ -131,20 +160,35 @@
    0.0568,
    0.0356
   ],
-  "rete.001": [
-   0.3592,
-   0.3383,
-   0.2988
+  "shower silver anodized": [
+   0.6654,
+   0.6795,
+   0.7305
+  ],
+  "washer pan": [
+   0.7759,
+   0.7759,
+   0.7454
   ],
   "stone #bcb8b0 60x30 @6719,3887": [
    0.4844,
    0.4613,
    0.4174
   ],
+  "Plywoodclair.001": [
+   0.0971,
+   0.0568,
+   0.0356
+  ],
   "stone #bcb8b0 60x30": [
    0.4844,
    0.4613,
    0.4174
+  ],
+  "alu": [
+   0.4199,
+   0.4246,
+   0.4142
   ],
   "Chrome.Vent.001": [
    0.5137,
@@ -156,11 +200,6 @@
    0.5089,
    0.4851
   ],
-  "stone #bcb8b0 60x30 @5987,6299": [
-   0.4844,
-   0.4613,
-   0.4174
-  ],
   "Chrome.Vent": [
    0.5137,
    0.5137,
@@ -171,53 +210,23 @@
    0.5454,
    0.4881
   ],
-  "Plywoodclair.001": [
-   0.0971,
-   0.0568,
-   0.0356
-  ],
-  "washer pan": [
-   0.7759,
-   0.7759,
-   0.7454
-  ],
-  "shower SUS 600": [
-   0.5841,
-   0.5841,
-   0.5776
-  ],
-  "alu": [
-   0.4199,
-   0.4246,
-   0.4142
-  ],
-  "guest paint #d7d4cd": [
-   0.64,
-   0.6201,
-   0.575
-  ],
-  "washbasin brushed silver": [
-   0.3916,
-   0.3763,
-   0.3564
-  ],
-  "shower silver anodized": [
-   0.6654,
-   0.6795,
-   0.7305
+  "rete": [
+   0.3592,
+   0.3383,
+   0.2988
   ]
  },
  "plain": 0,
  "shaded": 0,
  "lit": {
   "px_per_m": {
-   "colours": 187,
-   "light": 49
+   "colours": 164,
+   "light": 41
   },
   "level": {
-   "sky": 1.008,
-   "sun": 1.236,
-   "lamps": 2.144
+   "sky": 1.122,
+   "sun": 1.466,
+   "lamps": 2.335
   }
  },
  "cameras": [
@@ -658,5 +667,256 @@
    "ox": 0.0,
    "oy": 0.0
   }
- ]
+ ],
+ "cutaway": {
+  "cut": 5.34,
+  "low": 3.34,
+  "boxes": [
+   [
+    8,
+    0.581,
+    -0.801,
+    0.801,
+    0.05
+   ],
+   [
+    1,
+    -0.118,
+    -0.801,
+    0.581,
+    -0.579
+   ],
+   [
+    1,
+    0.801,
+    -0.1,
+    2.272,
+    0.05
+   ],
+   [
+    1,
+    2.272,
+    -0.1,
+    4.461,
+    0.12
+   ],
+   [
+    1,
+    4.461,
+    -0.1,
+    5.746,
+    0.05
+   ],
+   [
+    1,
+    5.746,
+    -0.1,
+    7.653,
+    0.12
+   ],
+   [
+    8,
+    -0.05,
+    -2.611,
+    0.103,
+    -0.801
+   ],
+   [
+    8,
+    -0.118,
+    -3.551,
+    0.103,
+    -2.611
+   ],
+   [
+    8,
+    -0.05,
+    -5.532,
+    0.103,
+    -3.551
+   ],
+   [
+    1,
+    -0.818,
+    -5.756,
+    0.052,
+    -5.532
+   ],
+   [
+    8,
+    -0.818,
+    -5.852,
+    -0.598,
+    -5.532
+   ],
+   [
+    8,
+    -0.75,
+    -8.11,
+    -0.598,
+    -5.852
+   ],
+   [
+    8,
+    -0.818,
+    -8.43,
+    -0.598,
+    -8.11
+   ],
+   [
+    4,
+    -0.818,
+    -8.43,
+    0.103,
+    -8.21
+   ],
+   [
+    8,
+    -0.05,
+    -10.819,
+    0.103,
+    -8.43
+   ],
+   [
+    8,
+    -0.118,
+    -11.751,
+    0.103,
+    -10.819
+   ],
+   [
+    4,
+    0.052,
+    -11.751,
+    7.653,
+    -11.6
+   ],
+   [
+    2,
+    7.551,
+    -0.702,
+    7.653,
+    0.05
+   ],
+   [
+    2,
+    7.502,
+    -2.765,
+    7.653,
+    -0.702
+   ],
+   [
+    2,
+    7.551,
+    -3.887,
+    7.653,
+    -2.765
+   ],
+   [
+    2,
+    7.502,
+    -5.466,
+    7.653,
+    -3.887
+   ],
+   [
+    2,
+    7.551,
+    -5.936,
+    7.653,
+    -5.466
+   ],
+   [
+    2,
+    7.452,
+    -6.662,
+    7.653,
+    -5.936
+   ],
+   [
+    2,
+    7.551,
+    -8.408,
+    7.653,
+    -6.662
+   ],
+   [
+    2,
+    7.502,
+    -11.15,
+    7.653,
+    -8.408
+   ],
+   [
+    2,
+    7.551,
+    -11.751,
+    7.653,
+    -11.15
+   ],
+   [
+    3,
+    7.653,
+    -0.052,
+    7.723,
+    0.12
+   ],
+   [
+    12,
+    -0.118,
+    -11.818,
+    0.052,
+    -11.751
+   ],
+   [
+    9,
+    -0.074,
+    -0.525,
+    0.526,
+    0.075
+   ],
+   [
+    3,
+    7.052,
+    -0.702,
+    7.551,
+    -0.1
+   ],
+   [
+    9,
+    0.052,
+    -5.852,
+    0.452,
+    -5.452
+   ],
+   [
+    9,
+    -0.598,
+    -6.078,
+    0.236,
+    -5.756
+   ],
+   [
+    2,
+    6.768,
+    -5.866,
+    7.551,
+    -5.466
+   ],
+   [
+    12,
+    0.103,
+    -11.6,
+    0.551,
+    -11.15
+   ],
+   [
+    6,
+    7.052,
+    -11.6,
+    7.551,
+    -11.15
+   ]
+  ]
+ }
 }

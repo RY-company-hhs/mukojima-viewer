@@ -77,6 +77,8 @@ $('boot-date').textContent = UPDATED;
 // and closed (build.py); the rest (the skin, the white models) is clipped just above that, so the two never meet
 const PLAN_CUT = data.cut;
 const CLIP_AT = PLAN_CUT + 0.01;
+// a floor whose model came with its walls and doors whole (build.py "cutaway") is cut just under its ceiling instead
+const cutOf = (f) => f.cutaway?.cut ?? PLAN_CUT;
 $('name').textContent = data.title;  // the sheet's head is there while the model loads
 
 // the screen's insets (a phone's notch and home bar) and what the floating controls take (style.css :root)
@@ -271,7 +273,105 @@ function clipMaterial(m) {
   for (const x of Array.isArray(m) ? m : [m]) {
     x.clippingPlanes = CLIP;
     x.clipShadows = true;
+    lowered(x, null);
   }
+}
+
+// The outer walls between the camera and the rooms are lowered (floors[].cutaway): each side of the building has a height
+// (near.h: N, E, S, W on the plan's sheet), low while the camera stands on that side. The floor's own model carries on
+// every face the sides its wall looks out on (cutaway.py: SIDES, + 16 goes with the wall altogether, + 32 closes the
+// wall at the lowered height); the skin, which knows of no walls, looks them up in a small plan (near.plan: the sides of
+// the nearest outer wall within SKIN, + 16 from LEDGE on: an eave, a pipe on its stays). What stands out that far is cut
+// at the plan's height at most, as the skin was before
+const WHOLE = 9;  // m: not lowered
+const SKIN = 0.6, LEDGE = 0.2, PLAN_PX = 0.05;  // m
+const near = { h: { value: new THREE.Vector4(WHOLE, WHOLE, WHOLE, WHOLE) }, k: { value: 1 }, on: { value: 0 }, elev: { value: 0 },
+  low: { value: 0 }, plan: { value: null }, at: { value: new THREE.Vector4(0, 0, 1, 1) }, down: [false, false, false, false], moving: false };
+const OUT = [[0, -1], [1, 0], [0, 1], [-1, 0]];  // the way each side looks (x, z)
+const LOWERED = `uniform vec4 nearH; uniform float nearK, nearElev, nearLow;
+  varying vec3 vNear;
+  float topOf(int m) {
+    float h = 9.0;
+    if ((m & 1) != 0) h = min(h, nearH.x);
+    if ((m & 2) != 0) h = min(h, nearH.y);
+    if ((m & 4) != 0) h = min(h, nearH.z);
+    if ((m & 8) != 0) h = min(h, nearH.w);
+    return h;
+  }`;
+const LOWERED_OWN = `int side = int(vSide + 0.5);
+  if (side > 0) {
+    float h = topOf(side & 15);
+    if ((side & 32) != 0 ? h > nearLow + 0.001 : (side & 16) != 0 ? h < 9.0 : vNear.y - nearElev > h * nearK) discard;
+  }`;
+const LOWERED_SKIN = `if (nearOn > 0.5) {
+    vec2 p = (vNear.xz - nearAt.xy) / nearAt.zw;
+    int side = p == clamp(p, 0.0, 1.0) ? int(texture2D(nearPlan, p).r * 255.0 + 0.5) : 16;
+    float h = topOf(side & 15);
+    if (vNear.y - nearElev > ((side & 16) != 0 ? min(h, ${CLIP_AT.toFixed(3)}) : h) * nearK) discard;
+  }`;
+const isLowered = new WeakSet();
+function lowered(mat, f) {  // f: the floor whose own model it belongs to; null: the skin
+  if (isLowered.has(mat)) return mat;
+  isLowered.add(mat);
+  const was = mat.onBeforeCompile, key = mat.customProgramCacheKey();
+  const elev = f ? { value: f.elev } : near.elev, low = f ? { value: f.cutaway.low } : near.low;
+  mat.onBeforeCompile = (s, r) => {
+    was.call(mat, s, r);
+    Object.assign(s.uniforms, { nearH: near.h, nearK: near.k, nearElev: elev, nearLow: low, nearOn: near.on, nearPlan: near.plan, nearAt: near.at });
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vNear;${f ? '\nattribute float side;\nvarying float vSide;' : ''}`)
+      .replace('#include <project_vertex>', `#include <project_vertex>\nvNear = (modelMatrix * vec4(transformed, 1.0)).xyz;${f ? '\nvSide = side;' : ''}`);
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\n${LOWERED}\n${f ? 'varying float vSide;' : 'uniform float nearOn; uniform sampler2D nearPlan; uniform vec4 nearAt;'}`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${f ? LOWERED_OWN : LOWERED_SKIN}`);
+  };
+  mat.customProgramCacheKey = () => `${key} lowered ${f ? 'own' : 'skin'}`;
+  return mat;
+}
+const nearPlans = new Map();  // floor -> {map, at}
+function nearPlan(f) {
+  if (!nearPlans.has(f.name)) {
+    const w = f.cutaway.walls, m = 2 * SKIN;
+    const x0 = Math.min(...w.map((b) => b[1])) - m, z0 = Math.min(...w.map((b) => b[2])) - m;
+    const nx = Math.ceil((Math.max(...w.map((b) => b[3])) + m - x0) / PLAN_PX), nz = Math.ceil((Math.max(...w.map((b) => b[4])) + m - z0) / PLAN_PX);
+    const px = new Uint8Array(nx * nz), d = new Float32Array(w.length);
+    for (let j = 0; j < nz; j++) {
+      for (let i = 0; i < nx; i++) {
+        const x = x0 + (i + 0.5) * PLAN_PX, z = z0 + (j + 0.5) * PLAN_PX;
+        let least = Infinity;
+        w.forEach(([, a, b, c, e], n) => {
+          d[n] = Math.max(a - x, 0, x - c, b - z, z - e);
+          least = Math.min(least, d[n]);
+        });
+        if (least <= SKIN) w.forEach(([sides], n) => { if (d[n] <= least + PLAN_PX) px[j * nx + i] |= sides; });
+        if (least > LEDGE) px[j * nx + i] |= 16;
+      }
+    }
+    const map = new THREE.DataTexture(px, nx, nz, THREE.RedFormat);
+    map.unpackAlignment = 1;
+    map.needsUpdate = true;
+    nearPlans.set(f.name, { map, at: [x0, z0, nx * PLAN_PX, nz * PLAN_PX] });
+  }
+  return nearPlans.get(f.name);
+}
+const ahead = new V3();
+function lowerNear(dt) {  // the sides the camera stands on go down, the others up; -> whether one is on its way
+  const f = floors.get(state.mode);
+  if (!f?.cutaway || pano.view) return false;
+  ahead.subVectors(camera.position, controls.target).normalize();
+  const level = Math.hypot(ahead.x, ahead.z), { cut, low } = f.cutaway, step = reduceMotion ? WHOLE : dt * 7;
+  let moving = false;
+  OUT.forEach(([x, z], i) => {
+    const facing = level < 0.12 ? -1 : (ahead.x * x + ahead.z * z) / level;  // from straight above none is in the way
+    near.down[i] = facing > (near.down[i] ? 0.16 : 0.28);  // apart, or a side would go up and down at one angle
+    const now = near.h.value.getComponent(i), from = Math.min(now, cut), to = near.down[i] ? low : cut;
+    const h = Math.abs(to - from) <= step ? to : from + Math.sign(to - from) * step;
+    const next = h >= cut ? WHOLE : h;
+    if (next === now) return;
+    near.h.value.setComponent(i, next);
+    moving = true;
+  });
+  return moving;
 }
 
 // ---- the models. The page waits only for the exterior part: the building's skin and every floor as a white model.
@@ -308,6 +408,7 @@ stencilFront.side = THREE.FrontSide;
 stencilFront.stencilFail = stencilFront.stencilZFail = stencilFront.stencilZPass = THREE.DecrementWrapStencilOp;
 stencilFront.clippingPlanes = [clipTop];
 const sectionFill = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+const sectionsLowered = new Map();  // floor -> the same, on a floor whose outer walls are lowered
 const stencils = [];
 
 const groups = new Map();  // group -> [nodes]; a node's userData.base marks it as the exterior part's
@@ -390,8 +491,14 @@ async function addModel(m, root) {
   root.updateMatrixWorld(true);
   const mine = new Map();  // this model's nodes per group
   const shaded = new Map(), wells = new Map(), made = new Map();
+  const raised = !m.base && m.modes.map((x) => floors.get(x)).find((f) => f?.cutaway);  // the floor, when its walls are whole
   root.traverse((o) => {
     const g = o.userData.site_group;
+    if (o.isMesh && raised) {
+      const a = o.geometry.getAttribute('_side');
+      if (a) o.geometry.deleteAttribute('_side');
+      o.geometry.setAttribute('side', a ?? new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count), 1));
+    }
     if (g) {
       o.userData.base = m.base;
       for (const map of [groups, mine]) {
@@ -430,6 +537,16 @@ async function addModel(m, root) {
     }
   });
   if (walls) walls.castShadow = false;
+  if (raised) {
+    root.traverse((o) => {
+      if (!o.isMesh || !o.geometry.getAttribute('side')) return;
+      if (o.material === sectionFill) {
+        if (!sectionsLowered.has(raised.name)) sectionsLowered.set(raised.name, sectionFill.clone());
+        o.material = sectionsLowered.get(raised.name);
+      }
+      lowered(o.material, raised);
+    });
+  }
   batch(root);
   for (const n of mine.get(EXTERIOR) || []) n.userData.box = new THREE.Box3().setFromObject(n);  // see show()
   for (const [g, nodes] of mine) {
@@ -982,11 +1099,12 @@ function layFlats() {
 }
 function band(mode) {  // a floor's heights: from its slab up to the cut
   const f = floors.get(mode);
-  return [((boxes.get(mode) ?? boxes.get(storeyOf(mode)))?.min.y ?? f.elev - 0.3) - 0.005, f.elev + CLIP_AT];
+  return [((boxes.get(mode) ?? boxes.get(storeyOf(mode)))?.min.y ?? f.elev - 0.3) - 0.005, f.elev + cutOf(f) + 0.01];
 }
 function setRise(k) {
   const up = rise.k > 0;
   rise.k = k;
+  near.k.value = Math.max(k, 0.001);
   const f = floors.get(state.mode);
   sun.shadow.intensity = f ? THREE.MathUtils.smoothstep(k, 0.6, 1) : 1;  // the shadows are those of the standing floor
   if (f) {
@@ -1249,7 +1367,7 @@ function modeBox(mode) {
   const f = floors.get(mode);
   const b = (boxes.get(mode) ?? boxes.get(storeyOf(mode)) ?? all).clone();
   b.min.y = Math.max(b.min.y, f.elev - 0.3);
-  b.max.y = Math.min(b.max.y, f.elev + PLAN_CUT);
+  b.max.y = Math.min(b.max.y, f.elev + cutOf(f));
   return b;
 }
 
@@ -1349,6 +1467,14 @@ function show() {
     renderer.shadowMap.needsUpdate = true;
     shadowFor = key;
   }
+  near.on.value = f?.cutaway && !eye ? 1 : 0;
+  if (f?.cutaway) {
+    const { map, at } = nearPlan(f);
+    near.plan.value = map;
+    near.at.value.set(...at);
+    near.elev.value = f.elev;
+    near.low.value = f.cutaway.low;
+  }
   setRise(rise.k);
   stencils.forEach((s) => { s.visible = cut && s.userData.group === m; });
   capSheet.visible = cut;
@@ -1370,6 +1496,7 @@ function show() {
   capSheet.material.color.copy(sectionColor).multiplyScalar(1 / renderer.toneMappingExposure)
     .multiply(new THREE.Color(1 / g.x, 1 / g.y, 1 / g.z));
   sectionFill.color.copy(capSheet.material.color);
+  sectionsLowered.forEach((x) => x.color.copy(sectionFill.color));
   ground.visible = m === EXTERIOR;
   ground.position.y = groundY;
   $('credit').hidden = !(mapReady && m === EXTERIOR);
@@ -2802,7 +2929,8 @@ function renderUi() {
   // the sheet's head: the place shown and what it holds
   $('p-title').textContent = ext ? '外観' : st ? '間取り' : storeyOf(m);
   $('p-status').textContent = f && !f.staged ? '躯体のみ' : '';
-  $('p-note').textContent = st ? `階を選ぶと、床から ${PLAN_CUT} m の高さで切った 3D が開きます。` : ext ? UPDATED : '';
+  $('p-note').textContent = st ? (data.floors.some((x) => x.cutaway) ? '階を選ぶと、天井を外した 3D が開きます。手前の外壁は低く表示します。'
+    : `階を選ぶと、床から ${PLAN_CUT} m の高さで切った 3D が開きます。`) : ext ? UPDATED : '';
   const totals = data.floors.map(floorStats);
   const stats = ext || st
     ? [[data.floors.length, '階'], [totals.reduce((s, t) => s + t.rooms, 0), '部屋'], [totals.reduce((s, t) => s + t.shots, 0), 'CG画像']]
@@ -2944,7 +3072,7 @@ document.fonts?.ready.then(() => renderUi());  // the sliding marks measure the 
 if (new URLSearchParams(location.search).has('debug')) {  // for checking against the renders, not used by the page
   window.viewer = { THREE, scene, stackScene, renderer, composer, camera, controls, state, wb, gtao, pano, models, sheets,
     setMode, goTo, viewsFor, draw, setBlend, toStack, enterFloor, goFloor, setSheet, marks, rise,
-    still: () => !anims.size && !swap.to && (!stands(floors.get(state.mode)) || rise.k === 1),
+    still: () => !anims.size && !swap.to && !near.moving && (!stands(floors.get(state.mode)) || rise.k === 1),
     capture: () => { draw(); return new Promise((ok) => renderer.domElement.toBlob(ok, 'image/png')); } };
 }
 // the model is in: it comes up out of the paper (a fade, nothing else to draw) and the controls come with it
@@ -3023,9 +3151,13 @@ function turnNames() {  // a river's or a bridge's name along it on the screen, 
   }
 }
 
+let before = 0;
 renderer.setAnimationLoop((now) => {
   const moving = anims.size > 0;
   if (moving) tick(now);
+  near.moving = lowerNear(Math.min(0.05, (now - before) / 1000));
+  if (near.moving) state.dirty = true;
+  before = now;
   // in a panorama the controls rest: their update() would turn the camera back to their target; so they do while
   // the camera turns between two views
   const moved = !pano.view && !camAnim && controls.update();

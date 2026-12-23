@@ -1,7 +1,7 @@
 {
- "tris": 288275,
- "objects": 4,
- "images": 370,
+ "tris": 297485,
+ "objects": 5,
+ "images": 385,
  "baked": {
   "1F zone GARAGE": 2048,
   "1F zone EVMR": 1024,
@@ -17,22 +17,28 @@
   "1F stair detail 階段": 2048,
   "1F stage glazed corner kerb": 256,
   "1F stage D-LINEN door": 512,
-  "1F stage D-LINEN casing": 256,
+  "1F stage D-LINEN casing": 512,
   "1F stage D-ROOM door": 512,
-  "1F stage D-ROOM casing": 256,
-  "1F stage decor 1 notice-sheet": 128,
-  "1F stage decor 6 wall-art": 256,
+  "1F stage D-ROOM casing": 512,
+  "1F stage decor 1 notice-sheet": 256,
+  "1F stage decor 6 wall-art": 512,
   "1F stage EV-DOOR lift": 1024,
-  "1F stage reception block": 512,
+  "1F stage reception block": 1024,
   "1F stage reception counter": 512,
   "1F stage W-FRONT reception": 512,
+  "1F stage W-FRONT niche lip": 128,
   "1F stage decor 1 desk": 512,
   "1F stage D-WC door": 512,
-  "1F stage D-WC casing": 256,
-  "1F stage decor 0 panel-wood": 256,
-  "1F stage decor 2 notice-sheet": 128
+  "1F stage D-WC casing": 512,
+  "1F stage decor 0 panel-wood": 512,
+  "1F stage decor 2 notice-sheet": 256
  },
  "flat": {
+  "exterior": [
+   0.5743,
+   0.5454,
+   0.4881
+  ],
   "hall paint warm white": [
    0.688,
    0.64,
@@ -67,24 +73,19 @@
    0.3723,
    0.3336,
    0.2801
-  ],
-  "exterior": [
-   0.5743,
-   0.5454,
-   0.4881
   ]
  },
  "plain": 0,
  "shaded": 0,
  "lit": {
   "px_per_m": {
-   "colours": 273,
-   "light": 59
+   "colours": 251,
+   "light": 49
   },
   "level": {
-   "sky": 0.989,
-   "sun": 1.197,
-   "lamps": 3.954
+   "sky": 1.102,
+   "sun": 1.378,
+   "lamps": 4.407
   }
  },
  "cameras": [
@@ -433,5 +434,165 @@
    "ox": 0.0,
    "oy": 0.0
   }
- ]
+ ],
+ "cutaway": {
+  "cut": 2.5,
+  "low": 0.4,
+  "boxes": [
+   [
+    1,
+    -0.05,
+    -0.052,
+    7.653,
+    0.05
+   ],
+   [
+    8,
+    -0.05,
+    -5.801,
+    0.052,
+    0.05
+   ],
+   [
+    2,
+    7.549,
+    -8.334,
+    7.653,
+    0.05
+   ],
+   [
+    2,
+    7.452,
+    -11.751,
+    7.653,
+    -8.334
+   ],
+   [
+    4,
+    3.515,
+    -11.751,
+    7.653,
+    -11.55
+   ],
+   [
+    4,
+    1.701,
+    -11.818,
+    3.515,
+    -11.55
+   ],
+   [
+    8,
+    1.701,
+    -11.818,
+    1.921,
+    -10.919
+   ],
+   [
+    8,
+    1.771,
+    -10.919,
+    1.921,
+    -9.09
+   ],
+   [
+    8,
+    1.701,
+    -9.09,
+    1.921,
+    -8.362
+   ],
+   [
+    1,
+    -0.45,
+    -5.701,
+    -0.05,
+    -5.6
+   ],
+   [
+    8,
+    -0.45,
+    -8.362,
+    -0.348,
+    -5.6
+   ],
+   [
+    4,
+    0.981,
+    -8.362,
+    1.771,
+    -8.188
+   ],
+   [
+    4,
+    -0.348,
+    -8.362,
+    0.882,
+    -8.324
+   ],
+   [
+    9,
+    0.052,
+    -0.503,
+    0.452,
+    -0.052
+   ],
+   [
+    3,
+    7.1,
+    -0.752,
+    7.549,
+    -0.052
+   ],
+   [
+    1,
+    0.452,
+    -0.23,
+    0.731,
+    -0.052
+   ],
+   [
+    1,
+    6.872,
+    -0.23,
+    7.1,
+    -0.052
+   ],
+   [
+    9,
+    0.052,
+    -5.801,
+    0.452,
+    -5.452
+   ],
+   [
+    9,
+    -0.348,
+    -5.801,
+    -0.05,
+    -5.701
+   ],
+   [
+    2,
+    7.151,
+    -6.252,
+    7.551,
+    -5.511
+   ],
+   [
+    12,
+    1.771,
+    -8.408,
+    2.171,
+    -7.97
+   ],
+   [
+    6,
+    7.126,
+    -11.55,
+    7.452,
+    -11.224
+   ]
+  ]
+ }
 }

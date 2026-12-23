@@ -1,7 +1,7 @@
 {
- "tris": 379604,
+ "tris": 447339,
  "objects": 8,
- "images": 364,
+ "images": 377,
  "baked": {
   "4F zone BED-401": 2048,
   "4F zone LDK-401": 2048,
@@ -14,6 +14,11 @@
   "4F fixture TOILET-402 paper roll": 128,
   "4F fixture KITCHEN-402": 1024,
   "4F fixture RACK-402": 1024,
+  "4F fixture RACK-402 hanger 1": 128,
+  "4F fixture RACK-402 hanger 2": 128,
+  "4F fixture RACK-402 hanger 3": 128,
+  "4F fixture RACK-402 hanger 4": 128,
+  "4F fixture RACK-402 hanger 5": 128,
   "4F furniture 03 nightstand": 512,
   "4F furniture 07 sofa-2": 1024,
   "4F furniture 09 dining-table-4": 512,
@@ -42,42 +47,48 @@
   "4F stage D401-WASHITSU leaf 1": 512,
   "4F stage D401-WASHITSU leaf 2": 512,
   "4F stage D401-WASHITSU leaf 3": 512,
-  "4F stage D401-WASHITSU casing": 256,
+  "4F stage D401-WASHITSU casing": 512,
   "4F stage baseboard": 512,
+  "4F stage W-WASHITSU401-N blind": 512,
+  "4F stage W-WASHITSU401-W blind": 512,
   "4F stage D401-BED leaf": 512,
-  "4F stage D401-BED casing": 256,
+  "4F stage D401-BED casing": 512,
   "4F stage baseboard.001": 512,
+  "4F stage W-BED401-N blind": 512,
+  "4F stage W-BED401-E blind": 256,
   "4F guest BED-401 headboard": 1024,
   "4F guest BED-401 headboard ledge": 512,
-  "4F stage D-401 casing": 256,
+  "4F stage D-401 casing": 512,
   "4F stage D-401 door": 512,
   "4F stage D401-WASH leaf": 512,
-  "4F stage D401-WASH casing": 256,
+  "4F stage D401-WASH casing": 512,
   "4F stage baseboard.002": 512,
   "4F stage W-LDK401-W drape L": 512,
   "4F stage W-LDK401-W drape R": 512,
-  "4F stage W-LDK401-W sheer": 256,
+  "4F stage W-LDK401-W sheer": 512,
   "4F stage rug": 1024,
   "4F stage decor 6 dish-towel": 128,
-  "4F stage decor 7 notice-sheet": 128,
+  "4F stage decor 7 notice-sheet": 256,
   "4F stage decor 10 paperback": 128,
   "4F stage decor 12 wall-art": 256,
   "4F stage D401-WC leaf": 512,
-  "4F stage D401-WC casing": 256,
+  "4F stage D401-WC casing": 512,
   "4F guest TOILET-401 panel": 512,
   "4F guest TOILET-401 shelf": 256,
   "4F guest TOILET-401 stool": 128,
-  "4F stage D-402 casing": 256,
+  "4F stage D-402 casing": 512,
   "4F stage D-402 door": 512,
   "4F stage D402-WASH leaf": 512,
-  "4F stage D402-WASH casing": 256,
+  "4F stage D402-WASH casing": 512,
   "4F stage baseboard.005": 512,
-  "4F stage W-BAL402 drape L": 256,
+  "4F stage W-DK402-W blind": 512,
+  "4F stage W-DK402-S blind": 256,
+  "4F stage W-BAL402 drape L": 512,
   "4F stage W-BAL402 drape R": 512,
   "4F stage W-BAL402 sheer": 512,
   "4F stage decor 0 tent-card": 128,
   "4F stage decor 6 dish-towel.001": 128,
-  "4F stage decor 8 notice-sheet": 128,
+  "4F stage decor 8 notice-sheet": 256,
   "4F guest DK-402 headboard": 1024,
   "4F guest DK-402 headboard ledge": 256,
   "4F guest TOILET-402 panel": 512,
@@ -85,6 +96,21 @@
   "4F stage EV-DOOR lift": 1024
  },
  "flat": {
+  "rete.001": [
+   0.3592,
+   0.3383,
+   0.2988
+  ],
+  "hall paint warm white": [
+   0.688,
+   0.64,
+   0.5625
+  ],
+  "washbasin brushed silver": [
+   0.3916,
+   0.3763,
+   0.3564
+  ],
   "wallpaper": [
    0.7921,
    0.7689,
@@ -95,25 +121,30 @@
    0.0568,
    0.0356
   ],
+  "shower silver anodized": [
+   0.6654,
+   0.6795,
+   0.7305
+  ],
   "chrome": [
    0.8228,
    0.8228,
    0.8388
   ],
-  "rete": [
-   0.3592,
-   0.3383,
-   0.2988
+  "Plywoodclair.001": [
+   0.0971,
+   0.0568,
+   0.0356
   ],
   "stone #bcb8b0 60x30": [
    0.4844,
    0.4613,
    0.4174
   ],
-  "Chrome.Vent.001": [
-   0.5137,
-   0.5137,
-   0.5137
+  "exterior": [
+   0.5743,
+   0.5454,
+   0.4881
   ],
   "washbasin SUS hairline": [
    0.521,
@@ -125,10 +156,15 @@
    0.6201,
    0.575
   ],
-  "Chrome.Vent": [
+  "Chrome.Vent.001": [
    0.5137,
    0.5137,
    0.5137
+  ],
+  "rete": [
+   0.3592,
+   0.3383,
+   0.2988
   ],
   "stone #bcb8b0 60x30 @-600,7239": [
    0.4844,
@@ -150,53 +186,28 @@
    0.5841,
    0.5776
   ],
-  "shower silver anodized": [
-   0.6654,
-   0.6795,
-   0.7305
-  ],
   "alu": [
    0.4199,
    0.4246,
    0.4142
   ],
-  "exterior": [
-   0.5743,
-   0.5454,
-   0.4881
-  ],
-  "hall paint warm white": [
-   0.688,
-   0.64,
-   0.5625
-  ],
-  "washbasin brushed silver": [
-   0.3916,
-   0.3763,
-   0.3564
-  ],
-  "Plywoodclair.001": [
-   0.0971,
-   0.0568,
-   0.0356
-  ],
-  "rete.001": [
-   0.3592,
-   0.3383,
-   0.2988
+  "Chrome.Vent": [
+   0.5137,
+   0.5137,
+   0.5137
   ]
  },
  "plain": 0,
  "shaded": 0,
  "lit": {
   "px_per_m": {
-   "colours": 198,
-   "light": 54
+   "colours": 179,
+   "light": 47
   },
   "level": {
-   "sky": 0.951,
-   "sun": 1.246,
-   "lamps": 2.232
+   "sky": 1.032,
+   "sun": 1.408,
+   "lamps": 2.362
   }
  },
  "cameras": [
@@ -591,5 +602,200 @@
    "ox": 0.0,
    "oy": 0.0
   }
- ]
+ ],
+ "cutaway": {
+  "cut": 11.62,
+  "low": 9.62,
+  "boxes": [
+   [
+    8,
+    0.649,
+    -0.801,
+    0.801,
+    0.05
+   ],
+   [
+    1,
+    -0.052,
+    -0.801,
+    0.649,
+    -0.651
+   ],
+   [
+    1,
+    0.801,
+    -0.103,
+    7.653,
+    0.05
+   ],
+   [
+    8,
+    -0.052,
+    -5.532,
+    0.1,
+    -0.801
+   ],
+   [
+    1,
+    -0.82,
+    -5.752,
+    0.05,
+    -5.532
+   ],
+   [
+    8,
+    -0.82,
+    -8.43,
+    -0.6,
+    -5.532
+   ],
+   [
+    4,
+    -0.82,
+    -8.43,
+    0.1,
+    -8.21
+   ],
+   [
+    8,
+    -0.052,
+    -10.819,
+    0.1,
+    -8.43
+   ],
+   [
+    8,
+    -0.12,
+    -11.751,
+    0.1,
+    -10.819
+   ],
+   [
+    4,
+    0.05,
+    -11.751,
+    5.752,
+    -11.6
+   ],
+   [
+    2,
+    7.551,
+    -0.702,
+    7.653,
+    0.05
+   ],
+   [
+    2,
+    7.5,
+    -2.768,
+    7.653,
+    -0.702
+   ],
+   [
+    2,
+    7.551,
+    -3.887,
+    7.653,
+    -2.768
+   ],
+   [
+    2,
+    7.5,
+    -5.466,
+    7.653,
+    -3.887
+   ],
+   [
+    2,
+    7.551,
+    -5.936,
+    7.653,
+    -5.466
+   ],
+   [
+    2,
+    7.45,
+    -6.662,
+    7.653,
+    -5.936
+   ],
+   [
+    2,
+    7.551,
+    -8.362,
+    7.653,
+    -6.662
+   ],
+   [
+    2,
+    5.6,
+    -11.751,
+    5.752,
+    -8.362
+   ],
+   [
+    4,
+    5.6,
+    -8.362,
+    7.653,
+    -8.26
+   ],
+   [
+    12,
+    -0.12,
+    -11.823,
+    0.05,
+    -11.751
+   ],
+   [
+    9,
+    -0.076,
+    -0.526,
+    0.524,
+    0.074
+   ],
+   [
+    3,
+    7.05,
+    -0.702,
+    7.551,
+    -0.103
+   ],
+   [
+    9,
+    0.05,
+    -5.852,
+    0.45,
+    -5.452
+   ],
+   [
+    9,
+    -0.6,
+    -6.08,
+    0.236,
+    -5.752
+   ],
+   [
+    2,
+    6.766,
+    -5.866,
+    7.551,
+    -5.466
+   ],
+   [
+    12,
+    0.1,
+    -11.6,
+    0.503,
+    -11.198
+   ],
+   [
+    8,
+    0.1,
+    -2.636,
+    0.149,
+    -2.566
+   ]
+  ]
+ }
 }

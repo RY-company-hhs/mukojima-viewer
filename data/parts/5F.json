@@ -1,7 +1,7 @@
 {
- "tris": 301936,
+ "tris": 347482,
  "objects": 10,
- "images": 327,
+ "images": 332,
  "baked": {
   "5F zone BED-501": 2048,
   "5F zone WC-501": 512,
@@ -35,33 +35,36 @@
   "5F fixture SR-501-UNIT": 512,
   "5F fixture SR-501-UNIT walls": 1024,
   "5F stage D-BED door": 512,
-  "5F stage D-BED casing": 256,
+  "5F stage D-BED casing": 512,
   "5F stage D-WASH leaf": 512,
-  "5F stage D-WASH casing": 256,
+  "5F stage D-WASH casing": 512,
   "5F stage baseboard": 512,
+  "5F stage W-BED501-N blind": 512,
+  "5F stage W-BED501-W blind": 512,
   "5F guest BED-501 headboard": 1024,
   "5F guest BED-501 headboard ledge": 512,
   "5F stage D-LDK door": 512,
-  "5F stage D-LDK casing": 256,
+  "5F stage D-LDK casing": 512,
   "5F stage baseboard.001": 512,
   "5F stage W-LDK501-W drape L": 512,
   "5F stage W-LDK501-W drape R": 512,
-  "5F stage W-LDK501-W sheer": 256,
+  "5F stage W-LDK501-W sheer": 512,
   "5F stage W-LDK501-S drape L": 512,
   "5F stage W-LDK501-S drape R": 512,
-  "5F stage W-LDK501-S sheer": 256,
+  "5F stage W-LDK501-S sheer": 512,
+  "5F stage W-LDK501-E blind": 512,
   "5F stage rug": 1024,
   "5F stage decor 6 dish-towel": 128,
   "5F stage decor 11 paperback": 128,
   "5F stage decor 12 wall-art": 256,
   "5F stage D-WC door": 512,
-  "5F stage D-WC casing": 256,
+  "5F stage D-WC casing": 512,
   "5F guest TOILET-501 panel": 512,
   "5F guest TOILET-501 shelf": 256,
   "5F guest TOILET-501 stool": 256,
   "5F stage D-STAIR casing": 512,
   "5F stage D-STAIR door": 512,
-  "5F stage decor 0 notice-sheet": 128,
+  "5F stage decor 0 notice-sheet": 256,
   "5F stage EV-DOOR lift": 1024,
   "4F stair detail 階段": 2048
  },
@@ -100,11 +103,6 @@
    0.5841,
    0.5841,
    0.5776
-  ],
-  "roof_mortar": [
-   0.0931,
-   0.0844,
-   0.0743
   ],
   "stone #bcb8b0 60x30 @6719,3836": [
    0.4844,
@@ -150,19 +148,24 @@
    0.6654,
    0.6795,
    0.7305
+  ],
+  "roof_mortar": [
+   0.0931,
+   0.0844,
+   0.0743
   ]
  },
  "plain": 0,
  "shaded": 0,
  "lit": {
   "px_per_m": {
-   "colours": 278,
-   "light": 66
+   "colours": 239,
+   "light": 59
   },
   "level": {
-   "sky": 0.955,
-   "sun": 0.217,
-   "lamps": 3.211
+   "sky": 1.007,
+   "sun": 0.235,
+   "lamps": 3.294
   }
  },
  "cameras": [
@@ -419,5 +422,116 @@
    "ox": 0.0,
    "oy": 0.0
   }
- ]
+ ],
+ "cutaway": {
+  "cut": 14.4,
+  "low": 12.55,
+  "boxes": [
+   [
+    1,
+    1.771,
+    -2.602,
+    5.866,
+    -2.45
+   ],
+   [
+    1,
+    5.866,
+    -2.552,
+    7.653,
+    -2.45
+   ],
+   [
+    8,
+    1.771,
+    -5.991,
+    1.921,
+    -2.45
+   ],
+   [
+    8,
+    1.771,
+    -7.981,
+    1.94,
+    -5.991
+   ],
+   [
+    8,
+    1.771,
+    -11.753,
+    1.921,
+    -7.981
+   ],
+   [
+    4,
+    1.771,
+    -11.753,
+    6.374,
+    -11.6
+   ],
+   [
+    2,
+    6.222,
+    -11.753,
+    6.374,
+    -8.411
+   ],
+   [
+    2,
+    7.551,
+    -3.836,
+    7.653,
+    -2.45
+   ],
+   [
+    2,
+    7.502,
+    -5.477,
+    7.653,
+    -3.836
+   ],
+   [
+    2,
+    7.551,
+    -5.936,
+    7.653,
+    -5.477
+   ],
+   [
+    2,
+    7.452,
+    -6.662,
+    7.653,
+    -5.936
+   ],
+   [
+    2,
+    7.551,
+    -8.362,
+    7.653,
+    -6.662
+   ],
+   [
+    4,
+    6.374,
+    -8.362,
+    7.653,
+    -8.26
+   ],
+   [
+    9,
+    1.921,
+    -2.852,
+    2.173,
+    -2.602
+   ],
+   [
+    2,
+    6.766,
+    -5.866,
+    7.551,
+    -5.534
+   ]
+  ]
+ }
 }

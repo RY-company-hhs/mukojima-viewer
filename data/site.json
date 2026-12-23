@@ -2124,7 +2124,17 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": -0.12,
+   "next": [
+    "Cam EVHALL b",
+    "Cam EVHALL c",
+    "Cam EVHALL d",
+    "Cam STAIR-HALL stair",
+    "Cam ROOM-SE a",
+    "Cam ROOM-SE b",
+    "Cam PORCH a"
+   ]
   },
   {
    "name": "Cam EVHALL b",
@@ -2163,7 +2173,15 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 0.0,
+   "next": [
+    "Cam EVHALL a",
+    "Cam EVHALL c",
+    "Cam EVHALL d",
+    "Cam STAIR-HALL stair",
+    "Cam LINEN a"
+   ]
   },
   {
    "name": "Cam EVHALL c",
@@ -2202,7 +2220,16 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 0.0,
+   "next": [
+    "Cam EVHALL a",
+    "Cam EVHALL b",
+    "Cam EVHALL d",
+    "Cam STAIR-HALL stair",
+    "Cam ROOM-SE a",
+    "Cam WC1F a"
+   ]
   },
   {
    "name": "Cam EVHALL d",
@@ -2241,7 +2268,17 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": -0.12,
+   "next": [
+    "Cam EVHALL a",
+    "Cam EVHALL b",
+    "Cam EVHALL c",
+    "Cam STAIR-HALL stair",
+    "Cam ROOM-SE a",
+    "Cam WC1F a",
+    "Cam PORCH a"
+   ]
   },
   {
    "name": "Cam STAIR-HALL stair",
@@ -2280,7 +2317,16 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 0.0,
+   "next": [
+    "Cam EVHALL a",
+    "Cam EVHALL b",
+    "Cam EVHALL c",
+    "Cam EVHALL d",
+    "Cam STAIR-HALL landing",
+    "Cam GARAGE b"
+   ]
   },
   {
    "name": "Cam STAIR-HALL landing",
@@ -2319,7 +2365,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 1.568,
+   "next": [
+    "Cam STAIR-HALL stair"
+   ]
   },
   {
    "name": "Cam ROOM-SE a",
@@ -2358,7 +2408,15 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 0.0,
+   "next": [
+    "Cam EVHALL a",
+    "Cam EVHALL c",
+    "Cam EVHALL d",
+    "Cam ROOM-SE b",
+    "Cam WC1F a"
+   ]
   },
   {
    "name": "Cam ROOM-SE b",
@@ -2397,7 +2455,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 0.0,
+   "next": [
+    "Cam EVHALL a",
+    "Cam ROOM-SE a"
+   ]
   },
   {
    "name": "Cam WC1F a",
@@ -2436,7 +2499,13 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 0.0,
+   "next": [
+    "Cam EVHALL c",
+    "Cam EVHALL d",
+    "Cam ROOM-SE a"
+   ]
   },
   {
    "name": "Cam GOMI a",
@@ -2475,7 +2544,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 0.0,
+   "next": [
+    "Cam LINEN a"
+   ]
   },
   {
    "name": "Cam LINEN a",
@@ -2514,7 +2587,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 0.0,
+   "next": [
+    "Cam EVHALL b",
+    "Cam GOMI a"
+   ]
   },
   {
    "name": "Cam EVMR a",
@@ -2553,7 +2631,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 0.0,
+   "next": [
+    "Cam GARAGE b"
+   ]
   },
   {
    "name": "Cam GARAGE a",
@@ -2592,7 +2674,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": -0.2,
+   "next": [
+    "Cam GARAGE b"
+   ]
   },
   {
    "name": "Cam GARAGE b",
@@ -2631,7 +2717,13 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": -0.2,
+   "next": [
+    "Cam STAIR-HALL stair",
+    "Cam EVMR a",
+    "Cam GARAGE a"
+   ]
   },
   {
    "name": "Cam PORCH a",
@@ -2670,7 +2762,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": -0.18,
+   "next": [
+    "Cam EVHALL a",
+    "Cam EVHALL d"
+   ]
   },
   {
    "name": "Cam WASHITSU-201 a",
@@ -2709,7 +2806,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 3.24,
+   "next": [
+    "Cam WASHITSU-201 b",
+    "Cam EVHALL stair"
+   ]
   },
   {
    "name": "Cam WASHITSU-201 b",
@@ -2748,7 +2850,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 3.24,
+   "next": [
+    "Cam WASHITSU-201 a"
+   ]
   },
   {
    "name": "Cam BED-201 a",
@@ -2787,7 +2893,14 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 2.94,
+   "next": [
+    "Cam BED-201 b",
+    "Cam LDK-201 a",
+    "Cam LDK-201 b",
+    "Cam EVHALL stair"
+   ]
   },
   {
    "name": "Cam BED-201 b",
@@ -2826,7 +2939,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 2.94,
+   "next": [
+    "Cam BED-201 a"
+   ]
   },
   {
    "name": "Cam LDK-201 a",
@@ -2865,7 +2982,15 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 2.94,
+   "next": [
+    "Cam BED-201 a",
+    "Cam LDK-201 b",
+    "Cam WASH-201 a",
+    "Cam EVHALL stair",
+    "Cam EVHALL a"
+   ]
   },
   {
    "name": "Cam LDK-201 b",
@@ -2904,7 +3029,13 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 2.94,
+   "next": [
+    "Cam BED-201 a",
+    "Cam LDK-201 a",
+    "Cam EVHALL stair"
+   ]
   },
   {
    "name": "Cam WASH-201 a",
@@ -2943,7 +3074,14 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 3.14,
+   "next": [
+    "Cam LDK-201 a",
+    "Cam WASH-201 sr",
+    "Cam WC-201 a",
+    "Cam EVHALL a"
+   ]
   },
   {
    "name": "Cam WASH-201 sr",
@@ -2982,7 +3120,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 3.14,
+   "next": [
+    "Cam WASH-201 a",
+    "Cam WC-201 a"
+   ]
   },
   {
    "name": "Cam WC-201 a",
@@ -3021,7 +3164,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 3.14,
+   "next": [
+    "Cam WASH-201 a",
+    "Cam WASH-201 sr"
+   ]
   },
   {
    "name": "Cam WASHITSU-202 a",
@@ -3060,7 +3208,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 3.24,
+   "next": [
+    "Cam WASHITSU-202 b",
+    "Cam DK-202 a"
+   ]
   },
   {
    "name": "Cam WASHITSU-202 b",
@@ -3099,7 +3252,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 3.24,
+   "next": [
+    "Cam WASHITSU-202 a"
+   ]
   },
   {
    "name": "Cam DK-202 a",
@@ -3138,7 +3295,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 2.94,
+   "next": [
+    "Cam WASHITSU-202 a",
+    "Cam BED-202 a"
+   ]
   },
   {
    "name": "Cam BED-202 a",
@@ -3177,7 +3339,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 2.94,
+   "next": [
+    "Cam DK-202 a"
+   ]
   },
   {
    "name": "Cam WASH-202 a",
@@ -3216,7 +3382,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 3.14,
+   "next": [
+    "Cam WASH-202 b",
+    "Cam WASH-202 sr"
+   ]
   },
   {
    "name": "Cam WASH-202 b",
@@ -3255,7 +3426,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 3.14,
+   "next": [
+    "Cam WASH-202 a",
+    "Cam WASH-202 sr"
+   ]
   },
   {
    "name": "Cam WASH-202 sr",
@@ -3294,7 +3470,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 3.14,
+   "next": [
+    "Cam WASH-202 a",
+    "Cam WASH-202 b"
+   ]
   },
   {
    "name": "Cam EVHALL stair",
@@ -3333,7 +3514,16 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 2.94,
+   "next": [
+    "Cam WASHITSU-201 a",
+    "Cam BED-201 a",
+    "Cam LDK-201 a",
+    "Cam LDK-201 b",
+    "Cam EVHALL landing",
+    "Cam EVHALL a"
+   ]
   },
   {
    "name": "Cam EVHALL landing",
@@ -3372,7 +3562,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 4.62,
+   "next": [
+    "Cam EVHALL stair"
+   ]
   },
   {
    "name": "Cam EVHALL a",
@@ -3411,7 +3605,13 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 2.94,
+   "next": [
+    "Cam LDK-201 a",
+    "Cam WASH-201 a",
+    "Cam EVHALL stair"
+   ]
   },
   {
    "name": "Cam WASHITSU-301 a",
@@ -3450,7 +3650,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 6.39,
+   "next": [
+    "Cam WASHITSU-301 b",
+    "Cam EVHALL stair"
+   ]
   },
   {
    "name": "Cam WASHITSU-301 b",
@@ -3489,7 +3694,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 6.39,
+   "next": [
+    "Cam WASHITSU-301 a"
+   ]
   },
   {
    "name": "Cam BED-301 a",
@@ -3528,7 +3737,14 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 6.09,
+   "next": [
+    "Cam BED-301 b",
+    "Cam LDK-301 a",
+    "Cam LDK-301 b",
+    "Cam EVHALL stair"
+   ]
   },
   {
    "name": "Cam BED-301 b",
@@ -3567,7 +3783,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 6.09,
+   "next": [
+    "Cam BED-301 a"
+   ]
   },
   {
    "name": "Cam LDK-301 a",
@@ -3606,7 +3826,16 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 6.09,
+   "next": [
+    "Cam BED-301 a",
+    "Cam LDK-301 b",
+    "Cam WASH-301 a",
+    "Cam DK-302 a",
+    "Cam EVHALL stair",
+    "Cam EVHALL a"
+   ]
   },
   {
    "name": "Cam LDK-301 b",
@@ -3645,7 +3874,14 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 6.09,
+   "next": [
+    "Cam BED-301 a",
+    "Cam LDK-301 a",
+    "Cam DK-302 a",
+    "Cam EVHALL stair"
+   ]
   },
   {
    "name": "Cam WASH-301 a",
@@ -3684,7 +3920,14 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 6.29,
+   "next": [
+    "Cam LDK-301 a",
+    "Cam WASH-301 sr",
+    "Cam WC-301 a",
+    "Cam EVHALL a"
+   ]
   },
   {
    "name": "Cam WASH-301 sr",
@@ -3723,7 +3966,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 6.29,
+   "next": [
+    "Cam WASH-301 a",
+    "Cam WC-301 a"
+   ]
   },
   {
    "name": "Cam WC-301 a",
@@ -3762,7 +4010,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 6.29,
+   "next": [
+    "Cam WASH-301 a",
+    "Cam WASH-301 sr"
+   ]
   },
   {
    "name": "Cam DK-302 a",
@@ -3801,7 +4054,15 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 6.09,
+   "next": [
+    "Cam LDK-301 a",
+    "Cam LDK-301 b",
+    "Cam DK-302 b",
+    "Cam EVHALL stair",
+    "Cam EVHALL a"
+   ]
   },
   {
    "name": "Cam DK-302 b",
@@ -3840,7 +4101,14 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 6.09,
+   "next": [
+    "Cam DK-302 a",
+    "Cam WASH-302 a",
+    "Cam WASH-302 b",
+    "Cam WASH-302 sr"
+   ]
   },
   {
    "name": "Cam WASH-302 a",
@@ -3879,7 +4147,13 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 6.29,
+   "next": [
+    "Cam DK-302 b",
+    "Cam WASH-302 b",
+    "Cam WASH-302 sr"
+   ]
   },
   {
    "name": "Cam WASH-302 b",
@@ -3918,7 +4192,13 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 6.29,
+   "next": [
+    "Cam DK-302 b",
+    "Cam WASH-302 a",
+    "Cam WASH-302 sr"
+   ]
   },
   {
    "name": "Cam WASH-302 sr",
@@ -3957,7 +4237,13 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 6.29,
+   "next": [
+    "Cam DK-302 b",
+    "Cam WASH-302 a",
+    "Cam WASH-302 b"
+   ]
   },
   {
    "name": "Cam EVHALL stair",
@@ -3996,7 +4282,17 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 6.09,
+   "next": [
+    "Cam WASHITSU-301 a",
+    "Cam BED-301 a",
+    "Cam LDK-301 a",
+    "Cam LDK-301 b",
+    "Cam DK-302 a",
+    "Cam EVHALL landing",
+    "Cam EVHALL a"
+   ]
   },
   {
    "name": "Cam EVHALL landing",
@@ -4035,7 +4331,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 7.655,
+   "next": [
+    "Cam EVHALL stair"
+   ]
   },
   {
    "name": "Cam EVHALL a",
@@ -4074,7 +4374,14 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 6.09,
+   "next": [
+    "Cam LDK-301 a",
+    "Cam WASH-301 a",
+    "Cam DK-302 a",
+    "Cam EVHALL stair"
+   ]
   },
   {
    "name": "Cam WASHITSU-401 a",
@@ -4113,7 +4420,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 9.52,
+   "next": [
+    "Cam WASHITSU-401 b",
+    "Cam EVHALL stair"
+   ]
   },
   {
    "name": "Cam WASHITSU-401 b",
@@ -4152,7 +4464,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 9.52,
+   "next": [
+    "Cam WASHITSU-401 a"
+   ]
   },
   {
    "name": "Cam BED-401 a",
@@ -4191,7 +4507,14 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 9.22,
+   "next": [
+    "Cam BED-401 b",
+    "Cam LDK-401 a",
+    "Cam LDK-401 b",
+    "Cam EVHALL stair"
+   ]
   },
   {
    "name": "Cam BED-401 b",
@@ -4230,7 +4553,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 9.22,
+   "next": [
+    "Cam BED-401 a"
+   ]
   },
   {
    "name": "Cam LDK-401 a",
@@ -4269,7 +4596,16 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 9.22,
+   "next": [
+    "Cam BED-401 a",
+    "Cam LDK-401 b",
+    "Cam WASH-401 a",
+    "Cam DK-402 a",
+    "Cam EVHALL stair",
+    "Cam EVHALL a"
+   ]
   },
   {
    "name": "Cam LDK-401 b",
@@ -4308,7 +4644,14 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 9.22,
+   "next": [
+    "Cam BED-401 a",
+    "Cam LDK-401 a",
+    "Cam DK-402 a",
+    "Cam EVHALL stair"
+   ]
   },
   {
    "name": "Cam WASH-401 a",
@@ -4347,7 +4690,14 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 9.42,
+   "next": [
+    "Cam LDK-401 a",
+    "Cam WASH-401 sr",
+    "Cam WC-401 a",
+    "Cam EVHALL a"
+   ]
   },
   {
    "name": "Cam WASH-401 sr",
@@ -4386,7 +4736,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 9.42,
+   "next": [
+    "Cam WASH-401 a",
+    "Cam WC-401 a"
+   ]
   },
   {
    "name": "Cam WC-401 a",
@@ -4425,7 +4780,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 9.42,
+   "next": [
+    "Cam WASH-401 a",
+    "Cam WASH-401 sr"
+   ]
   },
   {
    "name": "Cam DK-402 a",
@@ -4464,7 +4824,15 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 9.22,
+   "next": [
+    "Cam LDK-401 a",
+    "Cam LDK-401 b",
+    "Cam DK-402 b",
+    "Cam EVHALL stair",
+    "Cam EVHALL a"
+   ]
   },
   {
    "name": "Cam DK-402 b",
@@ -4503,7 +4871,14 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 9.22,
+   "next": [
+    "Cam DK-402 a",
+    "Cam WASH-402 a",
+    "Cam WASH-402 b",
+    "Cam WASH-402 sr"
+   ]
   },
   {
    "name": "Cam WASH-402 a",
@@ -4542,7 +4917,13 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 9.42,
+   "next": [
+    "Cam DK-402 b",
+    "Cam WASH-402 b",
+    "Cam WASH-402 sr"
+   ]
   },
   {
    "name": "Cam WASH-402 b",
@@ -4581,7 +4962,13 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 9.42,
+   "next": [
+    "Cam DK-402 b",
+    "Cam WASH-402 a",
+    "Cam WASH-402 sr"
+   ]
   },
   {
    "name": "Cam WASH-402 sr",
@@ -4620,7 +5007,13 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 9.42,
+   "next": [
+    "Cam DK-402 b",
+    "Cam WASH-402 a",
+    "Cam WASH-402 b"
+   ]
   },
   {
    "name": "Cam EVHALL stair",
@@ -4659,7 +5052,17 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 9.22,
+   "next": [
+    "Cam WASHITSU-401 a",
+    "Cam BED-401 a",
+    "Cam LDK-401 a",
+    "Cam LDK-401 b",
+    "Cam DK-402 a",
+    "Cam EVHALL landing",
+    "Cam EVHALL a"
+   ]
   },
   {
    "name": "Cam EVHALL landing",
@@ -4698,7 +5101,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 10.783,
+   "next": [
+    "Cam EVHALL stair"
+   ]
   },
   {
    "name": "Cam EVHALL a",
@@ -4737,7 +5144,14 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 9.22,
+   "next": [
+    "Cam LDK-401 a",
+    "Cam WASH-401 a",
+    "Cam DK-402 a",
+    "Cam EVHALL stair"
+   ]
   },
   {
    "name": "Cam BED-501 a",
@@ -4776,7 +5190,13 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 12.15,
+   "next": [
+    "Cam BED-501 b",
+    "Cam WASH-501 a",
+    "Cam HALL a"
+   ]
   },
   {
    "name": "Cam BED-501 b",
@@ -4815,7 +5235,15 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 12.15,
+   "next": [
+    "Cam BED-501 a",
+    "Cam WASH-501 a",
+    "Cam WC-501 a",
+    "Cam ROOFBAL-N a",
+    "Cam ROOFBAL-N b"
+   ]
   },
   {
    "name": "Cam LDK-501 a",
@@ -4854,7 +5282,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 12.15,
+   "next": [
+    "Cam LDK-501 b",
+    "Cam ROOFBAL-W a"
+   ]
   },
   {
    "name": "Cam LDK-501 b",
@@ -4893,7 +5326,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 12.15,
+   "next": [
+    "Cam LDK-501 a"
+   ]
   },
   {
    "name": "Cam WASH-501 a",
@@ -4932,7 +5369,14 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 12.35,
+   "next": [
+    "Cam BED-501 a",
+    "Cam BED-501 b",
+    "Cam WASH-501 sr",
+    "Cam HALL a"
+   ]
   },
   {
    "name": "Cam WASH-501 sr",
@@ -4971,7 +5415,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 12.35,
+   "next": [
+    "Cam WASH-501 a"
+   ]
   },
   {
    "name": "Cam WC-501 a",
@@ -5010,7 +5458,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 12.35,
+   "next": [
+    "Cam BED-501 b",
+    "Cam HALL a"
+   ]
   },
   {
    "name": "Cam HALL a",
@@ -5049,7 +5502,13 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 12.15,
+   "next": [
+    "Cam BED-501 a",
+    "Cam WASH-501 a",
+    "Cam WC-501 a"
+   ]
   },
   {
    "name": "Cam ROOFBAL-N a",
@@ -5088,7 +5547,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 12.3,
+   "next": [
+    "Cam BED-501 b",
+    "Cam ROOFBAL-N b"
+   ]
   },
   {
    "name": "Cam ROOFBAL-N b",
@@ -5127,7 +5591,12 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 12.3,
+   "next": [
+    "Cam BED-501 b",
+    "Cam ROOFBAL-N a"
+   ]
   },
   {
    "name": "Cam ROOFBAL-W a",
@@ -5166,7 +5635,11 @@
      "rows": 1,
      "tile": "m"
     }
-   }
+   },
+   "floor": 12.15,
+   "next": [
+    "Cam LDK-501 a"
+   ]
   }
  ],
  "labels": [

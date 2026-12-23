@@ -25,21 +25,23 @@ const take = (url) => {  // a file read as it comes: got, its bytes so far, told
   });
   return file;
 };
-const early = { data: take("data/site.json?v=91a0ffa819"), model: take("models/exterior.glb?v=728bcc499d") };
+const early = { data: take("data/site.json?v=0d7f662c18"), model: take("models/exterior.glb?v=728bcc499d") };
 for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/${f}`);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- the script waits for a stylesheet: the words take their font when it is there -->
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=2ec32bf6df">
+<link rel="stylesheet" href="style.css?v=cd63cc6e8e">
 <script type="importmap">
 {"imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "walk": "./walk.js?v=18f3e305a8"
 }}
 </script>
 <!-- the modules app.js imports and what those import, asked for at once, not one after the other as each is found to be needed -->
+<link rel="modulepreload" href="./walk.js?v=18f3e305a8">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js">
@@ -123,6 +125,8 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
       <p class="chip glass pano-title" id="pano-title"></p>
       <button type="button" class="chip glass" id="render-toggle" aria-label="同じ視点のCG画像を開く">CG画像</button>
     </div>
+    <button type="button" class="chip glass go-on" id="go-left" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+    <button type="button" class="chip glass go-on" id="go-right" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
     <button type="button" class="keyplan glass" id="minimap" aria-label="間取りを開く" hidden>
       <span class="mm-frame">
         <img id="mm-img" alt="">
@@ -191,6 +195,6 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
   </section>
 </div>
 
-<script type="module" src="app.js?v=80cc0d7b74"></script>
+<script type="module" src="app.js?v=b315f71b76"></script>
 </body>
 </html>

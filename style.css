@@ -714,6 +714,11 @@ button.chip:hover { background: var(--solid); }
   pointer-events: none;
 }
 #render-toggle { margin-left: auto; }
+/* the way on to a place out of the picture, at the side it lies */
+.go-on { position: absolute; top: min(50% - var(--tap) / 2, 100% - var(--sab) - 2 * var(--gap) - 212px - var(--tap)); width: var(--tap); padding: 0; justify-content: center; animation: show 0.4s var(--ease) both; }
+.go-on[hidden] { display: none; }
+#go-left { left: var(--gap); }
+#go-right { right: var(--gap); }
 
 /* a panorama's key plan, by the thumb: where the camera stands and looks, and the way to the whole plan */
 .keyplan {

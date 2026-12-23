@@ -12,6 +12,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeWalk } from 'walk';
 
 // Every material is two-sided (Blender renders both sides) and models have faces turned away from where they are seen.
 // The lighting turns such a face round, the sun's shadow lookup does not: its offset along the normal (normalBias)
@@ -155,9 +156,10 @@ su.sunPosition.value.copy(sunDir);
 const pmrem = new THREE.PMREMGenerator(renderer);
 const skyScene = new THREE.Scene();
 skyScene.add(sky);
-const skyEnv = pmrem.fromScene(skyScene, 0, 1, 6000).texture;
+const skyLight = () => pmrem.fromScene(skyScene, 0, 1, 6000).texture;
+const roomLight = () => pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-scene.environment = skyEnv;
+scene.environment = skyLight();
 scene.environmentIntensity = 0.55;
 
 const sun = new THREE.DirectionalLight(0xfff1df, 3.2);
@@ -360,7 +362,7 @@ function nearPlan(f) {
 const ahead = new V3();
 function lowerNear(dt) {  // the sides the camera stands on go down, the others up; -> whether one is on its way
   const f = floors.get(state.mode);
-  if (!f?.cutaway || pano.view) return false;
+  if (!f?.cutaway || pano.view || way.to) return false;
   ahead.subVectors(camera.position, controls.target).normalize();
   const level = Math.hypot(ahead.x, ahead.z), { cut, low } = f.cutaway, step = reduceMotion ? WHOLE : dt * 7;
   let moving = false;
@@ -423,31 +425,6 @@ const stencils = [];
 const groups = new Map();  // group -> [nodes]; a node's userData.base marks it as the exterior part's
 const boxes = new Map();   // group -> Box3
 
-// The sky's soft shade (export_part.py "shade"): a number on every corner of a mesh, worked out at the export, here
-// multiplied into its vertex colours, so the light of every kind falls off towards a wall's foot or under a table.
-// Not on see-through meshes. A material used with the shade is a copy that reads vertex colours (shaded: one each)
-function shade(o, shaded) {
-  const geo = o.geometry, s = geo.getAttribute('_shade');
-  if (!s) return;
-  geo.deleteAttribute('_shade');
-  const mat = o.material;
-  if (mat.name === 'site section' || mat.transparent || mat.transmission > 0) return;
-  const own = geo.getAttribute('color');  // colours the material already reads from the mesh
-  const n = own?.itemSize === 4 ? 4 : 3;  // their fourth number, how see-through, stays as it is
-  const c = new Uint8Array(s.count * n);
-  for (let i = 0; i < s.count; i++) {
-    const k = s.getX(i) * 255;
-    c[n * i] = Math.round(own ? k * own.getX(i) : k);
-    c[n * i + 1] = Math.round(own ? k * own.getY(i) : k);
-    c[n * i + 2] = Math.round(own ? k * own.getZ(i) : k);
-    if (n === 4) c[n * i + 3] = Math.round(own.getW(i) * 255);
-  }
-  geo.setAttribute('color', new THREE.BufferAttribute(c, n, true));
-  if (mat.vertexColors) return;
-  if (!shaded.has(mat)) shaded.set(mat, Object.assign(mat.clone(), { vertexColors: true }));
-  o.material = shaded.get(mat);
-}
-
 // the walls round such an opening, down to the floor the stair starts from: the storey below is not shown, and one
 // would look past the stair at the empty page
 function wellWalls(root) {
@@ -481,7 +458,7 @@ function litMaterial(m, made) {
     return made.get(m);
   }
   if (!/^site (metal|mirror)/.test(m.name)) return null;
-  m.envMap = roomTex ??= pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  m.envMap = roomTex ??= roomLight();
   m.envMapIntensity = m.name === 'site mirror' ? 0.9 : 0.75;
   m.envMapRotation.set(0, 0.6, 0);
   // and nothing of the page's sun: its light is in the bake already, and on a flat lid its highlight is a white sheet
@@ -499,7 +476,7 @@ async function addModel(m, root) {
   scene.add(root);
   root.updateMatrixWorld(true);
   const mine = new Map();  // this model's nodes per group
-  const shaded = new Map(), wells = new Map(), made = new Map(), clear = new Map();
+  const wells = new Map(), made = new Map(), clear = new Map();
   const raised = !m.base && m.modes.map((x) => floors.get(x)).find((f) => f?.cutaway);  // the floor, when its walls are whole
   root.traverse((o) => {
     const g = o.userData.site_group;
@@ -524,7 +501,6 @@ async function addModel(m, root) {
       o.castShadow = o.receiveShadow = true;
       return;
     }
-    if (o.isMesh) shade(o, shaded);
     if (o.isMesh && o.material.name === 'site section') {
       o.material = sectionFill;
       o.castShadow = o.receiveShadow = true;
@@ -1505,26 +1481,61 @@ const panoScene = new THREE.Scene();
 const panoRoot = new THREE.Group();
 panoRoot.matrixAutoUpdate = false;
 panoScene.add(panoRoot);
-const pano = { view: null, ready: false, yaw: 0, pitch: 0, ahead: new V3(), job: 0 };
-const panoLoader = new THREE.TextureLoader();
+const pano = { view: null, set: null, ready: false, yaw: 0, pitch: 0, ahead: new V3() };  // set: its pictures (picturesOf)
 const HINT = touch ? '1本指で回転　2本指で移動・拡大' : 'ドラッグで回転　右ドラッグ／Shift＋ドラッグで移動　ホイールで拡大・縮小';
 const HINT_FLOOR = touch ? '●か部屋名をタップして室内へ　1本指で回転' : `●か部屋名をクリックして室内へ　${HINT}`;  // a phone has no room for more
 const floorHint = () => (marks.get(state.mode).some((k) => k.v) ? HINT_FLOOR : HINT);  // a proposal may have no camera yet
 const HINT_STACK = touch ? '階をタップして開く　1本指で回転' : '階をクリックして開く　ドラッグで回転';
 const HINT_PANO = touch ? '指でなぞって見回す　2本指で拡大・縮小' : 'ドラッグで見回す　ホイールで拡大・縮小';
+const HINT_WALK = touch ? '床の○か矢印をタップして移動　指でなぞって見回す' : `床の○か矢印をクリックして移動　${HINT_PANO}`;
 
-async function panoTex(url) {
-  const t = await panoLoader.loadAsync(url);
+async function panoTex(url, small) {  // decoded beside the page, not at its first drawing: one may be walking while it comes
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url.split('?')[0]}（${r.status}）`);
+  const t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' }));
+  t.flipY = false;  // a bitmap comes top down
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  if (touch && !small) Object.assign(t, { generateMipmaps: false, minFilter: THREE.LinearFilter });  // a phone shows it larger than it is
+  else t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  t.onUpdate = () => t.image.close();  // the graphics card has it now
+  t.needsUpdate = true;
+  renderer.initTexture(t);
   return t;
 }
-
-function panoPiece(tex, r, phi, dphi, theta, dtheta) {
+// a panorama's pictures, told to on as they come: the whole of it, small; its two halves, what a phone shows and what
+// lies on the rooms while one walks (walk.js); a computer's fine tiles
+function picturesOf(view) {
+  const p = view.pano, all = { cols: p.cols, rows: p.rows, tile: 't' };
+  const set = { view, parts: [], on: null, gone: false, failed: false };
+  const come = (tile, order, x, y, w, h) => panoTex(`${p.dir}/${tile}.webp?v=${p.v}`, !order).then((t) => {
+    if (set.gone) { t.dispose(); return; }
+    const part = { t, order, x, y, w, h };  // x, y, w, h: shares of the whole, from its upper left corner
+    set.parts.push(part);
+    set.on?.(part);
+  });
+  const level = (lv, order) => Promise.all(Array.from({ length: lv.cols * lv.rows }, (_, i) => {
+    const col = i % lv.cols, row = Math.floor(i / lv.cols);
+    return come(`${lv.tile}${row}${col}`, order, col / lv.cols, row / lv.rows, 1 / lv.cols, 1 / lv.rows).catch((e) => console.warn('pano tile', e));
+  }));
+  let halves = null, fine = null;
+  set.halves = () => (halves ??= level(p.phone ?? all, 1));
+  set.fine = () => (fine ??= touch || !p.phone ? set.halves() : level(all, 2));  // as sharp as it gets here
+  set.first = come('p', 0, 0, 0, 1, 1);
+  set.first.catch(() => { set.failed = true; });
+  set.drop = () => {
+    set.gone = true;
+    set.parts.forEach(({ t }) => t.dispose());
+  };
+  return set;
+}
+function panoPiece({ t, order, x, y, w, h }) {
   // seen from inside and mirrored, so the picture reads as Blender rendered it (the middle column looks ahead)
-  const g = new THREE.SphereGeometry(r, Math.max(8, Math.round(96 * dphi / (2 * Math.PI))),
-    Math.max(6, Math.round(48 * dtheta / Math.PI)), phi, dphi, theta, dtheta).scale(-1, 1, 1);
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, depthTest: false, depthWrite: false }));
+  const g = new THREE.SphereGeometry(order ? 10 : 11, Math.max(8, Math.round(96 * w)), Math.max(6, Math.round(48 * h)),
+    x * 2 * Math.PI, w * 2 * Math.PI, y * Math.PI, h * Math.PI).scale(-1, 1, 1);
+  const uv = g.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));  // the picture lies top down (panoTex)
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, toneMapped: false, depthTest: false, depthWrite: false }));
+  m.renderOrder = order;
   panoRoot.add(m);
   return m;
 }
@@ -1537,9 +1548,9 @@ function aimPano() {
   state.dirty = true;
 }
 
-function openPano(view, kind) {
-  const p = view.pano;
+function openPano(view, kind, set = picturesOf(view)) {  // set: its pictures, when one comes on foot and has them already
   pano.view = view;
+  pano.set = set;
   controls.enabled = false;
   overlay.visible = false;
   // the panorama's middle column is the camera's view direction, its top the camera's up
@@ -1552,32 +1563,27 @@ function openPano(view, kind) {
   camera.position.copy(V(view.pos));
   aimPano();
   hint(HINT_PANO);
-  const url = (n) => `${p.dir}/${n}.webp?v=${p.v}`;
-  const lv = touch && p.phone ? p.phone : { cols: p.cols, rows: p.rows, tile: 't' };
-  const job = ++pano.job;  // images still on their way from an earlier visit are dropped
-  panoTex(url('p')).then((t) => {
-    if (pano.job !== job) { t.dispose(); return; }
-    panoPiece(t, 11, 0, 2 * Math.PI, 0, Math.PI);
+  set.parts.forEach(panoPiece);
+  pano.ready = set.parts.some((x) => !x.order);
+  set.on = (part) => {
+    const piece = panoPiece(part);
+    if (!part.order) return;
+    piece.material.transparent = true;  // the sharp picture comes up out of the preview
+    piece.material.opacity = 0;
+    animate(280, (k) => { piece.material.opacity = k; });
+  };
+  set.first.then(() => {
+    if (pano.set !== set) return;
     pano.ready = true;
     draw();
     release(kind, kind === 'dive' ? pressedAt : null);  // the view held since the camera was picked gives way to the panorama
-
-    for (let row = 0; row < lv.rows; row++) {
-      for (let col = 0; col < lv.cols; col++) {
-        panoTex(url(`${lv.tile}${row}${col}`)).then((s) => {
-          if (pano.job !== job) { s.dispose(); return; }
-          const piece = panoPiece(s, 10, (col / lv.cols) * 2 * Math.PI, (2 * Math.PI) / lv.cols, (row / lv.rows) * Math.PI, Math.PI / lv.rows);
-          piece.renderOrder = 1;
-          piece.material.transparent = true;  // the sharp picture comes up out of the preview
-          piece.material.opacity = 0;
-          animate(280, (k) => { piece.material.opacity = k; });
-        }).catch((e) => console.warn('pano tile', e));
-      }
-    }
+    set.fine().then(() => { if (pano.set === set) needModel(state.mode); });  // picked on another floor's plan: to walk on, and for the way back
+    animate(1, () => {}, () => { if (pano.set === set) lookRound(); }, kind === 'cut' ? 0 : 350);
   }).catch((e) => {
     console.warn('pano', e);
+    if (pano.set !== set) return;
     release();
-    if (pano.job === job) panoBack();  // no panorama to show: back to the view it was opened from
+    panoBack();  // no panorama to show: back to the view it was opened from
   });
 }
 
@@ -1585,14 +1591,197 @@ function closePano() {
   if (!pano.view) return;
   pano.view = null;
   pano.ready = false;
-  pano.job++;
   controls.enabled = true;
+  clearRings();
   for (const m of [...panoRoot.children]) {
-    m.material.map.dispose();
     m.material.dispose();
     m.geometry.dispose();
     panoRoot.remove(m);
   }
+  pano.set.drop();
+  pano.set = null;
+}
+
+// ---- on foot (walk.js). A mark on the opened floor leads down into its room; from a panorama one walks on to the
+// others in sight, whose places lie on the floor as rings, and turns to their view on the way: a delivery camera stands
+// in a corner and looks into the room. It takes a floor's own model with its walls whole (cutaway); without one a
+// panorama opens as a picture does
+const way = { walk: null, warm: null,
+  to: null, job: null, lay: null, undo: null,  // while on the way: the pictures of the place one goes to, the motion, what draws it, what ends it early
+  rings: [], hot: null, told: false, aside: { left: null, right: null } };  // aside: the nearest place out of the picture on either side
+const walkable = () => { const f = floors.get(state.mode); return f?.cutaway && ready(f.name) ? f : null; };
+function walker(f) {
+  way.walk ??= makeWalk({ renderer, camera, touch });
+  way.walk.on(own(f.name).root, f.elev + cutOf(f));
+  way.warm ??= way.walk.ready();
+  return way.walk;
+}
+const lensOf = (v) => THREE.MathUtils.radToDeg(2 * Math.atan(Math.max(v.th, v.tw / (W / H))));  // applyProjection's, of a delivery frame
+const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));  // the short way round
+function give(i, part, set = null) {  // a picture for eye i of the walk; set: it comes up while one is on the way to it
+  const name = !part.order ? 'all' : part.order > 1 ? null : part.x < 0.5 ? 'left' : 'right';
+  if (!name) return;
+  if (!set) way.walk.picture(i, name, part.t, 1);
+  else animate(200, (k) => { if (way.to === set) way.walk.picture(i, name, part.t, k); });
+}
+function lookRound() {  // the places one can walk on to, of those this one sees
+  clearRings();
+  const f = pano.ready && !way.to && walkable();
+  if (!f) return;
+  const others = viewsFor(f.name).filter((v) => pano.view.next?.includes(v.name));  // build.py
+  if (!others.length) return;
+  const w = walker(f);
+  w.stand(0, pano.view);
+  const seen = w.sees(others.map((v) => V(v.pos)));
+  way.rings = others.filter((_, i) => seen[i]).map((v) => Object.assign(w.ring(new V3(v.pos[0], v.floor + 0.01, v.pos[2])), { userData: { view: v } }));
+  if (!way.rings.length) return;
+  panoScene.add(...way.rings);
+  pano.set.halves();
+  hint(HINT_WALK, !way.told);  // said once
+  way.told = true;
+  const list = way.rings;
+  animate(300, (k) => { for (const r of list) r.material.uniforms.on.value = k; });
+}
+function clearRings() {
+  setRing(null);
+  for (const r of way.rings) {
+    panoScene.remove(r);
+    r.material.dispose();
+  }
+  way.rings = [];
+  pointOut();
+}
+function setRing(r) {  // the ring under the pointer
+  if (way.hot === r) return;
+  if (way.hot) way.hot.material.uniforms.hot.value = 0;
+  if (r) r.material.uniforms.hot.value = 1;
+  way.hot = r;
+  canvas.style.cursor = r ? 'pointer' : '';
+  state.dirty = true;
+}
+function ringAt(e) {
+  const box = stage.getBoundingClientRect(), list = way.rings.filter((r) => at3.copy(r.position).project(camera).z < 1);
+  return nearest(list.map((r) => [onScreen(r), r]), e.clientX - box.left, e.clientY - box.top, touch ? 48 : 36);
+}
+function pointOut() {  // a ring out of the picture: an arrow at that side leads there
+  const best = { left: Infinity, right: Infinity }, aside = { left: null, right: null };
+  for (const r of way.to ? [] : way.rings) {
+    const { x, z } = at3.copy(r.position).applyMatrix4(camera.matrixWorldInverse), yaw = Math.abs(Math.atan2(x, -z)), side = x < 0 ? 'left' : 'right';
+    at3.applyMatrix4(camera.projectionMatrix);
+    if ((z < 0 && Math.max(Math.abs(at3.x), Math.abs(at3.y)) < 0.95) || yaw > best[side]) continue;
+    best[side] = yaw;
+    aside[side] = r.userData.view;
+  }
+  for (const side of ['left', 'right']) {
+    if (way.aside[side] === aside[side]) continue;
+    way.aside[side] = aside[side];
+    $(`go-${side}`).hidden = !aside[side];
+    $(`go-${side}`).setAttribute('aria-label', `${aside[side]?.label}へ移動`);
+  }
+}
+for (const side of ['left', 'right']) $(`go-${side}`).addEventListener('click', () => walkTo(way.aside[side]));
+async function walkTo(view) {
+  const f = walkable(), from = pano.set;
+  if (!f || way.to) return;
+  if (reduceMotion) { goTo(view); return; }
+  const to = way.to = picturesOf(view), w = walker(f);
+  to.halves();
+  way.undo = () => {};
+  await Promise.race([from.halves(), new Promise((ok) => setTimeout(ok, 500))]);  // without them it would set off blurred
+  if (way.to !== to) return;
+  freeFrame();
+  w.blind(0);
+  w.blind(1);
+  from.parts.forEach((x) => give(0, x));
+  w.stand(1, view);
+  to.parts.forEach((x) => give(1, x, to));
+  to.on = (x) => give(1, x, to);
+  const a = camera.position.clone(), b = V(view.pos), d = camera.getWorldDirection(new V3()), e1 = V(view.fwd).normalize();
+  const y0 = Math.atan2(d.x, d.z), turn = around(Math.atan2(e1.x, e1.z) - y0), p0 = Math.asin(d.y), p1 = Math.asin(e1.y);
+  const f0 = state.fov, f1 = lensOf(view);
+  let k = 0;
+  way.lay = () => w.draw(k);
+  way.undo = () => {
+    camera.position.copy(a);
+    state.fov = f0;
+    aimPano();
+  };
+  way.job = animate(560 + 170 * a.distanceTo(b) + 260 * Math.abs(turn), (t) => {
+    k = easeIO(t);
+    const e = THREE.MathUtils.smootherstep(t, 0.12, 0.98), y = y0 + turn * e, p = lerp(p0, p1, e);
+    camera.position.lerpVectors(a, b, k);
+    camera.lookAt(d.set(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)).add(camera.position));
+    state.fov = lerp(f0, f1, e);
+  }, () => arrive(to, f1));
+}
+function diveTo(view) {  // from the opened floor over the room, turning to its view, and straight down through the open ceiling
+  const f = walkable(), w = walker(f), to = way.to = picturesOf(view);
+  to.halves();
+  w.blind(0);
+  w.stand(0, view);
+  to.on = (x) => give(0, x, to);
+  stop(camAnim);
+  controls.enabled = false;
+  labelsEl.classList.add('quiet');
+  $('hint').classList.add('gone');
+  // it goes round what it looks at, which moves from the middle of the floor into the room: that stays in the picture
+  const b = V(view.pos), before = [1.7, 1.2, 0.8, 0.5].map((d) => b.clone().addScaledVector(V(view.fwd).normalize(), d)), seen = w.sees(before);
+  const at = controls.target, at0 = at.clone(), at1 = before.find((_, i) => seen[i]) ?? before[3], eye0 = camera.position.clone();
+  const s0 = new THREE.Spherical().setFromVector3(eye0.clone().sub(at0)), s1 = new THREE.Spherical().setFromVector3(b.clone().addScaledVector(UP, 3.8).sub(at1)), s = new THREE.Spherical();
+  const f0 = state.fov, f1 = lensOf(view), wide0 = s0.radius * Math.tan(rad(f0 / 2)), wide1 = s1.radius * Math.tan(rad(f1 / 2));
+  const turn = around(s1.theta - s0.theta), free = safe(), fade = overlay.material.uniforms.fade, u0 = fade.value, soft = THREE.MathUtils.smoothstep;
+  let t = 0;
+  way.lay = () => w.draw(0, soft(t, 0.42, 0.78));
+  way.undo = () => {
+    camera.position.copy(eye0);
+    at.copy(at0);
+    camera.lookAt(at);
+    Object.assign(state, { fov: f0, free: null });
+    fade.value = u0;
+    camAnim = null;
+    controls.enabled = true;
+    labelsEl.classList.remove('quiet');
+  };
+  camAnim = way.job = animate(1600, (x) => {
+    t = x;
+    const over = easeIO(Math.min(1, t / 0.62)), down = easeIO(Math.max(0, (t - 0.42) / 0.58));
+    state.fov = Math.exp(lerp(Math.log(f0), Math.log(f1), soft(t, 0.25, 1)));
+    at.lerpVectors(at0, at1, easeIO(Math.min(1, t / 0.45)));
+    s.set(wide0 * (wide1 / wide0) ** over / Math.tan(rad(state.fov / 2)), lerp(s0.phi, s1.phi, over), s0.theta + turn * over);
+    camera.position.setFromSpherical(s).add(at).lerp(b, down);
+    camera.lookAt(at);
+    state.free = between(free, { l: 0, r: 0, t: 0, b: 0 }, soft(t, 0.3, 0.9));
+    fade.value = u0 * Math.max(0, 1 - 3 * t);
+  }, () => arrive(to, f1));
+}
+function arrive(to, fov) {  // the panorama takes over from its picture on the walls
+  const walked = !!pano.view;
+  if (!to.failed && way.walk.got(walked ? 1 : 0) < 1) {  // it is still on its way
+    way.job = animate(40, () => {}, () => arrive(to, fov));
+    if (!walked) camAnim = way.job;
+    return;
+  }
+  if (to.failed) { goTo(to.view); return; }  // which says so
+  Object.assign(way, { to: null, job: null, lay: null, undo: null });
+  if (walked) way.walk.arrive();
+  else {
+    state.free = null;
+    overlay.material.uniforms.fade.value = 1;
+  }
+  goTo(to.view, 'cut', null, to);
+  freeFrame();
+  state.fov = fov;
+  applyProjection();
+}
+function endWay() {  // something else was asked for on the way: back to where it began, the picture of now held over it; -> whether
+  if (!way.to) return false;
+  const { to, job, undo } = way;
+  if (!reduceMotion) hold();
+  Object.assign(way, { to: null, job: null, lay: null, undo: null });
+  stop(job);
+  to.drop();
+  undo();
+  return !reduceMotion;
 }
 
 function freeFrame() {  // turning or zooming leaves the delivery frame (and its lens shift), keeping its height
@@ -1632,7 +1821,7 @@ canvas.addEventListener('pointermove', (e) => {
       setHot(k, !press0);
       canvas.style.cursor = k ? 'pointer' : '';
     }
-  }
+  } else if (pano.view && e.pointerType === 'mouse' && !press0) setRing(way.to ? null : ringAt(e));
   const p = pano.view && pointers.get(e.pointerId);
   if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y;
@@ -1654,18 +1843,36 @@ canvas.addEventListener('pointerup', (e) => {
   } else if (marksOn() && isPress(e)) {
     const k = markAt(e);
     if (k) enterMark(k);
+  } else if (pano.view && !way.to && isPress(e)) {
+    const r = ringAt(e);
+    if (r) walkTo(r.userData.view);
   }
   setHot(null);
   if (e.isPrimary) press0 = null;
 });
 canvas.addEventListener('pointercancel', (e) => { lift(e); setHot(null); press0 = null; });
-canvas.addEventListener('pointerleave', () => { if (state.mode === STACK) setHover(null); else setHot(null); });
+canvas.addEventListener('pointerleave', () => {
+  if (state.mode === STACK) setHover(null);
+  else setHot(null);
+  setRing(null);
+});
 canvas.addEventListener('wheel', (e) => {
   if (!pano.view) return;
   e.preventDefault();
   freeFrame();
   zoomPano(state.fov * Math.exp(e.deltaY * 0.0012));
 }, { passive: false });
+// the graphics card's memory was taken away (a phone's page in the background) and is given back
+canvas.addEventListener('webglcontextrestored', () => {
+  const room = roomTex;
+  scene.environment = skyLight();
+  roomTex &&= roomLight();
+  scene.traverse((o) => { if (room && o.material?.envMap === room) o.material.envMap = roomTex; });
+  renderer.shadowMap.needsUpdate = true;
+  way.walk?.rest();
+  if (pano.view) goTo(pano.view, 'cut');  // its pictures were on the card only (panoTex)
+  state.dirty = true;
+});
 // iOS Safari zooms the whole page on a pinch over the controls; the view's own pinch comes by pointers and stays
 for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, (e) => e.preventDefault());
 
@@ -1677,7 +1884,7 @@ function pickSheet(e) {
 }
 
 // ---- the marks on a floor: what a press means, what is pointed at, the way in
-const marksOn = () => floors.has(state.mode) && !pano.view && !swap.to;
+const marksOn = () => floors.has(state.mode) && !pano.view && !swap.to && !way.to;
 const NAME_UNDER = 9;  // px from a mark's middle down to its name (style.css .pin .name)
 const at3 = new V3();
 function onScreen(o) {  // where a label stands, px from the stage's corner
@@ -1733,6 +1940,7 @@ function enterMark(k) {
   if (!marksOn()) return;  // its floor is giving way to another
   setHot(null);
   if (!k.v.pano) { openRender(k.v); return; }
+  if (k.v.next && walkable() && rise.k === 1 && !reduceMotion) { diveTo(k.v); return; }
   pressedAt = onScreen(k.o);
   const ring = $('ring');  // stays at the mark until its panorama is there
   ring.style.left = `${pressedAt[0]}px`;
@@ -1742,8 +1950,8 @@ function enterMark(k) {
 }
 
 function draw() {
-  if (pano.ready) renderer.render(panoScene, camera);
-  else if (pano.view) renderer.clear();  // the panorama is on its way (the last view is held over it)
+  if (pano.ready && !way.lay) renderer.render(panoScene, camera);
+  else if (pano.view) renderer.clear();  // the panorama is on its way (the last view is held over it), or one walks
   else if (state.mode === STACK) renderer.render(stackScene, camera);
   else {
     if (mapOn()) {  // the map first, the scene over it
@@ -1758,11 +1966,13 @@ function draw() {
       renderer.autoClear = true;
     }
   }
+  way.lay?.();
 }
 
-// ---- motion. Nothing flies through the building: views of one place turn about it (3D / Top: the plan tilts up into
-// the floor and back); from floor to floor the building moves, not the camera (goFloor); the stack moves its sheets;
-// other changes dissolve, the old frame leaving the way the new place lies (in, out, up a storey, down a storey)
+// ---- motion. Views of one place turn about it (3D / Top: the plan tilts up into the floor and back); from floor to
+// floor the building moves, not the camera (goFloor); the stack moves its sheets; into a room and from room to room one
+// goes on foot (diveTo, walkTo). Nothing else flies through the building: other changes dissolve, the old frame leaving
+// the way the new place lies (in, out, up a storey, down a storey)
 const anims = new Set();
 function animate(ms, step, done, delay = 0) {
   const a = { t0: performance.now() + delay, ms: reduceMotion ? 0 : ms, step, done };
@@ -1853,13 +2063,14 @@ function release(kind = 'plain', from = null) {  // from: the point of the scree
   }));
 }
 
-function goTo(view, kind = 'plain', mode = null) {
+function goTo(view, kind = 'plain', mode = null, set = undefined) {
+  const held = endWay();
   finishSwap();
   mode ??= state.mode;
   const was = state.view;
-  const morph = kind === 'morph' && mode === state.mode && !pano.view && was && was.kind && view.kind && !reduceMotion;
+  const morph = kind === 'morph' && !held && mode === state.mode && !pano.view && was && was.kind && view.kind && !reduceMotion;
   const fadeOn = state.ready && !reduceMotion && !morph && kind !== 'cut';
-  if (fadeOn) hold();  // the frame as it is, before anything changes
+  if (fadeOn && !held) hold();  // the frame as it is, before anything changes
   setHot(null);
   state.mode = mode;
   state.view = view;
@@ -1869,6 +2080,7 @@ function goTo(view, kind = 'plain', mode = null) {
   if (view.pano) setSheet('peek');
   $('render-view').hidden = true;
   closePano();
+  if (!view.pano) way.walk?.rest();
   if (!morph) settleRise();
   if (view.kind) {
     state.frame = null;
@@ -1895,7 +2107,7 @@ function goTo(view, kind = 'plain', mode = null) {
   }
   applyProjection();
   show();
-  if (view.pano) openPano(view, kind);  // released when its preview is in
+  if (view.pano) openPano(view, kind, set);  // released when its preview is in
   else if (fadeOn) {
     const from = kind === 'leave' && (marks.get(mode)?.find((k) => k.v?.id === was.id)
       ?? marks.get(mode)?.find((k) => k.v && k.v.room === was.room));
@@ -1957,6 +2169,7 @@ function goFloor(name, at = {}) {  // at.once: no motion between the floors (the
     standUp();
     return;
   }
+  if (endWay()) release();
   if (camAnim) { const c = camAnim; stop(c); c.step(1); c.done?.(); }  // it turns to a place on the floor being left
   flatOf(f);
   swap.jobs.forEach(stop);
@@ -2106,12 +2319,14 @@ function resetSheets(fade = 1) {
 
 function toStack() {
   if (state.busy || rise.closing || state.mode === STACK) return;
+  const held = endWay();
   finishSwap();
   setSheet('peek');
   setHot(null);
   const from = state.mode;
   const f = floors.get(from);
   if (stands(f) && !pano.view && rise.k > 0 && !reduceMotion) {  // its model lies down into the plan first
+    if (held) release();
     lieDown(() => { rise.closing = false; toStack(); });
     rise.closing = true;  // another place picked meanwhile takes over (settleRise, lieDown)
     return;
@@ -2119,8 +2334,9 @@ function toStack() {
   const s = f && !pano.view ? sheets.get(storeyOf(from)) : null;
   const camF = camera.clone();
   camF.updateMatrixWorld();
-  hold();
+  if (!held) hold();
   closePano();
+  way.walk?.rest();
   $('render-view').hidden = true;
   state.mode = STACK;
   state.view = viewsFor(STACK)[0];
@@ -2365,6 +2581,9 @@ function startModel(m) {
       root.visible = true;
       show();
       standUp();
+      const f = walkable();
+      if (f && viewsFor(f.name).some((v) => v.next)) walker(f);  // its shaders, before the first step
+      if (pano.view) lookRound();
     })
     .catch((e) => {
       m.failed = true;
@@ -2392,6 +2611,7 @@ function dropModel(m) {
     for (let i = nodes.length - 1; i >= 0; i--) if (mine.has(nodes[i])) nodes.splice(i, 1);
   }
   scene.remove(m.root);
+  way.walk?.off(m.root);
   free(m.root);
   m.root = null;
   m.ready = false;
@@ -3061,7 +3281,7 @@ state.ready = true;
 renderUi();
 document.fonts?.ready.then(() => renderUi());  // the sliding marks measure the buttons in their own font
 if (new URLSearchParams(location.search).has('debug')) {  // for checking against the renders, not used by the page
-  window.viewer = { THREE, scene, stackScene, renderer, composer, camera, controls, state, wb, gtao, pano, models, sheets,
+  window.viewer = { way, walkTo, diveTo, lookRound, THREE, scene, stackScene, renderer, composer, camera, controls, state, wb, gtao, pano, models, sheets,
     setMode, goTo, viewsFor, draw, setBlend, toStack, enterFloor, goFloor, setSheet, marks, rise,
     still: () => !anims.size && !swap.to && !near.moving && (!stands(floors.get(state.mode)) || rise.k === 1),
     capture: () => { draw(); return new Promise((ok) => renderer.domElement.toBlob(ok, 'image/png')); } };
@@ -3157,6 +3377,7 @@ renderer.setAnimationLoop((now) => {
     applyProjection();
     if (state.mode === STACK && moving) renderer.shadowMap.needsUpdate = true;
     draw();
+    if (pano.view) pointOut();
     labelRenderer.render(state.mode === STACK ? stackScene : labelScene, camera);
     turnNames();
     clearTimeout(settle);

@@ -2003,8 +2003,8 @@
  "models": [
   {
    "file": "models/exterior.glb",
-   "bytes": 7336912,
-   "v": "ddfc57376e",
+   "bytes": 2289504,
+   "v": "728bcc499d",
    "modes": [
     "1F",
     "2F",
@@ -2024,8 +2024,8 @@
   },
   {
    "file": "models/1F.glb",
-   "bytes": 4126068,
-   "v": "fd2052b7af",
+   "bytes": 3617100,
+   "v": "c18566948b",
    "modes": [
     "1F"
    ],
@@ -2033,8 +2033,8 @@
   },
   {
    "file": "models/2F.glb",
-   "bytes": 7214944,
-   "v": "b2cc2fb634",
+   "bytes": 6166096,
+   "v": "ab6bbaa527",
    "modes": [
     "2F"
    ],
@@ -2042,8 +2042,8 @@
   },
   {
    "file": "models/3F.glb",
-   "bytes": 6510988,
-   "v": "ed10927dfb",
+   "bytes": 5575332,
+   "v": "f8d4d09cbd",
    "modes": [
     "3F"
    ],
@@ -2051,8 +2051,8 @@
   },
   {
    "file": "models/4F.glb",
-   "bytes": 6644432,
-   "v": "8857ff41dc",
+   "bytes": 5683564,
+   "v": "ef2660e84a",
    "modes": [
     "4F"
    ],
@@ -2060,8 +2060,8 @@
   },
   {
    "file": "models/5F.glb",
-   "bytes": 6023308,
-   "v": "3b06bb02f5",
+   "bytes": 5249212,
+   "v": "c912283951",
    "modes": [
     "5F"
    ],
@@ -2069,8 +2069,8 @@
   },
   {
    "file": "models/2F@A.glb",
-   "bytes": 7305180,
-   "v": "5cd18d3a51",
+   "bytes": 6234656,
+   "v": "a249ec90cf",
    "modes": [
     "2F@A"
    ],
@@ -2078,8 +2078,8 @@
   },
   {
    "file": "models/2F@B.glb",
-   "bytes": 7441788,
-   "v": "9314842a99",
+   "bytes": 6346400,
+   "v": "52c991e383",
    "modes": [
     "2F@B"
    ],

@@ -7,16 +7,59 @@
 <meta name="robots" content="noindex, nofollow">
 <title>3D ビューア</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%2320264f' stroke-width='2'%3E%3Cpath d='M6 24l10 4 10-4M6 18l10 4 10-4M6 12l10 4 10-4-10-4z'/%3E%3C/g%3E%3C/svg%3E">
+<!-- the data, the first model (build.py names it) and what unpacks it, asked for before anything else, and by a script:
+     Safari fetches a preloaded file a second time when a script asks for it -->
+<script>
+const take = (url) => {  // a file read as it comes: got, its bytes so far, told to on; whole, all of it
+  const file = { got: 0, on: null };
+  file.whole = fetch(url).then(async (r) => {
+    if (!r.ok) throw new Error(`${url.split('?')[0]}（${r.status}）`);
+    const parts = [];
+    for (const body = r.body.getReader(); ;) {
+      const { done, value } = await body.read();
+      if (done) return new Blob(parts);
+      parts.push(value);
+      file.got += value.length;
+      file.on?.(file.got);
+    }
+  });
+  return file;
+};
+const early = { data: take("data/site.json?v=91a0ffa819"), model: take("models/exterior.glb?v=728bcc499d") };
+for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/${f}`);
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300;400;500;600&display=swap">
+<!-- the script waits for a stylesheet: the words take their font when it is there -->
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="style.css?v=2ec32bf6df">
 <script type="importmap">
 {"imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 }}
 </script>
+<!-- the modules app.js imports and what those import, asked for at once, not one after the other as each is found to be needed -->
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/renderers/CSS2DRenderer.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/objects/Sky.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/GTAOPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/Pass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/MaskPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/CopyShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/GTAOShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/PoissonDenoiseShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/OutputShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/math/SimplexNoise.js">
 </head>
 <body>
 <div class="app booting" id="app" data-mode="exterior" data-sheet="peek">
@@ -148,6 +191,6 @@
   </section>
 </div>
 
-<script type="module" src="app.js?v=4e0d3794ca"></script>
+<script type="module" src="app.js?v=80cc0d7b74"></script>
 </body>
 </html>

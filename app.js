@@ -12,7 +12,6 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Every material is two-sided (Blender renders both sides) and models have faces turned away from where they are seen.
 // The lighting turns such a face round, the sun's shadow lookup does not: its offset along the normal (normalBias)
@@ -37,7 +36,6 @@ const PLAN_DIR = new V3(0.55, 1.05, 0.8).normalize();  // the plugin's oblique p
 const EXT_DIR = new V3(-0.62, 0.45, -0.64).normalize();  // the whole building: from the drawing's upper left, above the street
 const TOP_DIR = new V3(0, 1, 0.0001).normalize();  // plan-up at the top of the screen
 const STACK_DIR = new V3(0.55, 0.6, 0.8).normalize();  // the stack: as the floor's oblique view, lower, to see the gaps
-const SUN = new V3(-0.5, 0.75, 0.45).normalize();  // when the data has no sun
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touch = matchMedia('(pointer: coarse)').matches;
 const stage = $('app');
@@ -54,9 +52,7 @@ function fail(msg) {
 
 let data;
 try {
-  const r = await fetch('data/site.json', { cache: 'no-cache' });  // models and scripts carry stamps; this one is asked each time
-  if (!r.ok) throw new Error(`data/site.json（${r.status}）`);
-  data = await r.json();
+  data = JSON.parse(await (await early.data.whole).text());  // early, take: index.html
 } catch (e) {
   fail(`読み込めませんでした：${e.message}。ページを再読み込みしてください。`);
   throw e;
@@ -144,7 +140,8 @@ const labelScene = new THREE.Scene();  // the labels alone: their renderer walks
 
 const css = getComputedStyle(document.documentElement);
 const scene = new THREE.Scene();
-const sunDir = data.sun ? V(data.sun).normalize() : SUN;
+scene.matrixAutoUpdate = false;  // it stands still; updating itself, it would work out every matrix under it at every frame
+const sunDir = V(data.sun).normalize();
 
 // sky: not drawn, only its light, through PMREM, for every view
 const sky = new Sky();
@@ -321,7 +318,12 @@ function lowered(mat, f) {  // f: the floor whose own model it belongs to; null:
     Object.assign(s.uniforms, { nearH: near.h, nearK: near.k, nearElev: elev, nearLow: low, nearOn: near.on, nearPlan: near.plan, nearAt: near.at });
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vNear;${f ? '\nattribute float side;\nvarying float vSide;' : ''}`)
-      .replace('#include <project_vertex>', `#include <project_vertex>\nvNear = (modelMatrix * vec4(transformed, 1.0)).xyz;${f ? '\nvSide = side;' : ''}`);
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        vec4 nearWorld = vec4(transformed, 1.0);
+        #ifdef USE_INSTANCING
+          nearWorld = instanceMatrix * nearWorld;
+        #endif
+        vNear = (modelMatrix * nearWorld).xyz;${f ? '\nvSide = side;' : ''}`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${LOWERED}\n${f ? 'varying float vSide;' : 'uniform float nearOn; uniform sampler2D nearPlan; uniform vec4 nearAt;'}`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${f ? LOWERED_OWN : LOWERED_SKIN}`);
@@ -383,15 +385,21 @@ function lowerNear(dt) {  // the sides the camera stands on go down, the others 
 // a page have, and it reloads the page
 const ONE_FLOOR = touch;
 const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
+draco.preload();  // on its way with the first model, not after it
 const loader = new GLTFLoader().setDRACOLoader(draco);
 // a part of the group "landmark" (a far-off tower to tell the way by) is seen in the exterior only, out beyond the
 // map: fetched after the first frame, left out of the building's box, casting no shadow
 const LANDMARK = 'landmark';
+const ROOMS = 'rooms';  // what is seen of the furnished floors from outside (few.py)
 const models = data.models.map((m) => ({ ...m, base: m.modes.includes(EXTERIOR), root: null, ready: false, job: null, got: 0, failed: false }));
 const own = (mode) => models.find((m) => !m.base && m.modes.includes(mode));  // a floor's own model
 const ready = (mode) => !!own(mode)?.ready;
-const fetchModel = (m, onBytes) => new Promise((ok, no) => loader.load(`${m.file}?v=${m.v}`, (g) => ok(g.scene),
-  (e) => onBytes(e.loaded), (err) => no(new Error(`${m.file}：${err?.message ?? err}`))));
+const fetchModel = async (m, onBytes) => {
+  const file = m === models.find((x) => x.base) ? early.model : take(`${m.file}?v=${m.v}`);
+  file.on = onBytes;
+  onBytes(file.got);
+  return (await loader.parseAsync(await (await file.whole).arrayBuffer(), '')).scene;
+};
 
 // section caps of what is clipped in the browser (the exterior part's solids marked cap: the white models' walls and
 // columns): back faces count up and front faces down in the stencil, without the depth test, so the count is odd
@@ -491,7 +499,7 @@ async function addModel(m, root) {
   scene.add(root);
   root.updateMatrixWorld(true);
   const mine = new Map();  // this model's nodes per group
-  const shaded = new Map(), wells = new Map(), made = new Map();
+  const shaded = new Map(), wells = new Map(), made = new Map(), clear = new Map();
   const raised = !m.base && m.modes.map((x) => floors.get(x)).find((f) => f?.cutaway);  // the floor, when its walls are whole
   root.traverse((o) => {
     const g = o.userData.site_group;
@@ -523,12 +531,17 @@ async function addModel(m, root) {
     } else if (o.isMesh) {
       const mat = o.material;
       if (mat.transmission > 0) {  // three.js' refraction greys glass out; clear glass reads better as thin and see-through
-        o.material = mat.clone();
-        Object.assign(o.material, { transmission: 0, transparent: true, opacity: 0.16, depthWrite: false, metalness: 0,
-          roughness: Math.min(mat.roughness, 0.08) });
+        if (!clear.has(mat)) {
+          clear.set(mat, Object.assign(mat.clone(), { transmission: 0, transparent: true, opacity: 0.16, depthWrite: false, metalness: 0,
+            roughness: Math.min(mat.roughness, 0.08) }));
+        }
+        o.material = clear.get(mat);
       }
       // a mirror has nothing but an even sky to reflect and reads as a white board: tinted, it reads as glass
       else if (!mat.map && mat.metalness > 0.98 && mat.roughness <= 0.02) mat.color.set(0x8fa9b8);
+      // two-sided and see-through, three.js draws a mesh twice and looks its shader up again each time; so thin and clear,
+      // once looks the same
+      if (o.material.transparent) o.material.forceSinglePass = true;
       if (m.base) clipMaterial(o.material);  // a floor's own model comes cut
       let n = o;
       while (n && !n.userData.site_group) n = n.parent;
@@ -538,6 +551,13 @@ async function addModel(m, root) {
     }
   });
   if (walls) walls.castShadow = false;
+  // see-through things are drawn in the order of their distance, told by their middles: the windows' panes and screens,
+  // each one mesh for the whole building, share theirs and keep the order the file has them in (few.py outermost_last)
+  root.traverse((o) => {
+    if (o.userData.site_group !== ROOMS) return;
+    const round = new THREE.Box3().setFromObject(o).getBoundingSphere(new THREE.Sphere());
+    o.traverse((x) => { if (x.isMesh && x.material.transparent) x.geometry.boundingSphere = round; });
+  });
   if (raised) {
     root.traverse((o) => {
       if (!o.isMesh || !o.geometry.getAttribute('side')) return;
@@ -548,11 +568,14 @@ async function addModel(m, root) {
       lowered(o.material, raised);
     });
   }
-  batch(root);
   for (const n of mine.get(EXTERIOR) || []) n.userData.box = new THREE.Box3().setFromObject(n);  // see show()
   for (const [g, nodes] of mine) {
     const b = boxes.get(g) || new THREE.Box3();
-    nodes.forEach((n) => { if (!n.userData.site_below) b.expandByObject(n); });
+    for (const n of nodes) {
+      if (!n.userData.site_below) b.expandByObject(n);
+      // the furnished floors as they were before what nobody sees of them from outside was left out (export_part.py)
+      for (const [f, [x0, y0, z0, x1, y1, z1]] of Object.entries(n.userData.site_boxes || {})) boxes.set(f, new THREE.Box3(V([x0, y0, z0]), V([x1, y1, z1])));
+    }
     boxes.set(g, b);
   }
 
@@ -560,7 +583,7 @@ async function addModel(m, root) {
     root.traverse((o) => {
       if (!o.userData.cap) return;
       o.traverse((c) => {
-        if (!c.isMesh || c.userData.stencil || c.userData.merged) return;
+        if (!c.isMesh || c.userData.stencil) return;
         for (const mat of [stencilBack, stencilFront]) {
           const s = new THREE.Mesh(c.geometry, mat);
           s.userData.stencil = true;
@@ -584,7 +607,7 @@ async function addModel(m, root) {
 // A floor's model is made ready while the page goes on moving, a few milliseconds of every frame: its shaders are
 // built by the driver on the side (asked for at the first draw, they stop the page for seconds), its pictures go to
 // the graphics card one after the other
-const nextFrame = () => new Promise((ok) => requestAnimationFrame(ok));
+const nextFrame = () => new Promise((ok) => (document.hidden ? setTimeout(ok) : requestAnimationFrame(ok)));  // a page opened in the background has no frames
 async function prepare(root) {
   const one = new Map(), pictures = new Set();  // one mesh for each material: its shader is the same on the others
   root.traverse((o) => {
@@ -613,59 +636,6 @@ async function prepare(root) {
   await Promise.all(built);
 }
 
-// The meshes of one group that share a material are drawn as one: a model comes as hundreds of objects, and every
-// draw costs the processor (a phone's above all) whatever its size. Their geometry is copied into one, in world space,
-// unchanged. Left as they are: the whole building's own pieces (a floor's view leaves out the ones wholly outside it),
-// see-through ones (drawn in order of their distance), the landmarks. A merged mesh hangs under the group's node of
-// its first object (show() sets that node's visibility; a cap's stencils are made under it)
-function batch(root) {
-  root.updateMatrixWorld(true);
-  const buckets = new Map();
-  root.traverse((o) => {
-    if (!o.isMesh || o.material.transparent) return;
-    let g = o;
-    while (g && !g.userData.site_group) g = g.parent;
-    if (!g || g.userData.site_group === EXTERIOR || g.userData.site_group === LANDMARK) return;
-    const geo = o.geometry;
-    const attrs = Object.entries(geo.attributes);
-    if (attrs.some(([, a]) => a.isInterleavedBufferAttribute) || Object.keys(geo.morphAttributes).length) return;
-    const key = [g.userData.site_group, !!g.userData.cap, o.material.uuid, o.castShadow, o.receiveShadow, o.renderOrder,
-      !!geo.index, ...attrs.map(([k, a]) => `${k}:${a.itemSize}:${a.array.constructor.name}:${a.normalized}`).sort()].join('|');
-    if (!buckets.has(key)) buckets.set(key, { g, list: [] });
-    buckets.get(key).list.push(o);
-  });
-  for (const { g, list } of buckets.values()) {
-    if (list.length < 2) continue;
-    const one = new THREE.Mesh(mergeGeometries(list.map(inWorld)), list[0].material);
-    Object.assign(one, { castShadow: list[0].castShadow, receiveShadow: list[0].receiveShadow,
-      renderOrder: list[0].renderOrder, matrixAutoUpdate: false });
-    one.matrix.copy(g.matrixWorld).invert();  // the geometry is in world space
-    // what it was made of, for the checks (check_views.py finds an object by its name)
-    one.userData.parts = list.map((o) => {
-      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-      return [o.name, o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)];
-    });
-    // the merged ones stay where they are, empty and on a layer nothing draws: their children (and the merged mesh,
-    // when the node is one of them) are drawn as before
-    for (const o of list) {
-      o.geometry = EMPTY;
-      o.layers.set(31);
-      o.userData.merged = true;
-    }
-    g.add(one);
-  }
-  root.updateMatrixWorld(true);
-}
-const EMPTY = new THREE.BufferGeometry();
-function inWorld(o) {  // a copy of o's geometry in world space, its faces still turned the way they were drawn
-  const geo = o.geometry.clone().applyMatrix4(o.matrixWorld);
-  if (o.matrixWorld.determinant() < 0 && geo.index) {  // mirrored: the renderer turned its faces; now the copy does
-    const ix = geo.index.array;
-    for (let i = 0; i < ix.length; i += 3) [ix[i + 1], ix[i + 2]] = [ix[i + 2], ix[i + 1]];
-  }
-  return geo;
-}
-
 {
   const first = models.filter((m) => m.base);
   const total = first.reduce((s, m) => s + m.bytes, 0);
@@ -677,6 +647,10 @@ function inWorld(o) {  // a copy of o's geometry in world space, its faces still
   try {
     const roots = await Promise.all(first.map((m) => fetchModel(m, (b) => { m.got = b; progress(); })));
     for (const [i, m] of first.entries()) await addModel(m, roots[i]);
+    // three.js builds a shader for as many clipping planes as what it drew last had: something empty with this part's
+    renderer.render(Object.assign(new THREE.Scene(), { children: [Object.assign(new THREE.Mesh(new THREE.BufferGeometry(),
+      new THREE.MeshBasicMaterial({ clippingPlanes: CLIP })), { frustumCulled: false })] }), camera);
+    await Promise.all(roots.map(prepare));
   } catch (e) {
     fail(`モデルを読み込めませんでした：${e.message}。通信状況を確かめて、ページを再読み込みしてください。`);
     throw e;
@@ -1068,7 +1042,8 @@ function planTexture(f) {
 // how far it stands, 0 its plan on the floor, 1 the model up to the cut, the plan and the drawing going up with the cut
 const rise = { k: 1, job: null, closing: false };  // closing: the floor lies down to go into the stack
 const flats = new Map();  // mode -> { mesh, a: how much of it is there, y: m off its place }
-const stands = (f) => !!f?.plan && !!own(f.name) && !own(f.name).failed;  // the others show the white model
+const white = (f) => !!groups.get(f.name)?.some((n) => n.userData.base);  // the exterior part has the floor whole, not only what shows outside
+const stands = (f) => !!f?.plan && !!own(f.name) && (!own(f.name).failed || !white(f));  // the others show the white model
 function flatOf(f) {
   if (!flats.has(f.name)) {
     const p = f.plan, w = p.size[0] / p.ppmm / 1000, d = p.size[1] / p.ppmm / 1000;
@@ -1437,6 +1412,21 @@ function limits(mode) {  // where the camera may go: never under a cut floor, th
   controls.maxDistance = st ? d * 1.7 : Infinity;
 }
 
+// the building from outside is a shell, with only what shows of its rooms (export_part.py "outside"): the camera stops AWAY
+// from its box (seen.py), however far one zooms in
+const AWAY = 0.3;  // m
+const shell = all.clone().expandByScalar(AWAY);
+function keepOut() {
+  const p = controls.target, d = ahead.subVectors(camera.position, p).normalize();
+  let from = 0, to = Infinity;  // m from the target: the part of the line of sight that lies in the box
+  for (const k of ['x', 'y', 'z']) {
+    const [a, b] = [(shell.min[k] - p[k]) / d[k], (shell.max[k] - p[k]) / d[k]].sort((x, y) => x - y);
+    from = Math.max(from, a);
+    to = Math.min(to, b);
+  }
+  controls.minDistance = to > from && camera.position.distanceTo(p) > from ? to : 0;
+}
+
 let shadowFor = null;  // what the sun's shadow map was last drawn for
 function show() {
   const m = state.mode;
@@ -1455,7 +1445,7 @@ function show() {
       n.visible = g === LANDMARK ? m === EXTERIOR
         : m === EXTERIOR ? n.userData.base
         : g === EXTERIOR ? !!f && standing && inBand(n)
-        : g === m ? standing && (n.userData.base ? !stands(f) : mine)
+        : g === m ? standing && (n.userData.base ? !stands(f) && !mine : mine)
         : false;
     }
   }
@@ -2407,11 +2397,11 @@ function dropModel(m) {
   m.ready = false;
 }
 // everything a floor's own model holds: no other model shares it (each load makes its own textures) but the section
-// fill and the merged meshes' empty stand-in; the pictures decoded for its textures are closed too
+// fill; the pictures decoded for its textures are closed too
 function free(root) {
   const geos = new Set(), mats = new Set(), texs = new Set();
   root.traverse((o) => {
-    if (o.geometry && o.geometry !== EMPTY) geos.add(o.geometry);
+    if (o.geometry) geos.add(o.geometry);
     for (const x of o.material ? [].concat(o.material) : []) if (x !== sectionFill) mats.add(x);
   });
   for (const x of mats) for (const v of Object.values(x)) if (v?.isTexture) texs.add(v);
@@ -3161,6 +3151,7 @@ renderer.setAnimationLoop((now) => {
   before = now;
   // in a panorama the controls rest: their update() would turn the camera back to their target; so they do while
   // the camera turns between two views
+  if (state.mode === EXTERIOR) keepOut();
   const moved = !pano.view && !camAnim && controls.update();
   if (moved || moving || state.dirty) {
     applyProjection();

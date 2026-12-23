@@ -186,6 +186,7 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.1;
 controls.screenSpacePanning = true;
+controls.mouseButtons.MIDDLE = THREE.MOUSE.PAN;  // as in CAD; the wheel zooms already
 
 // post: ambient occlusion where it pays (not on phones, not over the cut plan: its caps would hide the floor)
 // the depth and stencil stay in the multisampled buffer: no pass after the scene reads them, and copying them out at
@@ -1516,8 +1517,8 @@ panoRoot.matrixAutoUpdate = false;
 panoScene.add(panoRoot);
 const pano = { view: null, ready: false, yaw: 0, pitch: 0, ahead: new V3(), job: 0 };
 const panoLoader = new THREE.TextureLoader();
-const HINT = touch ? '1本指で回転　2本指で移動・拡大' : 'ドラッグで回転　右ドラッグで移動　ホイールで拡大・縮小';
-const HINT_FLOOR = touch ? '●か部屋名をタップして室内へ　1本指で回転' : '●か部屋名をクリックして室内へ　ドラッグで回転　ホイールで拡大・縮小';
+const HINT = touch ? '1本指で回転　2本指で移動・拡大' : 'ドラッグで回転　右ドラッグ／Shift＋ドラッグで移動　ホイールで拡大・縮小';
+const HINT_FLOOR = touch ? '●か部屋名をタップして室内へ　1本指で回転' : `●か部屋名をクリックして室内へ　${HINT}`;  // a phone has no room for more
 const floorHint = () => (marks.get(state.mode).some((k) => k.v) ? HINT_FLOOR : HINT);  // a proposal may have no camera yet
 const HINT_STACK = touch ? '階をタップして開く　1本指で回転' : '階をクリックして開く　ドラッグで回転';
 const HINT_PANO = touch ? '指でなぞって見回す　2本指で拡大・縮小' : 'ドラッグで見回す　ホイールで拡大・縮小';

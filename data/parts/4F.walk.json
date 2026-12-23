@@ -1,0 +1,329 @@
+{
+ "cameras": {
+  "Cam WASHITSU-401 a": [
+   3.15,
+   10.67,
+   2.45
+  ],
+  "Cam WASHITSU-401 b": [
+   3.15,
+   10.67,
+   0.45
+  ],
+  "Cam BED-401 a": [
+   3.75,
+   10.47,
+   2.55
+  ],
+  "Cam BED-401 b": [
+   5.243,
+   10.27,
+   2.55
+  ],
+  "Cam LDK-401 a": [
+   5.15,
+   10.47,
+   5.55
+  ],
+  "Cam LDK-401 b": [
+   4.75,
+   10.47,
+   3.15
+  ],
+  "Cam WASH-401 a": [
+   6.02,
+   10.72,
+   5.23
+  ],
+  "Cam WASH-401 sr": [
+   6.042,
+   10.66,
+   3.637
+  ],
+  "Cam WC-401 a": [
+   6.08,
+   10.67,
+   6.3
+  ],
+  "Cam DK-402 a": [
+   5.25,
+   10.47,
+   8.7
+  ],
+  "Cam DK-402 b": [
+   0.6,
+   10.47,
+   8.75
+  ],
+  "Cam WASH-402 a": [
+   0.6,
+   10.72,
+   8.2
+  ],
+  "Cam WASH-402 b": [
+   0.23,
+   10.52,
+   8.16
+  ],
+  "Cam WASH-402 sr": [
+   0.491,
+   10.66,
+   6.564
+  ],
+  "Cam EVHALL stair": [
+   5.4,
+   10.52,
+   7.0
+  ],
+  "Cam EVHALL landing": [
+   2.75,
+   12.22,
+   7.75
+  ],
+  "Cam EVHALL a": [
+   4.72,
+   10.52,
+   6.06
+  ]
+ },
+ "next": {
+  "Cam WASHITSU-401 a": [
+   "Cam WASHITSU-401 b"
+  ],
+  "Cam WASHITSU-401 b": [
+   "Cam WASHITSU-401 a"
+  ],
+  "Cam BED-401 a": [
+   "Cam BED-401 b"
+  ],
+  "Cam BED-401 b": [
+   "Cam BED-401 a"
+  ],
+  "Cam LDK-401 a": [
+   "Cam LDK-401 b"
+  ],
+  "Cam LDK-401 b": [
+   "Cam LDK-401 a"
+  ],
+  "Cam WASH-401 a": [
+   "Cam WASH-401 sr"
+  ],
+  "Cam WASH-401 sr": [
+   "Cam WASH-401 a"
+  ],
+  "Cam WC-401 a": [],
+  "Cam DK-402 a": [
+   "Cam DK-402 b"
+  ],
+  "Cam DK-402 b": [
+   "Cam DK-402 a"
+  ],
+  "Cam WASH-402 a": [
+   "Cam WASH-402 b",
+   "Cam WASH-402 sr"
+  ],
+  "Cam WASH-402 b": [
+   "Cam WASH-402 a"
+  ],
+  "Cam WASH-402 sr": [
+   "Cam WASH-402 a"
+  ],
+  "Cam EVHALL stair": [
+   "Cam EVHALL a"
+  ],
+  "Cam EVHALL landing": [],
+  "Cam EVHALL a": [
+   "Cam EVHALL stair"
+  ]
+ },
+ "ahead": {
+  "Cam WASHITSU-401 a": 2.99,
+  "Cam WASHITSU-401 b": 3.71,
+  "Cam BED-401 a": 4.06,
+  "Cam BED-401 b": 9.0,
+  "Cam LDK-401 a": 5.21,
+  "Cam LDK-401 b": 5.0,
+  "Cam WASH-401 a": 1.96,
+  "Cam WASH-401 sr": 1.36,
+  "Cam WC-401 a": 1.5,
+  "Cam DK-402 a": 4.51,
+  "Cam DK-402 b": 5.5,
+  "Cam WASH-402 a": 2.33,
+  "Cam WASH-402 b": 1.8,
+  "Cam WASH-402 sr": 1.17,
+  "Cam EVHALL stair": 3.47,
+  "Cam EVHALL landing": 1.83,
+  "Cam EVHALL a": 2.12
+ },
+ "over": {
+  "Cam WASHITSU-401 a": [
+   3.15,
+   11.57,
+   2.45
+  ],
+  "Cam WASHITSU-401 b": [
+   3.15,
+   11.57,
+   0.45
+  ],
+  "Cam BED-401 a": [
+   3.75,
+   11.55,
+   2.55
+  ],
+  "Cam BED-401 b": [
+   5.243,
+   11.53,
+   2.55
+  ],
+  "Cam LDK-401 a": [
+   5.15,
+   11.55,
+   5.55
+  ],
+  "Cam LDK-401 b": [
+   4.75,
+   11.55,
+   3.15
+  ],
+  "Cam WASH-401 a": [
+   6.02,
+   11.575,
+   5.23
+  ],
+  "Cam WASH-401 sr": [
+   6.042,
+   11.401,
+   3.637
+  ],
+  "Cam WC-401 a": [
+   6.08,
+   11.57,
+   6.3
+  ],
+  "Cam DK-402 a": [
+   5.25,
+   11.55,
+   8.7
+  ],
+  "Cam DK-402 b": [
+   0.6,
+   11.55,
+   8.75
+  ],
+  "Cam WASH-402 a": [
+   0.6,
+   11.575,
+   8.2
+  ],
+  "Cam WASH-402 b": [
+   0.23,
+   11.555,
+   8.16
+  ],
+  "Cam WASH-402 sr": [
+   0.491,
+   11.401,
+   6.564
+  ],
+  "Cam EVHALL a": [
+   4.72,
+   11.555,
+   6.06
+  ],
+  "Cam EVHALL stair": [
+   5.4,
+   11.555,
+   7.0
+  ],
+  "Cam EVHALL landing": [
+   2.75,
+   14.227,
+   7.75
+  ]
+ },
+ "ways": [
+  {
+   "between": [
+    "Cam WASHITSU-401 a",
+    "Cam WASHITSU-401 b"
+   ],
+   "at": [
+    0.33,
+    0.67
+   ]
+  },
+  {
+   "between": [
+    "Cam BED-401 a",
+    "Cam BED-401 b"
+   ],
+   "at": [
+    0.33,
+    0.67
+   ]
+  },
+  {
+   "between": [
+    "Cam LDK-401 a",
+    "Cam LDK-401 b"
+   ],
+   "at": [
+    0.25,
+    0.5,
+    0.75
+   ]
+  },
+  {
+   "between": [
+    "Cam WASH-401 a",
+    "Cam WASH-401 sr"
+   ],
+   "at": [
+    0.33,
+    0.67
+   ]
+  },
+  {
+   "between": [
+    "Cam DK-402 a",
+    "Cam DK-402 b"
+   ],
+   "at": [
+    0.17,
+    0.33,
+    0.5,
+    0.67,
+    0.83
+   ]
+  },
+  {
+   "between": [
+    "Cam WASH-402 a",
+    "Cam WASH-402 b"
+   ],
+   "at": [
+    0.5
+   ]
+  },
+  {
+   "between": [
+    "Cam WASH-402 a",
+    "Cam WASH-402 sr"
+   ],
+   "at": [
+    0.33,
+    0.67
+   ]
+  },
+  {
+   "between": [
+    "Cam EVHALL a",
+    "Cam EVHALL stair"
+   ],
+   "at": [
+    0.5
+   ]
+  }
+ ]
+}

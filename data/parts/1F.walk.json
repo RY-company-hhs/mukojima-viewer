@@ -1,0 +1,315 @@
+{
+ "cameras": {
+  "Cam EVHALL a": [
+   3.25,
+   1.22,
+   10.65
+  ],
+  "Cam EVHALL b": [
+   5.05,
+   1.3,
+   7.6
+  ],
+  "Cam EVHALL c": [
+   4.9,
+   1.35,
+   9.6
+  ],
+  "Cam EVHALL d": [
+   3.95,
+   1.35,
+   10.005
+  ],
+  "Cam STAIR-HALL stair": [
+   5.35,
+   1.3,
+   6.45
+  ],
+  "Cam STAIR-HALL landing": [
+   2.0,
+   2.868,
+   6.15
+  ],
+  "Cam ROOM-SE a": [
+   5.9,
+   1.3,
+   11.35
+  ],
+  "Cam ROOM-SE b": [
+   6.85,
+   1.3,
+   10.95
+  ],
+  "Cam WC1F a": [
+   3.7,
+   1.05,
+   8.2
+  ],
+  "Cam GOMI a": [
+   1.65,
+   1.2,
+   7.99
+  ],
+  "Cam LINEN a": [
+   3.65,
+   1.15,
+   7.8
+  ],
+  "Cam EVMR a": [
+   6.25,
+   1.1,
+   5.43
+  ],
+  "Cam GARAGE a": [
+   6.3,
+   1.15,
+   5.15
+  ],
+  "Cam GARAGE b": [
+   4.3,
+   1.15,
+   0.7
+  ],
+  "Cam PORCH a": [
+   -0.18,
+   1.12,
+   8.6
+  ]
+ },
+ "next": {
+  "Cam EVHALL a": [
+   "Cam EVHALL b",
+   "Cam EVHALL c",
+   "Cam EVHALL d"
+  ],
+  "Cam EVHALL b": [
+   "Cam EVHALL a",
+   "Cam EVHALL c",
+   "Cam EVHALL d"
+  ],
+  "Cam EVHALL c": [
+   "Cam EVHALL a",
+   "Cam EVHALL b",
+   "Cam EVHALL d"
+  ],
+  "Cam EVHALL d": [
+   "Cam EVHALL a",
+   "Cam EVHALL b",
+   "Cam EVHALL c"
+  ],
+  "Cam STAIR-HALL stair": [
+   "Cam STAIR-HALL landing"
+  ],
+  "Cam STAIR-HALL landing": [
+   "Cam STAIR-HALL stair"
+  ],
+  "Cam ROOM-SE a": [
+   "Cam ROOM-SE b"
+  ],
+  "Cam ROOM-SE b": [
+   "Cam ROOM-SE a"
+  ],
+  "Cam WC1F a": [],
+  "Cam GOMI a": [],
+  "Cam LINEN a": [],
+  "Cam EVMR a": [],
+  "Cam GARAGE a": [
+   "Cam GARAGE b"
+  ],
+  "Cam GARAGE b": [
+   "Cam GARAGE a"
+  ],
+  "Cam PORCH a": []
+ },
+ "ahead": {
+  "Cam EVHALL a": 2.74,
+  "Cam EVHALL b": 6.63,
+  "Cam EVHALL c": 3.18,
+  "Cam EVHALL d": 3.5,
+  "Cam ROOM-SE a": 3.22,
+  "Cam ROOM-SE b": 4.41,
+  "Cam WC1F a": 1.87,
+  "Cam GOMI a": 2.78,
+  "Cam LINEN a": 1.82,
+  "Cam EVMR a": 1.28,
+  "Cam GARAGE a": 6.34,
+  "Cam GARAGE b": 5.15,
+  "Cam PORCH a": 2.64,
+  "Cam STAIR-HALL stair": 2.24,
+  "Cam STAIR-HALL landing": 2.82
+ },
+ "over": {
+  "Cam EVHALL a": [
+   3.25,
+   2.525,
+   10.65
+  ],
+  "Cam EVHALL b": [
+   5.05,
+   2.425,
+   7.6
+  ],
+  "Cam EVHALL c": [
+   4.9,
+   2.43,
+   9.6
+  ],
+  "Cam EVHALL d": [
+   3.95,
+   2.538,
+   10.005
+  ],
+  "Cam ROOM-SE a": [
+   5.9,
+   2.317,
+   11.35
+  ],
+  "Cam ROOM-SE b": [
+   6.85,
+   2.425,
+   10.95
+  ],
+  "Cam WC1F a": [
+   3.7,
+   2.4,
+   8.2
+  ],
+  "Cam GOMI a": [
+   1.65,
+   2.189,
+   7.99
+  ],
+  "Cam LINEN a": [
+   3.65,
+   2.014,
+   7.8
+  ],
+  "Cam EVMR a": [
+   6.25,
+   1.909,
+   5.43
+  ],
+  "Cam GARAGE a": [
+   6.3,
+   2.184,
+   5.15
+  ],
+  "Cam GARAGE b": [
+   4.3,
+   2.184,
+   0.7
+  ],
+  "Cam PORCH a": [
+   -0.18,
+   2.181,
+   8.6
+  ],
+  "Cam STAIR-HALL landing": [
+   2.0,
+   4.409,
+   6.15
+  ],
+  "Cam STAIR-HALL stair": [
+   5.35,
+   2.425,
+   6.45
+  ]
+ },
+ "ways": [
+  {
+   "between": [
+    "Cam EVHALL a",
+    "Cam EVHALL b"
+   ],
+   "at": [
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "between": [
+    "Cam EVHALL a",
+    "Cam EVHALL c"
+   ],
+   "at": [
+    0.33,
+    0.67
+   ]
+  },
+  {
+   "between": [
+    "Cam EVHALL a",
+    "Cam EVHALL d"
+   ],
+   "at": [
+    0.5
+   ]
+  },
+  {
+   "between": [
+    "Cam EVHALL b",
+    "Cam EVHALL c"
+   ],
+   "at": [
+    0.33,
+    0.67
+   ]
+  },
+  {
+   "between": [
+    "Cam EVHALL b",
+    "Cam EVHALL d"
+   ],
+   "at": [
+    0.25,
+    0.5,
+    0.75
+   ]
+  },
+  {
+   "between": [
+    "Cam EVHALL c",
+    "Cam EVHALL d"
+   ],
+   "at": [
+    0.5
+   ]
+  },
+  {
+   "between": [
+    "Cam ROOM-SE a",
+    "Cam ROOM-SE b"
+   ],
+   "at": [
+    0.5
+   ]
+  },
+  {
+   "between": [
+    "Cam GARAGE a",
+    "Cam GARAGE b"
+   ],
+   "at": [
+    0.17,
+    0.33,
+    0.5,
+    0.67,
+    0.83
+   ]
+  },
+  {
+   "between": [
+    "Cam STAIR-HALL landing",
+    "Cam STAIR-HALL stair"
+   ],
+   "at": [
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  }
+ ]
+}

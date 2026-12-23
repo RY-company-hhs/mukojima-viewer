@@ -1,0 +1,251 @@
+{
+ "cameras": {
+  "Cam BED-501 a": [
+   5.45,
+   13.4,
+   5.25
+  ],
+  "Cam BED-501 b": [
+   4.02,
+   13.2,
+   5.25
+  ],
+  "Cam LDK-501 a": [
+   5.9,
+   13.4,
+   8.7
+  ],
+  "Cam LDK-501 b": [
+   2.25,
+   13.4,
+   11.3
+  ],
+  "Cam WASH-501 a": [
+   6.02,
+   13.65,
+   5.18
+  ],
+  "Cam WASH-501 sr": [
+   6.044,
+   13.59,
+   3.578
+  ],
+  "Cam WC-501 a": [
+   5.78,
+   13.6,
+   6.34
+  ],
+  "Cam HALL a": [
+   4.74,
+   13.45,
+   6.08
+  ],
+  "Cam ROOFBAL-N a": [
+   0.7,
+   13.5,
+   2.2
+  ],
+  "Cam ROOFBAL-N b": [
+   4.55,
+   13.5,
+   0.75
+  ],
+  "Cam ROOFBAL-W a": [
+   1.15,
+   13.5,
+   10.9
+  ]
+ },
+ "next": {
+  "Cam BED-501 a": [
+   "Cam BED-501 b"
+  ],
+  "Cam BED-501 b": [
+   "Cam BED-501 a",
+   "Cam ROOFBAL-N a",
+   "Cam ROOFBAL-N b"
+  ],
+  "Cam LDK-501 a": [
+   "Cam LDK-501 b",
+   "Cam ROOFBAL-W a"
+  ],
+  "Cam LDK-501 b": [
+   "Cam LDK-501 a"
+  ],
+  "Cam WASH-501 a": [
+   "Cam WASH-501 sr"
+  ],
+  "Cam WASH-501 sr": [
+   "Cam WASH-501 a"
+  ],
+  "Cam WC-501 a": [],
+  "Cam HALL a": [],
+  "Cam ROOFBAL-N a": [
+   "Cam BED-501 b",
+   "Cam ROOFBAL-N b"
+  ],
+  "Cam ROOFBAL-N b": [
+   "Cam BED-501 b",
+   "Cam ROOFBAL-N a"
+  ],
+  "Cam ROOFBAL-W a": [
+   "Cam LDK-501 a"
+  ]
+ },
+ "ahead": {
+  "Cam BED-501 a": 4.17,
+  "Cam BED-501 b": 4.75,
+  "Cam LDK-501 a": 4.72,
+  "Cam LDK-501 b": 4.4,
+  "Cam WASH-501 a": 1.96,
+  "Cam WASH-501 sr": 1.36,
+  "Cam WC-501 a": 1.8,
+  "Cam HALL a": 2.1,
+  "Cam ROOFBAL-N a": 9.0,
+  "Cam ROOFBAL-N b": 9.0,
+  "Cam ROOFBAL-W a": 4.91
+ },
+ "over": {
+  "Cam BED-501 a": [
+   5.45,
+   14.345,
+   5.25
+  ],
+  "Cam BED-501 b": [
+   4.02,
+   14.325,
+   5.25
+  ],
+  "Cam ROOFBAL-N a": [
+   0.7,
+   14.85,
+   2.2
+  ],
+  "Cam ROOFBAL-N b": [
+   4.55,
+   14.85,
+   0.75
+  ],
+  "Cam LDK-501 a": [
+   5.9,
+   14.345,
+   8.7
+  ],
+  "Cam LDK-501 b": [
+   2.25,
+   14.345,
+   11.3
+  ],
+  "Cam ROOFBAL-W a": [
+   1.15,
+   14.85,
+   10.9
+  ],
+  "Cam WASH-501 a": [
+   6.02,
+   14.37,
+   5.18
+  ],
+  "Cam WASH-501 sr": [
+   6.044,
+   14.331,
+   3.578
+  ],
+  "Cam WC-501 a": [
+   5.78,
+   14.365,
+   6.34
+  ],
+  "Cam HALL a": [
+   4.74,
+   14.35,
+   6.08
+  ]
+ },
+ "ways": [
+  {
+   "between": [
+    "Cam BED-501 a",
+    "Cam BED-501 b"
+   ],
+   "at": [
+    0.5
+   ]
+  },
+  {
+   "between": [
+    "Cam BED-501 b",
+    "Cam ROOFBAL-N a"
+   ],
+   "at": [
+    0.17,
+    0.33,
+    0.5,
+    0.67,
+    0.83
+   ]
+  },
+  {
+   "between": [
+    "Cam BED-501 b",
+    "Cam ROOFBAL-N b"
+   ],
+   "at": [
+    0.17,
+    0.33,
+    0.5,
+    0.67,
+    0.83
+   ]
+  },
+  {
+   "between": [
+    "Cam LDK-501 a",
+    "Cam LDK-501 b"
+   ],
+   "at": [
+    0.17,
+    0.33,
+    0.5,
+    0.67,
+    0.83
+   ]
+  },
+  {
+   "between": [
+    "Cam LDK-501 a",
+    "Cam ROOFBAL-W a"
+   ],
+   "at": [
+    0.17,
+    0.33,
+    0.5,
+    0.67,
+    0.83
+   ]
+  },
+  {
+   "between": [
+    "Cam WASH-501 a",
+    "Cam WASH-501 sr"
+   ],
+   "at": [
+    0.33,
+    0.67
+   ]
+  },
+  {
+   "between": [
+    "Cam ROOFBAL-N a",
+    "Cam ROOFBAL-N b"
+   ],
+   "at": [
+    0.17,
+    0.33,
+    0.5,
+    0.67,
+    0.83
+   ]
+  }
+ ]
+}

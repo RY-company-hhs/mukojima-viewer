@@ -25,7 +25,7 @@ const take = (url) => {  // a file read as it comes: got, its bytes so far, told
   });
   return file;
 };
-const early = { data: take("data/site.json?v=0d7f662c18"), model: take("models/exterior.glb?v=728bcc499d") };
+const early = { data: take("data/site.json?v=cb686c9913"), model: take("models/exterior.glb?v=728bcc499d") };
 for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/${f}`);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,11 +37,11 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
 {"imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-  "walk": "./walk.js?v=18f3e305a8"
+  "walk": "./walk.js?v=5c17f4663a"
 }}
 </script>
 <!-- the modules app.js imports and what those import, asked for at once, not one after the other as each is found to be needed -->
-<link rel="modulepreload" href="./walk.js?v=18f3e305a8">
+<link rel="modulepreload" href="./walk.js?v=5c17f4663a">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js">
@@ -195,6 +195,6 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
   </section>
 </div>
 
-<script type="module" src="app.js?v=b315f71b76"></script>
+<script type="module" src="app.js?v=f542a31f45"></script>
 </body>
 </html>

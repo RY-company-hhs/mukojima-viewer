@@ -393,7 +393,7 @@ const loader = new GLTFLoader().setDRACOLoader(draco);
 // map: fetched after the first frame, left out of the building's box, casting no shadow
 const LANDMARK = 'landmark';
 const ROOMS = 'rooms';  // what is seen of the furnished floors from outside (few.py)
-const models = data.models.map((m) => ({ ...m, base: m.modes.includes(EXTERIOR), root: null, ready: false, job: null, got: 0, failed: false }));
+const models = data.models.map((m) => ({ ...m, base: m.modes.includes(EXTERIOR), root: null, rooms: null, ready: false, job: null, got: 0, failed: false }));
 const own = (mode) => models.find((m) => !m.base && m.modes.includes(mode));  // a floor's own model
 const ready = (mode) => !!own(mode)?.ready;
 const fetchModel = async (m, onBytes) => {
@@ -1348,8 +1348,8 @@ const farSpan = new V3();
 function applyProjection() {
   camera.aspect = W / H;
   if (pano.view) {
-    camera.near = 0.05;
-    camera.far = 100;
+    camera.near = 0.01;  // on foot one passes close by a door
+    camera.far = 100;  // walk.js FAR
   } else {  // near and far follow the distance: Top looks from far away and needs the depth's precision there; out
     // to the landmarks' far side in the exterior
     const d = camera.position.distanceTo(controls.target);
@@ -1604,15 +1604,16 @@ function closePano() {
 
 // ---- on foot (walk.js). A mark on the opened floor leads down into its room; from a panorama one walks on to the
 // others in sight, whose places lie on the floor as rings, and turns to their view on the way: a delivery camera stands
-// in a corner and looks into the room. It takes a floor's own model with its walls whole (cutaway); without one a
-// panorama opens as a picture does
+// in a corner and looks into the room. It takes a floor's own model with its walls whole (cutaway) and the shapes of its
+// rooms (on_foot.py); without them a panorama opens as a picture does
 const way = { walk: null, warm: null,
   to: null, job: null, lay: null, undo: null,  // while on the way: the pictures of the place one goes to, the motion, what draws it, what ends it early
+  small: [],  // and the small panoramas from the way, on their way
   rings: [], hot: null, told: false, aside: { left: null, right: null } };  // aside: the nearest place out of the picture on either side
-const walkable = () => { const f = floors.get(state.mode); return f?.cutaway && ready(f.name) ? f : null; };
+const walkable = () => { const f = floors.get(state.mode); return f?.cutaway && ready(f.name) && own(f.name).rooms ? f : null; };
 function walker(f) {
   way.walk ??= makeWalk({ renderer, camera, touch });
-  way.walk.on(own(f.name).root, f.elev + cutOf(f));
+  way.walk.on(own(f.name).root, own(f.name).rooms, f.elev + cutOf(f));
   way.warm ??= way.walk.ready();
   return way.walk;
 }
@@ -1624,7 +1625,25 @@ function give(i, part, set = null) {  // a picture for eye i of the walk; set: i
   if (!set) way.walk.picture(i, name, part.t, 1);
   else animate(200, (k) => { if (way.to === set) way.walk.picture(i, name, part.t, k); });
 }
-function lookRound() {  // the places one can walk on to, of those this one sees
+// The small panoramas from the ways (on_foot.py): they show what the panoramas themselves do not see
+function along(a, b) {  // from the way between two places, in the light and turned as the first of them. share: of the way from a
+  const w = data.ways.find((x) => x.mode === a.mode && x.between.includes(a.name) && x.between.includes(b.name)), [p, q] = w.between[0] === a.name ? [a, b] : [b, a];
+  return w.small.map((s) => ({ ...p, pos: p.pos.map((x, i) => x + (q.pos[i] - x) * s.at), share: p === a ? s.at : 1 - s.at, url: smallUrl(s) }));
+}
+const smallUrl = (s) => `${s.img}?v=${s.v}`;
+const overIt = (v) => ({ ...v, pos: v.over.pos, share: 0, url: smallUrl(v.over) });
+function takeAlong(places, room, to) {  // to: the pictures of the place one goes to
+  way.small = places.map((place, i) => {
+    way.walk.stand(2 + i, place, room);
+    const got = panoTex(place.url, true);
+    got.then((t) => { if (way.to === to) way.walk.picture(2 + i, 'all', t, 1); }).catch((e) => console.warn('small panorama', e));  // without it what they do not see is guessed
+    return got;
+  });
+}
+function leaveBehind() {
+  for (const got of way.small.splice(0)) got.then((t) => t.dispose()).catch(() => {});
+}
+function lookRound() {  // the places one can walk on to
   clearRings();
   const f = pano.ready && !way.to && walkable();
   if (!f) return;
@@ -1632,11 +1651,10 @@ function lookRound() {  // the places one can walk on to, of those this one sees
   if (!others.length) return;
   const w = walker(f);
   w.stand(0, pano.view);
-  const seen = w.sees(others.map((v) => V(v.pos)));
-  way.rings = others.filter((_, i) => seen[i]).map((v) => Object.assign(w.ring(new V3(v.pos[0], v.floor + 0.01, v.pos[2])), { userData: { view: v } }));
-  if (!way.rings.length) return;
+  way.rings = others.map((v) => Object.assign(w.ring(new V3(v.pos[0], v.floor + 0.01, v.pos[2])), { userData: { view: v } }));
   panoScene.add(...way.rings);
   pano.set.halves();
+  for (const v of others) for (const { url } of along(pano.view, v)) fetch(url).catch(() => {});  // at hand when one sets off
   hint(HINT_WALK, !way.told);  // said once
   way.told = true;
   const list = way.rings;
@@ -1690,8 +1708,8 @@ async function walkTo(view) {
   await Promise.race([from.halves(), new Promise((ok) => setTimeout(ok, 500))]);  // without them it would set off blurred
   if (way.to !== to) return;
   freeFrame();
-  w.blind(0);
-  w.blind(1);
+  w.blind();
+  takeAlong(along(from.view, view), view.name, to);
   from.parts.forEach((x) => give(0, x));
   w.stand(1, view);
   to.parts.forEach((x) => give(1, x, to));
@@ -1717,7 +1735,8 @@ async function walkTo(view) {
 function diveTo(view) {  // from the opened floor over the room, turning to its view, and straight down through the open ceiling
   const f = walkable(), w = walker(f), to = way.to = picturesOf(view);
   to.halves();
-  w.blind(0);
+  w.blind();
+  takeAlong([overIt(view)], view.name, to);
   w.stand(0, view);
   to.on = (x) => give(0, x, to);
   stop(camAnim);
@@ -1725,8 +1744,8 @@ function diveTo(view) {  // from the opened floor over the room, turning to its 
   labelsEl.classList.add('quiet');
   $('hint').classList.add('gone');
   // it goes round what it looks at, which moves from the middle of the floor into the room: that stays in the picture
-  const b = V(view.pos), before = [1.7, 1.2, 0.8, 0.5].map((d) => b.clone().addScaledVector(V(view.fwd).normalize(), d)), seen = w.sees(before);
-  const at = controls.target, at0 = at.clone(), at1 = before.find((_, i) => seen[i]) ?? before[3], eye0 = camera.position.clone();
+  const b = V(view.pos), at1 = b.clone().addScaledVector(V(view.fwd).normalize(), THREE.MathUtils.clamp(view.ahead - 0.2, 0.5, 1.7));
+  const at = controls.target, at0 = at.clone(), eye0 = camera.position.clone();
   const s0 = new THREE.Spherical().setFromVector3(eye0.clone().sub(at0)), s1 = new THREE.Spherical().setFromVector3(b.clone().addScaledVector(UP, 3.8).sub(at1)), s = new THREE.Spherical();
   const f0 = state.fov, f1 = lensOf(view), wide0 = s0.radius * Math.tan(rad(f0 / 2)), wide1 = s1.radius * Math.tan(rad(f1 / 2));
   const turn = around(s1.theta - s0.theta), free = safe(), fade = overlay.material.uniforms.fade, u0 = fade.value, soft = THREE.MathUtils.smoothstep;
@@ -1763,8 +1782,9 @@ function arrive(to, fov) {  // the panorama takes over from its picture on the w
   }
   if (to.failed) { goTo(to.view); return; }  // which says so
   Object.assign(way, { to: null, job: null, lay: null, undo: null });
-  if (walked) way.walk.arrive();
-  else {
+  leaveBehind();
+  way.walk.arrive(walked);
+  if (!walked) {
     state.free = null;
     overlay.material.uniforms.fade.value = 1;
   }
@@ -1778,6 +1798,7 @@ function endWay() {  // something else was asked for on the way: back to where i
   const { to, job, undo } = way;
   if (!reduceMotion) hold();
   Object.assign(way, { to: null, job: null, lay: null, undo: null });
+  leaveBehind();
   stop(job);
   to.drop();
   undo();
@@ -1940,7 +1961,7 @@ function enterMark(k) {
   if (!marksOn()) return;  // its floor is giving way to another
   setHot(null);
   if (!k.v.pano) { openRender(k.v); return; }
-  if (k.v.next && walkable() && rise.k === 1 && !reduceMotion) { diveTo(k.v); return; }
+  if (walkable() && rise.k === 1 && !reduceMotion) { diveTo(k.v); return; }
   pressedAt = onScreen(k.o);
   const ring = $('ring');  // stays at the mark until its panorama is there
   ring.style.left = `${pressedAt[0]}px`;
@@ -2581,8 +2602,9 @@ function startModel(m) {
       root.visible = true;
       show();
       standUp();
+      if (m.shape) await shapesOf(m);
       const f = walkable();
-      if (f && viewsFor(f.name).some((v) => v.next)) walker(f);  // its shaders, before the first step
+      if (f) walker(f);  // its shaders, before the first step
       if (pano.view) lookRound();
     })
     .catch((e) => {
@@ -2596,6 +2618,21 @@ function startModel(m) {
       if (ONE_FLOOR && !wanted.root && !wanted.failed) startModel(wanted);  // the floor waiting its turn
     });
   fetchStatus();
+}
+// the shapes of a floor's rooms, for walk.js: camera -> {solid, mirror, outside, panes: geometries}, one for the cameras of a
+// room. Without them a panorama opens as a picture does
+async function shapesOf(m) {
+  try {
+    const root = (await loader.parseAsync(await (await take(`${m.shape.file}?v=${m.shape.v}`).whole).arrayBuffer(), '')).scene, rooms = new Map();
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      const { views, kind } = o.userData.views ? o.userData : o.parent.userData;
+      const room = rooms.get(views[0]) ?? { solid: [], mirror: [], outside: [], panes: [] };
+      room[kind].push(o.geometry);
+      for (const v of views) rooms.set(v, room);
+    });
+    if (m.root) m.rooms = rooms;
+  } catch (e) { console.warn('shapes', e); }
 }
 function dropOthers() {
   if (!ONE_FLOOR || (swap.to && state.mode !== swap.to)) return;  // the one before is still lying down
@@ -2612,6 +2649,8 @@ function dropModel(m) {
   }
   scene.remove(m.root);
   way.walk?.off(m.root);
+  for (const room of new Set(m.rooms?.values())) for (const g of Object.values(room).flat()) g.dispose();
+  m.rooms = null;
   free(m.root);
   m.root = null;
   m.ready = false;

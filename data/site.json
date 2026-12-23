@@ -1,6 +1,6 @@
 {
  "title": "(仮称)向島3丁目ホテル",
- "updated": "2026-12-23",
+ "updated": "2026-12-24",
  "cut": 1.4,
  "slab": 0.15,
  "floors": [
@@ -2029,7 +2029,12 @@
    "modes": [
     "1F"
    ],
-   "lit": true
+   "lit": true,
+   "shape": {
+    "file": "models/1F.walk.glb",
+    "bytes": 1544896,
+    "v": "afb41c02e5"
+   }
   },
   {
    "file": "models/2F.glb",
@@ -2038,7 +2043,12 @@
    "modes": [
     "2F"
    ],
-   "lit": true
+   "lit": true,
+   "shape": {
+    "file": "models/2F.walk.glb",
+    "bytes": 1162476,
+    "v": "8c4fe3a70b"
+   }
   },
   {
    "file": "models/3F.glb",
@@ -2047,7 +2057,12 @@
    "modes": [
     "3F"
    ],
-   "lit": true
+   "lit": true,
+   "shape": {
+    "file": "models/3F.walk.glb",
+    "bytes": 1040548,
+    "v": "386fa35cc4"
+   }
   },
   {
    "file": "models/4F.glb",
@@ -2056,7 +2071,12 @@
    "modes": [
     "4F"
    ],
-   "lit": true
+   "lit": true,
+   "shape": {
+    "file": "models/4F.walk.glb",
+    "bytes": 968932,
+    "v": "1117e0d388"
+   }
   },
   {
    "file": "models/5F.glb",
@@ -2065,7 +2085,12 @@
    "modes": [
     "5F"
    ],
-   "lit": true
+   "lit": true,
+   "shape": {
+    "file": "models/5F.walk.glb",
+    "bytes": 1690616,
+    "v": "be11ce3924"
+   }
   },
   {
    "file": "models/2F@A.glb",
@@ -2129,12 +2154,18 @@
    "next": [
     "Cam EVHALL b",
     "Cam EVHALL c",
-    "Cam EVHALL d",
-    "Cam STAIR-HALL stair",
-    "Cam ROOM-SE a",
-    "Cam ROOM-SE b",
-    "Cam PORCH a"
-   ]
+    "Cam EVHALL d"
+   ],
+   "ahead": 2.74,
+   "over": {
+    "pos": [
+     3.25,
+     2.525,
+     10.65
+    ],
+    "img": "pano/1F/ways/Cam_EVHALL_a.webp",
+    "v": "dabd351351"
+   }
   },
   {
    "name": "Cam EVHALL b",
@@ -2178,10 +2209,18 @@
    "next": [
     "Cam EVHALL a",
     "Cam EVHALL c",
-    "Cam EVHALL d",
-    "Cam STAIR-HALL stair",
-    "Cam LINEN a"
-   ]
+    "Cam EVHALL d"
+   ],
+   "ahead": 6.63,
+   "over": {
+    "pos": [
+     5.05,
+     2.425,
+     7.6
+    ],
+    "img": "pano/1F/ways/Cam_EVHALL_b.webp",
+    "v": "ec39220bc5"
+   }
   },
   {
    "name": "Cam EVHALL c",
@@ -2225,11 +2264,18 @@
    "next": [
     "Cam EVHALL a",
     "Cam EVHALL b",
-    "Cam EVHALL d",
-    "Cam STAIR-HALL stair",
-    "Cam ROOM-SE a",
-    "Cam WC1F a"
-   ]
+    "Cam EVHALL d"
+   ],
+   "ahead": 3.18,
+   "over": {
+    "pos": [
+     4.9,
+     2.43,
+     9.6
+    ],
+    "img": "pano/1F/ways/Cam_EVHALL_c.webp",
+    "v": "ed4a3fedc5"
+   }
   },
   {
    "name": "Cam EVHALL d",
@@ -2273,12 +2319,18 @@
    "next": [
     "Cam EVHALL a",
     "Cam EVHALL b",
-    "Cam EVHALL c",
-    "Cam STAIR-HALL stair",
-    "Cam ROOM-SE a",
-    "Cam WC1F a",
-    "Cam PORCH a"
-   ]
+    "Cam EVHALL c"
+   ],
+   "ahead": 3.5,
+   "over": {
+    "pos": [
+     3.95,
+     2.538,
+     10.005
+    ],
+    "img": "pano/1F/ways/Cam_EVHALL_d.webp",
+    "v": "5c3c841c9c"
+   }
   },
   {
    "name": "Cam STAIR-HALL stair",
@@ -2320,13 +2372,18 @@
    },
    "floor": 0.0,
    "next": [
-    "Cam EVHALL a",
-    "Cam EVHALL b",
-    "Cam EVHALL c",
-    "Cam EVHALL d",
-    "Cam STAIR-HALL landing",
-    "Cam GARAGE b"
-   ]
+    "Cam STAIR-HALL landing"
+   ],
+   "ahead": 2.24,
+   "over": {
+    "pos": [
+     5.35,
+     2.425,
+     6.45
+    ],
+    "img": "pano/1F/ways/Cam_STAIR-HALL_stair.webp",
+    "v": "c740502ba5"
+   }
   },
   {
    "name": "Cam STAIR-HALL landing",
@@ -2369,7 +2426,17 @@
    "floor": 1.568,
    "next": [
     "Cam STAIR-HALL stair"
-   ]
+   ],
+   "ahead": 2.82,
+   "over": {
+    "pos": [
+     2.0,
+     4.409,
+     6.15
+    ],
+    "img": "pano/1F/ways/Cam_STAIR-HALL_landing.webp",
+    "v": "c01cae6d3f"
+   }
   },
   {
    "name": "Cam ROOM-SE a",
@@ -2411,12 +2478,18 @@
    },
    "floor": 0.0,
    "next": [
-    "Cam EVHALL a",
-    "Cam EVHALL c",
-    "Cam EVHALL d",
-    "Cam ROOM-SE b",
-    "Cam WC1F a"
-   ]
+    "Cam ROOM-SE b"
+   ],
+   "ahead": 3.22,
+   "over": {
+    "pos": [
+     5.9,
+     2.317,
+     11.35
+    ],
+    "img": "pano/1F/ways/Cam_ROOM-SE_a.webp",
+    "v": "b2c62f366e"
+   }
   },
   {
    "name": "Cam ROOM-SE b",
@@ -2458,9 +2531,18 @@
    },
    "floor": 0.0,
    "next": [
-    "Cam EVHALL a",
     "Cam ROOM-SE a"
-   ]
+   ],
+   "ahead": 4.41,
+   "over": {
+    "pos": [
+     6.85,
+     2.425,
+     10.95
+    ],
+    "img": "pano/1F/ways/Cam_ROOM-SE_b.webp",
+    "v": "4ea848cb5d"
+   }
   },
   {
    "name": "Cam WC1F a",
@@ -2501,11 +2583,17 @@
     }
    },
    "floor": 0.0,
-   "next": [
-    "Cam EVHALL c",
-    "Cam EVHALL d",
-    "Cam ROOM-SE a"
-   ]
+   "next": [],
+   "ahead": 1.87,
+   "over": {
+    "pos": [
+     3.7,
+     2.4,
+     8.2
+    ],
+    "img": "pano/1F/ways/Cam_WC1F_a.webp",
+    "v": "56b8aeed84"
+   }
   },
   {
    "name": "Cam GOMI a",
@@ -2546,9 +2634,17 @@
     }
    },
    "floor": 0.0,
-   "next": [
-    "Cam LINEN a"
-   ]
+   "next": [],
+   "ahead": 2.78,
+   "over": {
+    "pos": [
+     1.65,
+     2.189,
+     7.99
+    ],
+    "img": "pano/1F/ways/Cam_GOMI_a.webp",
+    "v": "d22e08b4c2"
+   }
   },
   {
    "name": "Cam LINEN a",
@@ -2589,10 +2685,17 @@
     }
    },
    "floor": 0.0,
-   "next": [
-    "Cam EVHALL b",
-    "Cam GOMI a"
-   ]
+   "next": [],
+   "ahead": 1.82,
+   "over": {
+    "pos": [
+     3.65,
+     2.014,
+     7.8
+    ],
+    "img": "pano/1F/ways/Cam_LINEN_a.webp",
+    "v": "96aa5bcf73"
+   }
   },
   {
    "name": "Cam EVMR a",
@@ -2633,9 +2736,17 @@
     }
    },
    "floor": 0.0,
-   "next": [
-    "Cam GARAGE b"
-   ]
+   "next": [],
+   "ahead": 1.28,
+   "over": {
+    "pos": [
+     6.25,
+     1.909,
+     5.43
+    ],
+    "img": "pano/1F/ways/Cam_EVMR_a.webp",
+    "v": "3827d01011"
+   }
   },
   {
    "name": "Cam GARAGE a",
@@ -2678,7 +2789,17 @@
    "floor": -0.2,
    "next": [
     "Cam GARAGE b"
-   ]
+   ],
+   "ahead": 6.34,
+   "over": {
+    "pos": [
+     6.3,
+     2.184,
+     5.15
+    ],
+    "img": "pano/1F/ways/Cam_GARAGE_a.webp",
+    "v": "2ecbe077b5"
+   }
   },
   {
    "name": "Cam GARAGE b",
@@ -2720,10 +2841,18 @@
    },
    "floor": -0.2,
    "next": [
-    "Cam STAIR-HALL stair",
-    "Cam EVMR a",
     "Cam GARAGE a"
-   ]
+   ],
+   "ahead": 5.15,
+   "over": {
+    "pos": [
+     4.3,
+     2.184,
+     0.7
+    ],
+    "img": "pano/1F/ways/Cam_GARAGE_b.webp",
+    "v": "6b96e5ce7d"
+   }
   },
   {
    "name": "Cam PORCH a",
@@ -2764,10 +2893,17 @@
     }
    },
    "floor": -0.18,
-   "next": [
-    "Cam EVHALL a",
-    "Cam EVHALL d"
-   ]
+   "next": [],
+   "ahead": 2.64,
+   "over": {
+    "pos": [
+     -0.18,
+     2.181,
+     8.6
+    ],
+    "img": "pano/1F/ways/Cam_PORCH_a.webp",
+    "v": "583244dd7a"
+   }
   },
   {
    "name": "Cam WASHITSU-201 a",
@@ -2809,9 +2945,18 @@
    },
    "floor": 3.24,
    "next": [
-    "Cam WASHITSU-201 b",
-    "Cam EVHALL stair"
-   ]
+    "Cam WASHITSU-201 b"
+   ],
+   "ahead": 2.99,
+   "over": {
+    "pos": [
+     3.15,
+     5.29,
+     2.45
+    ],
+    "img": "pano/2F/ways/Cam_WASHITSU-201_a.webp",
+    "v": "cc6f173812"
+   }
   },
   {
    "name": "Cam WASHITSU-201 b",
@@ -2854,7 +2999,17 @@
    "floor": 3.24,
    "next": [
     "Cam WASHITSU-201 a"
-   ]
+   ],
+   "ahead": 3.76,
+   "over": {
+    "pos": [
+     3.15,
+     5.29,
+     0.45
+    ],
+    "img": "pano/2F/ways/Cam_WASHITSU-201_b.webp",
+    "v": "8a0a182b84"
+   }
   },
   {
    "name": "Cam BED-201 a",
@@ -2896,11 +3051,18 @@
    },
    "floor": 2.94,
    "next": [
-    "Cam BED-201 b",
-    "Cam LDK-201 a",
-    "Cam LDK-201 b",
-    "Cam EVHALL stair"
-   ]
+    "Cam BED-201 b"
+   ],
+   "ahead": 4.06,
+   "over": {
+    "pos": [
+     3.75,
+     5.27,
+     2.55
+    ],
+    "img": "pano/2F/ways/Cam_BED-201_a.webp",
+    "v": "90af5d5d6c"
+   }
   },
   {
    "name": "Cam BED-201 b",
@@ -2943,7 +3105,17 @@
    "floor": 2.94,
    "next": [
     "Cam BED-201 a"
-   ]
+   ],
+   "ahead": 9.0,
+   "over": {
+    "pos": [
+     5.245,
+     5.25,
+     2.55
+    ],
+    "img": "pano/2F/ways/Cam_BED-201_b.webp",
+    "v": "e7497e7c31"
+   }
   },
   {
    "name": "Cam LDK-201 a",
@@ -2985,12 +3157,18 @@
    },
    "floor": 2.94,
    "next": [
-    "Cam BED-201 a",
-    "Cam LDK-201 b",
-    "Cam WASH-201 a",
-    "Cam EVHALL stair",
-    "Cam EVHALL a"
-   ]
+    "Cam LDK-201 b"
+   ],
+   "ahead": 5.21,
+   "over": {
+    "pos": [
+     5.15,
+     5.27,
+     5.55
+    ],
+    "img": "pano/2F/ways/Cam_LDK-201_a.webp",
+    "v": "873fcb14b9"
+   }
   },
   {
    "name": "Cam LDK-201 b",
@@ -3032,10 +3210,18 @@
    },
    "floor": 2.94,
    "next": [
-    "Cam BED-201 a",
-    "Cam LDK-201 a",
-    "Cam EVHALL stair"
-   ]
+    "Cam LDK-201 a"
+   ],
+   "ahead": 5.0,
+   "over": {
+    "pos": [
+     4.75,
+     5.27,
+     3.15
+    ],
+    "img": "pano/2F/ways/Cam_LDK-201_b.webp",
+    "v": "7158596137"
+   }
   },
   {
    "name": "Cam WASH-201 a",
@@ -3077,11 +3263,18 @@
    },
    "floor": 3.14,
    "next": [
-    "Cam LDK-201 a",
-    "Cam WASH-201 sr",
-    "Cam WC-201 a",
-    "Cam EVHALL a"
-   ]
+    "Cam WASH-201 sr"
+   ],
+   "ahead": 1.96,
+   "over": {
+    "pos": [
+     6.02,
+     5.295,
+     5.23
+    ],
+    "img": "pano/2F/ways/Cam_WASH-201_a.webp",
+    "v": "310c6f6c88"
+   }
   },
   {
    "name": "Cam WASH-201 sr",
@@ -3123,9 +3316,18 @@
    },
    "floor": 3.14,
    "next": [
-    "Cam WASH-201 a",
-    "Cam WC-201 a"
-   ]
+    "Cam WASH-201 a"
+   ],
+   "ahead": 1.36,
+   "over": {
+    "pos": [
+     6.044,
+     5.121,
+     3.637
+    ],
+    "img": "pano/2F/ways/Cam_WASH-201_sr.webp",
+    "v": "337eb26ada"
+   }
   },
   {
    "name": "Cam WC-201 a",
@@ -3166,10 +3368,17 @@
     }
    },
    "floor": 3.14,
-   "next": [
-    "Cam WASH-201 a",
-    "Cam WASH-201 sr"
-   ]
+   "next": [],
+   "ahead": 1.5,
+   "over": {
+    "pos": [
+     6.08,
+     5.29,
+     6.3
+    ],
+    "img": "pano/2F/ways/Cam_WC-201_a.webp",
+    "v": "ee4d9a45d2"
+   }
   },
   {
    "name": "Cam WASHITSU-202 a",
@@ -3211,9 +3420,18 @@
    },
    "floor": 3.24,
    "next": [
-    "Cam WASHITSU-202 b",
-    "Cam DK-202 a"
-   ]
+    "Cam WASHITSU-202 b"
+   ],
+   "ahead": 2.98,
+   "over": {
+    "pos": [
+     2.68,
+     5.29,
+     11.42
+    ],
+    "img": "pano/2F/ways/Cam_WASHITSU-202_a.webp",
+    "v": "5a81c90fc9"
+   }
   },
   {
    "name": "Cam WASHITSU-202 b",
@@ -3256,7 +3474,17 @@
    "floor": 3.24,
    "next": [
     "Cam WASHITSU-202 a"
-   ]
+   ],
+   "ahead": 2.85,
+   "over": {
+    "pos": [
+     4.8,
+     5.275,
+     9.56
+    ],
+    "img": "pano/2F/ways/Cam_WASHITSU-202_b.webp",
+    "v": "9593bc82bf"
+   }
   },
   {
    "name": "Cam DK-202 a",
@@ -3297,10 +3525,17 @@
     }
    },
    "floor": 2.94,
-   "next": [
-    "Cam WASHITSU-202 a",
-    "Cam BED-202 a"
-   ]
+   "next": [],
+   "ahead": 3.41,
+   "over": {
+    "pos": [
+     2.35,
+     5.27,
+     8.56
+    ],
+    "img": "pano/2F/ways/Cam_DK-202_a.webp",
+    "v": "f701b145c5"
+   }
   },
   {
    "name": "Cam BED-202 a",
@@ -3341,9 +3576,17 @@
     }
    },
    "floor": 2.94,
-   "next": [
-    "Cam DK-202 a"
-   ]
+   "next": [],
+   "ahead": 2.86,
+   "over": {
+    "pos": [
+     5.78,
+     5.27,
+     8.6
+    ],
+    "img": "pano/2F/ways/Cam_BED-202_a.webp",
+    "v": "d93a5e52d7"
+   }
   },
   {
    "name": "Cam WASH-202 a",
@@ -3387,7 +3630,17 @@
    "next": [
     "Cam WASH-202 b",
     "Cam WASH-202 sr"
-   ]
+   ],
+   "ahead": 2.33,
+   "over": {
+    "pos": [
+     0.6,
+     5.295,
+     8.2
+    ],
+    "img": "pano/2F/ways/Cam_WASH-202_a.webp",
+    "v": "12a5a6fee9"
+   }
   },
   {
    "name": "Cam WASH-202 b",
@@ -3429,9 +3682,18 @@
    },
    "floor": 3.14,
    "next": [
-    "Cam WASH-202 a",
-    "Cam WASH-202 sr"
-   ]
+    "Cam WASH-202 a"
+   ],
+   "ahead": 1.78,
+   "over": {
+    "pos": [
+     0.23,
+     5.275,
+     8.16
+    ],
+    "img": "pano/2F/ways/Cam_WASH-202_b.webp",
+    "v": "183091369e"
+   }
   },
   {
    "name": "Cam WASH-202 sr",
@@ -3473,9 +3735,18 @@
    },
    "floor": 3.14,
    "next": [
-    "Cam WASH-202 a",
-    "Cam WASH-202 b"
-   ]
+    "Cam WASH-202 a"
+   ],
+   "ahead": 1.17,
+   "over": {
+    "pos": [
+     0.491,
+     5.121,
+     6.564
+    ],
+    "img": "pano/2F/ways/Cam_WASH-202_sr.webp",
+    "v": "81173e295c"
+   }
   },
   {
    "name": "Cam EVHALL stair",
@@ -3517,13 +3788,19 @@
    },
    "floor": 2.94,
    "next": [
-    "Cam WASHITSU-201 a",
-    "Cam BED-201 a",
-    "Cam LDK-201 a",
-    "Cam LDK-201 b",
     "Cam EVHALL landing",
     "Cam EVHALL a"
-   ]
+   ],
+   "ahead": 3.47,
+   "over": {
+    "pos": [
+     5.4,
+     5.275,
+     7.0
+    ],
+    "img": "pano/2F/ways/Cam_EVHALL_stair.webp",
+    "v": "d9cbb7c125"
+   }
   },
   {
    "name": "Cam EVHALL landing",
@@ -3566,7 +3843,17 @@
    "floor": 4.62,
    "next": [
     "Cam EVHALL stair"
-   ]
+   ],
+   "ahead": 2.3,
+   "over": {
+    "pos": [
+     2.75,
+     7.447,
+     7.75
+    ],
+    "img": "pano/2F/ways/Cam_EVHALL_landing.webp",
+    "v": "d872903458"
+   }
   },
   {
    "name": "Cam EVHALL a",
@@ -3608,10 +3895,18 @@
    },
    "floor": 2.94,
    "next": [
-    "Cam LDK-201 a",
-    "Cam WASH-201 a",
     "Cam EVHALL stair"
-   ]
+   ],
+   "ahead": 2.12,
+   "over": {
+    "pos": [
+     4.72,
+     5.275,
+     6.06
+    ],
+    "img": "pano/2F/ways/Cam_EVHALL_a.webp",
+    "v": "edc35c2aa9"
+   }
   },
   {
    "name": "Cam WASHITSU-301 a",
@@ -3653,9 +3948,18 @@
    },
    "floor": 6.39,
    "next": [
-    "Cam WASHITSU-301 b",
-    "Cam EVHALL stair"
-   ]
+    "Cam WASHITSU-301 b"
+   ],
+   "ahead": 2.99,
+   "over": {
+    "pos": [
+     3.15,
+     8.44,
+     2.45
+    ],
+    "img": "pano/3F/ways/Cam_WASHITSU-301_a.webp",
+    "v": "4b70f8af8e"
+   }
   },
   {
    "name": "Cam WASHITSU-301 b",
@@ -3698,7 +4002,17 @@
    "floor": 6.39,
    "next": [
     "Cam WASHITSU-301 a"
-   ]
+   ],
+   "ahead": 3.77,
+   "over": {
+    "pos": [
+     3.15,
+     8.44,
+     0.45
+    ],
+    "img": "pano/3F/ways/Cam_WASHITSU-301_b.webp",
+    "v": "d0a464bac1"
+   }
   },
   {
    "name": "Cam BED-301 a",
@@ -3740,11 +4054,18 @@
    },
    "floor": 6.09,
    "next": [
-    "Cam BED-301 b",
-    "Cam LDK-301 a",
-    "Cam LDK-301 b",
-    "Cam EVHALL stair"
-   ]
+    "Cam BED-301 b"
+   ],
+   "ahead": 4.06,
+   "over": {
+    "pos": [
+     3.75,
+     8.42,
+     2.55
+    ],
+    "img": "pano/3F/ways/Cam_BED-301_a.webp",
+    "v": "695e9993eb"
+   }
   },
   {
    "name": "Cam BED-301 b",
@@ -3787,7 +4108,17 @@
    "floor": 6.09,
    "next": [
     "Cam BED-301 a"
-   ]
+   ],
+   "ahead": 9.0,
+   "over": {
+    "pos": [
+     5.244,
+     8.4,
+     2.55
+    ],
+    "img": "pano/3F/ways/Cam_BED-301_b.webp",
+    "v": "faf76ff7d1"
+   }
   },
   {
    "name": "Cam LDK-301 a",
@@ -3829,13 +4160,18 @@
    },
    "floor": 6.09,
    "next": [
-    "Cam BED-301 a",
-    "Cam LDK-301 b",
-    "Cam WASH-301 a",
-    "Cam DK-302 a",
-    "Cam EVHALL stair",
-    "Cam EVHALL a"
-   ]
+    "Cam LDK-301 b"
+   ],
+   "ahead": 5.21,
+   "over": {
+    "pos": [
+     5.15,
+     8.42,
+     5.55
+    ],
+    "img": "pano/3F/ways/Cam_LDK-301_a.webp",
+    "v": "86592a2b4b"
+   }
   },
   {
    "name": "Cam LDK-301 b",
@@ -3877,11 +4213,18 @@
    },
    "floor": 6.09,
    "next": [
-    "Cam BED-301 a",
-    "Cam LDK-301 a",
-    "Cam DK-302 a",
-    "Cam EVHALL stair"
-   ]
+    "Cam LDK-301 a"
+   ],
+   "ahead": 5.0,
+   "over": {
+    "pos": [
+     4.75,
+     8.42,
+     3.15
+    ],
+    "img": "pano/3F/ways/Cam_LDK-301_b.webp",
+    "v": "383b6e88a5"
+   }
   },
   {
    "name": "Cam WASH-301 a",
@@ -3923,11 +4266,18 @@
    },
    "floor": 6.29,
    "next": [
-    "Cam LDK-301 a",
-    "Cam WASH-301 sr",
-    "Cam WC-301 a",
-    "Cam EVHALL a"
-   ]
+    "Cam WASH-301 sr"
+   ],
+   "ahead": 1.96,
+   "over": {
+    "pos": [
+     6.02,
+     8.445,
+     5.23
+    ],
+    "img": "pano/3F/ways/Cam_WASH-301_a.webp",
+    "v": "e270cb01f5"
+   }
   },
   {
    "name": "Cam WASH-301 sr",
@@ -3969,9 +4319,18 @@
    },
    "floor": 6.29,
    "next": [
-    "Cam WASH-301 a",
-    "Cam WC-301 a"
-   ]
+    "Cam WASH-301 a"
+   ],
+   "ahead": 1.36,
+   "over": {
+    "pos": [
+     6.044,
+     8.271,
+     3.637
+    ],
+    "img": "pano/3F/ways/Cam_WASH-301_sr.webp",
+    "v": "86a4561f54"
+   }
   },
   {
    "name": "Cam WC-301 a",
@@ -4012,10 +4371,17 @@
     }
    },
    "floor": 6.29,
-   "next": [
-    "Cam WASH-301 a",
-    "Cam WASH-301 sr"
-   ]
+   "next": [],
+   "ahead": 1.5,
+   "over": {
+    "pos": [
+     6.08,
+     8.44,
+     6.3
+    ],
+    "img": "pano/3F/ways/Cam_WC-301_a.webp",
+    "v": "8569427e4c"
+   }
   },
   {
    "name": "Cam DK-302 a",
@@ -4057,12 +4423,18 @@
    },
    "floor": 6.09,
    "next": [
-    "Cam LDK-301 a",
-    "Cam LDK-301 b",
-    "Cam DK-302 b",
-    "Cam EVHALL stair",
-    "Cam EVHALL a"
-   ]
+    "Cam DK-302 b"
+   ],
+   "ahead": 4.51,
+   "over": {
+    "pos": [
+     5.25,
+     8.42,
+     8.7
+    ],
+    "img": "pano/3F/ways/Cam_DK-302_a.webp",
+    "v": "e12ae54e1b"
+   }
   },
   {
    "name": "Cam DK-302 b",
@@ -4104,11 +4476,18 @@
    },
    "floor": 6.09,
    "next": [
-    "Cam DK-302 a",
-    "Cam WASH-302 a",
-    "Cam WASH-302 b",
-    "Cam WASH-302 sr"
-   ]
+    "Cam DK-302 a"
+   ],
+   "ahead": 5.5,
+   "over": {
+    "pos": [
+     0.6,
+     8.42,
+     8.75
+    ],
+    "img": "pano/3F/ways/Cam_DK-302_b.webp",
+    "v": "fb33369796"
+   }
   },
   {
    "name": "Cam WASH-302 a",
@@ -4150,10 +4529,19 @@
    },
    "floor": 6.29,
    "next": [
-    "Cam DK-302 b",
     "Cam WASH-302 b",
     "Cam WASH-302 sr"
-   ]
+   ],
+   "ahead": 2.33,
+   "over": {
+    "pos": [
+     0.6,
+     8.445,
+     8.2
+    ],
+    "img": "pano/3F/ways/Cam_WASH-302_a.webp",
+    "v": "bd0e5e733d"
+   }
   },
   {
    "name": "Cam WASH-302 b",
@@ -4195,10 +4583,18 @@
    },
    "floor": 6.29,
    "next": [
-    "Cam DK-302 b",
-    "Cam WASH-302 a",
-    "Cam WASH-302 sr"
-   ]
+    "Cam WASH-302 a"
+   ],
+   "ahead": 1.78,
+   "over": {
+    "pos": [
+     0.23,
+     8.425,
+     8.16
+    ],
+    "img": "pano/3F/ways/Cam_WASH-302_b.webp",
+    "v": "f9d9361b4b"
+   }
   },
   {
    "name": "Cam WASH-302 sr",
@@ -4240,10 +4636,18 @@
    },
    "floor": 6.29,
    "next": [
-    "Cam DK-302 b",
-    "Cam WASH-302 a",
-    "Cam WASH-302 b"
-   ]
+    "Cam WASH-302 a"
+   ],
+   "ahead": 1.17,
+   "over": {
+    "pos": [
+     0.491,
+     8.271,
+     6.564
+    ],
+    "img": "pano/3F/ways/Cam_WASH-302_sr.webp",
+    "v": "dcc264b438"
+   }
   },
   {
    "name": "Cam EVHALL stair",
@@ -4285,14 +4689,18 @@
    },
    "floor": 6.09,
    "next": [
-    "Cam WASHITSU-301 a",
-    "Cam BED-301 a",
-    "Cam LDK-301 a",
-    "Cam LDK-301 b",
-    "Cam DK-302 a",
-    "Cam EVHALL landing",
     "Cam EVHALL a"
-   ]
+   ],
+   "ahead": 3.47,
+   "over": {
+    "pos": [
+     5.4,
+     8.425,
+     7.0
+    ],
+    "img": "pano/3F/ways/Cam_EVHALL_stair.webp",
+    "v": "7f6dc6cf81"
+   }
   },
   {
    "name": "Cam EVHALL landing",
@@ -4333,9 +4741,17 @@
     }
    },
    "floor": 7.655,
-   "next": [
-    "Cam EVHALL stair"
-   ]
+   "next": [],
+   "ahead": 2.3,
+   "over": {
+    "pos": [
+     2.75,
+     10.577,
+     7.75
+    ],
+    "img": "pano/3F/ways/Cam_EVHALL_landing.webp",
+    "v": "c6eb7a69f1"
+   }
   },
   {
    "name": "Cam EVHALL a",
@@ -4377,11 +4793,18 @@
    },
    "floor": 6.09,
    "next": [
-    "Cam LDK-301 a",
-    "Cam WASH-301 a",
-    "Cam DK-302 a",
     "Cam EVHALL stair"
-   ]
+   ],
+   "ahead": 2.12,
+   "over": {
+    "pos": [
+     4.72,
+     8.425,
+     6.06
+    ],
+    "img": "pano/3F/ways/Cam_EVHALL_a.webp",
+    "v": "a3bd99abdf"
+   }
   },
   {
    "name": "Cam WASHITSU-401 a",
@@ -4423,9 +4846,18 @@
    },
    "floor": 9.52,
    "next": [
-    "Cam WASHITSU-401 b",
-    "Cam EVHALL stair"
-   ]
+    "Cam WASHITSU-401 b"
+   ],
+   "ahead": 2.99,
+   "over": {
+    "pos": [
+     3.15,
+     11.57,
+     2.45
+    ],
+    "img": "pano/4F/ways/Cam_WASHITSU-401_a.webp",
+    "v": "565ce7f88b"
+   }
   },
   {
    "name": "Cam WASHITSU-401 b",
@@ -4468,7 +4900,17 @@
    "floor": 9.52,
    "next": [
     "Cam WASHITSU-401 a"
-   ]
+   ],
+   "ahead": 3.71,
+   "over": {
+    "pos": [
+     3.15,
+     11.57,
+     0.45
+    ],
+    "img": "pano/4F/ways/Cam_WASHITSU-401_b.webp",
+    "v": "b66b07e22e"
+   }
   },
   {
    "name": "Cam BED-401 a",
@@ -4510,11 +4952,18 @@
    },
    "floor": 9.22,
    "next": [
-    "Cam BED-401 b",
-    "Cam LDK-401 a",
-    "Cam LDK-401 b",
-    "Cam EVHALL stair"
-   ]
+    "Cam BED-401 b"
+   ],
+   "ahead": 4.06,
+   "over": {
+    "pos": [
+     3.75,
+     11.55,
+     2.55
+    ],
+    "img": "pano/4F/ways/Cam_BED-401_a.webp",
+    "v": "2b3b95d9ec"
+   }
   },
   {
    "name": "Cam BED-401 b",
@@ -4557,7 +5006,17 @@
    "floor": 9.22,
    "next": [
     "Cam BED-401 a"
-   ]
+   ],
+   "ahead": 9.0,
+   "over": {
+    "pos": [
+     5.243,
+     11.53,
+     2.55
+    ],
+    "img": "pano/4F/ways/Cam_BED-401_b.webp",
+    "v": "cb6b45623b"
+   }
   },
   {
    "name": "Cam LDK-401 a",
@@ -4599,13 +5058,18 @@
    },
    "floor": 9.22,
    "next": [
-    "Cam BED-401 a",
-    "Cam LDK-401 b",
-    "Cam WASH-401 a",
-    "Cam DK-402 a",
-    "Cam EVHALL stair",
-    "Cam EVHALL a"
-   ]
+    "Cam LDK-401 b"
+   ],
+   "ahead": 5.21,
+   "over": {
+    "pos": [
+     5.15,
+     11.55,
+     5.55
+    ],
+    "img": "pano/4F/ways/Cam_LDK-401_a.webp",
+    "v": "3ee05e6449"
+   }
   },
   {
    "name": "Cam LDK-401 b",
@@ -4647,11 +5111,18 @@
    },
    "floor": 9.22,
    "next": [
-    "Cam BED-401 a",
-    "Cam LDK-401 a",
-    "Cam DK-402 a",
-    "Cam EVHALL stair"
-   ]
+    "Cam LDK-401 a"
+   ],
+   "ahead": 5.0,
+   "over": {
+    "pos": [
+     4.75,
+     11.55,
+     3.15
+    ],
+    "img": "pano/4F/ways/Cam_LDK-401_b.webp",
+    "v": "f9276327ac"
+   }
   },
   {
    "name": "Cam WASH-401 a",
@@ -4693,11 +5164,18 @@
    },
    "floor": 9.42,
    "next": [
-    "Cam LDK-401 a",
-    "Cam WASH-401 sr",
-    "Cam WC-401 a",
-    "Cam EVHALL a"
-   ]
+    "Cam WASH-401 sr"
+   ],
+   "ahead": 1.96,
+   "over": {
+    "pos": [
+     6.02,
+     11.575,
+     5.23
+    ],
+    "img": "pano/4F/ways/Cam_WASH-401_a.webp",
+    "v": "2915a9fb0f"
+   }
   },
   {
    "name": "Cam WASH-401 sr",
@@ -4739,9 +5217,18 @@
    },
    "floor": 9.42,
    "next": [
-    "Cam WASH-401 a",
-    "Cam WC-401 a"
-   ]
+    "Cam WASH-401 a"
+   ],
+   "ahead": 1.36,
+   "over": {
+    "pos": [
+     6.042,
+     11.401,
+     3.637
+    ],
+    "img": "pano/4F/ways/Cam_WASH-401_sr.webp",
+    "v": "20e827b302"
+   }
   },
   {
    "name": "Cam WC-401 a",
@@ -4782,10 +5269,17 @@
     }
    },
    "floor": 9.42,
-   "next": [
-    "Cam WASH-401 a",
-    "Cam WASH-401 sr"
-   ]
+   "next": [],
+   "ahead": 1.5,
+   "over": {
+    "pos": [
+     6.08,
+     11.57,
+     6.3
+    ],
+    "img": "pano/4F/ways/Cam_WC-401_a.webp",
+    "v": "61588cc458"
+   }
   },
   {
    "name": "Cam DK-402 a",
@@ -4827,12 +5321,18 @@
    },
    "floor": 9.22,
    "next": [
-    "Cam LDK-401 a",
-    "Cam LDK-401 b",
-    "Cam DK-402 b",
-    "Cam EVHALL stair",
-    "Cam EVHALL a"
-   ]
+    "Cam DK-402 b"
+   ],
+   "ahead": 4.51,
+   "over": {
+    "pos": [
+     5.25,
+     11.55,
+     8.7
+    ],
+    "img": "pano/4F/ways/Cam_DK-402_a.webp",
+    "v": "56271b01ef"
+   }
   },
   {
    "name": "Cam DK-402 b",
@@ -4874,11 +5374,18 @@
    },
    "floor": 9.22,
    "next": [
-    "Cam DK-402 a",
-    "Cam WASH-402 a",
-    "Cam WASH-402 b",
-    "Cam WASH-402 sr"
-   ]
+    "Cam DK-402 a"
+   ],
+   "ahead": 5.5,
+   "over": {
+    "pos": [
+     0.6,
+     11.55,
+     8.75
+    ],
+    "img": "pano/4F/ways/Cam_DK-402_b.webp",
+    "v": "2fe2e0a02f"
+   }
   },
   {
    "name": "Cam WASH-402 a",
@@ -4920,10 +5427,19 @@
    },
    "floor": 9.42,
    "next": [
-    "Cam DK-402 b",
     "Cam WASH-402 b",
     "Cam WASH-402 sr"
-   ]
+   ],
+   "ahead": 2.33,
+   "over": {
+    "pos": [
+     0.6,
+     11.575,
+     8.2
+    ],
+    "img": "pano/4F/ways/Cam_WASH-402_a.webp",
+    "v": "3b030776ae"
+   }
   },
   {
    "name": "Cam WASH-402 b",
@@ -4965,10 +5481,18 @@
    },
    "floor": 9.42,
    "next": [
-    "Cam DK-402 b",
-    "Cam WASH-402 a",
-    "Cam WASH-402 sr"
-   ]
+    "Cam WASH-402 a"
+   ],
+   "ahead": 1.8,
+   "over": {
+    "pos": [
+     0.23,
+     11.555,
+     8.16
+    ],
+    "img": "pano/4F/ways/Cam_WASH-402_b.webp",
+    "v": "4cd982ec3f"
+   }
   },
   {
    "name": "Cam WASH-402 sr",
@@ -5010,10 +5534,18 @@
    },
    "floor": 9.42,
    "next": [
-    "Cam DK-402 b",
-    "Cam WASH-402 a",
-    "Cam WASH-402 b"
-   ]
+    "Cam WASH-402 a"
+   ],
+   "ahead": 1.17,
+   "over": {
+    "pos": [
+     0.491,
+     11.401,
+     6.564
+    ],
+    "img": "pano/4F/ways/Cam_WASH-402_sr.webp",
+    "v": "6de15a1870"
+   }
   },
   {
    "name": "Cam EVHALL stair",
@@ -5055,14 +5587,18 @@
    },
    "floor": 9.22,
    "next": [
-    "Cam WASHITSU-401 a",
-    "Cam BED-401 a",
-    "Cam LDK-401 a",
-    "Cam LDK-401 b",
-    "Cam DK-402 a",
-    "Cam EVHALL landing",
     "Cam EVHALL a"
-   ]
+   ],
+   "ahead": 3.47,
+   "over": {
+    "pos": [
+     5.4,
+     11.555,
+     7.0
+    ],
+    "img": "pano/4F/ways/Cam_EVHALL_stair.webp",
+    "v": "90745a8423"
+   }
   },
   {
    "name": "Cam EVHALL landing",
@@ -5103,9 +5639,17 @@
     }
    },
    "floor": 10.783,
-   "next": [
-    "Cam EVHALL stair"
-   ]
+   "next": [],
+   "ahead": 1.83,
+   "over": {
+    "pos": [
+     2.75,
+     14.227,
+     7.75
+    ],
+    "img": "pano/4F/ways/Cam_EVHALL_landing.webp",
+    "v": "3c205aabce"
+   }
   },
   {
    "name": "Cam EVHALL a",
@@ -5147,11 +5691,18 @@
    },
    "floor": 9.22,
    "next": [
-    "Cam LDK-401 a",
-    "Cam WASH-401 a",
-    "Cam DK-402 a",
     "Cam EVHALL stair"
-   ]
+   ],
+   "ahead": 2.12,
+   "over": {
+    "pos": [
+     4.72,
+     11.555,
+     6.06
+    ],
+    "img": "pano/4F/ways/Cam_EVHALL_a.webp",
+    "v": "7f397acb7e"
+   }
   },
   {
    "name": "Cam BED-501 a",
@@ -5193,10 +5744,18 @@
    },
    "floor": 12.15,
    "next": [
-    "Cam BED-501 b",
-    "Cam WASH-501 a",
-    "Cam HALL a"
-   ]
+    "Cam BED-501 b"
+   ],
+   "ahead": 4.17,
+   "over": {
+    "pos": [
+     5.45,
+     14.345,
+     5.25
+    ],
+    "img": "pano/5F/ways/Cam_BED-501_a.webp",
+    "v": "170e347728"
+   }
   },
   {
    "name": "Cam BED-501 b",
@@ -5239,11 +5798,19 @@
    "floor": 12.15,
    "next": [
     "Cam BED-501 a",
-    "Cam WASH-501 a",
-    "Cam WC-501 a",
     "Cam ROOFBAL-N a",
     "Cam ROOFBAL-N b"
-   ]
+   ],
+   "ahead": 4.75,
+   "over": {
+    "pos": [
+     4.02,
+     14.325,
+     5.25
+    ],
+    "img": "pano/5F/ways/Cam_BED-501_b.webp",
+    "v": "690168ef14"
+   }
   },
   {
    "name": "Cam LDK-501 a",
@@ -5287,7 +5854,17 @@
    "next": [
     "Cam LDK-501 b",
     "Cam ROOFBAL-W a"
-   ]
+   ],
+   "ahead": 4.72,
+   "over": {
+    "pos": [
+     5.9,
+     14.345,
+     8.7
+    ],
+    "img": "pano/5F/ways/Cam_LDK-501_a.webp",
+    "v": "e93658b1a1"
+   }
   },
   {
    "name": "Cam LDK-501 b",
@@ -5330,7 +5907,17 @@
    "floor": 12.15,
    "next": [
     "Cam LDK-501 a"
-   ]
+   ],
+   "ahead": 4.4,
+   "over": {
+    "pos": [
+     2.25,
+     14.345,
+     11.3
+    ],
+    "img": "pano/5F/ways/Cam_LDK-501_b.webp",
+    "v": "239305d7a2"
+   }
   },
   {
    "name": "Cam WASH-501 a",
@@ -5372,11 +5959,18 @@
    },
    "floor": 12.35,
    "next": [
-    "Cam BED-501 a",
-    "Cam BED-501 b",
-    "Cam WASH-501 sr",
-    "Cam HALL a"
-   ]
+    "Cam WASH-501 sr"
+   ],
+   "ahead": 1.96,
+   "over": {
+    "pos": [
+     6.02,
+     14.37,
+     5.18
+    ],
+    "img": "pano/5F/ways/Cam_WASH-501_a.webp",
+    "v": "0fe4ad7e61"
+   }
   },
   {
    "name": "Cam WASH-501 sr",
@@ -5419,7 +6013,17 @@
    "floor": 12.35,
    "next": [
     "Cam WASH-501 a"
-   ]
+   ],
+   "ahead": 1.36,
+   "over": {
+    "pos": [
+     6.044,
+     14.331,
+     3.578
+    ],
+    "img": "pano/5F/ways/Cam_WASH-501_sr.webp",
+    "v": "e162f19930"
+   }
   },
   {
    "name": "Cam WC-501 a",
@@ -5460,10 +6064,17 @@
     }
    },
    "floor": 12.35,
-   "next": [
-    "Cam BED-501 b",
-    "Cam HALL a"
-   ]
+   "next": [],
+   "ahead": 1.8,
+   "over": {
+    "pos": [
+     5.78,
+     14.365,
+     6.34
+    ],
+    "img": "pano/5F/ways/Cam_WC-501_a.webp",
+    "v": "fc63d2c0a5"
+   }
   },
   {
    "name": "Cam HALL a",
@@ -5504,11 +6115,17 @@
     }
    },
    "floor": 12.15,
-   "next": [
-    "Cam BED-501 a",
-    "Cam WASH-501 a",
-    "Cam WC-501 a"
-   ]
+   "next": [],
+   "ahead": 2.1,
+   "over": {
+    "pos": [
+     4.74,
+     14.35,
+     6.08
+    ],
+    "img": "pano/5F/ways/Cam_HALL_a.webp",
+    "v": "db74df5733"
+   }
   },
   {
    "name": "Cam ROOFBAL-N a",
@@ -5552,7 +6169,17 @@
    "next": [
     "Cam BED-501 b",
     "Cam ROOFBAL-N b"
-   ]
+   ],
+   "ahead": 9.0,
+   "over": {
+    "pos": [
+     0.7,
+     14.85,
+     2.2
+    ],
+    "img": "pano/5F/ways/Cam_ROOFBAL-N_a.webp",
+    "v": "891a70117e"
+   }
   },
   {
    "name": "Cam ROOFBAL-N b",
@@ -5596,7 +6223,17 @@
    "next": [
     "Cam BED-501 b",
     "Cam ROOFBAL-N a"
-   ]
+   ],
+   "ahead": 9.0,
+   "over": {
+    "pos": [
+     4.55,
+     14.85,
+     0.75
+    ],
+    "img": "pano/5F/ways/Cam_ROOFBAL-N_b.webp",
+    "v": "305c215dc6"
+   }
   },
   {
    "name": "Cam ROOFBAL-W a",
@@ -5639,6 +6276,922 @@
    "floor": 12.15,
    "next": [
     "Cam LDK-501 a"
+   ],
+   "ahead": 4.91,
+   "over": {
+    "pos": [
+     1.15,
+     14.85,
+     10.9
+    ],
+    "img": "pano/5F/ways/Cam_ROOFBAL-W_a.webp",
+    "v": "925760b58a"
+   }
+  }
+ ],
+ "ways": [
+  {
+   "mode": "1F",
+   "between": [
+    "Cam EVHALL a",
+    "Cam EVHALL b"
+   ],
+   "small": [
+    {
+     "at": 0.2,
+     "img": "pano/1F/ways/Cam_EVHALL_a__Cam_EVHALL_b__20.webp",
+     "v": "796e61bf4a"
+    },
+    {
+     "at": 0.4,
+     "img": "pano/1F/ways/Cam_EVHALL_a__Cam_EVHALL_b__40.webp",
+     "v": "1c8d793ae9"
+    },
+    {
+     "at": 0.6,
+     "img": "pano/1F/ways/Cam_EVHALL_a__Cam_EVHALL_b__60.webp",
+     "v": "5d27574005"
+    },
+    {
+     "at": 0.8,
+     "img": "pano/1F/ways/Cam_EVHALL_a__Cam_EVHALL_b__80.webp",
+     "v": "406185a2f4"
+    }
+   ]
+  },
+  {
+   "mode": "1F",
+   "between": [
+    "Cam EVHALL a",
+    "Cam EVHALL c"
+   ],
+   "small": [
+    {
+     "at": 0.33,
+     "img": "pano/1F/ways/Cam_EVHALL_a__Cam_EVHALL_c__33.webp",
+     "v": "eec96223ea"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/1F/ways/Cam_EVHALL_a__Cam_EVHALL_c__67.webp",
+     "v": "ec559c1578"
+    }
+   ]
+  },
+  {
+   "mode": "1F",
+   "between": [
+    "Cam EVHALL a",
+    "Cam EVHALL d"
+   ],
+   "small": [
+    {
+     "at": 0.5,
+     "img": "pano/1F/ways/Cam_EVHALL_a__Cam_EVHALL_d__50.webp",
+     "v": "caa54fcb3a"
+    }
+   ]
+  },
+  {
+   "mode": "1F",
+   "between": [
+    "Cam EVHALL b",
+    "Cam EVHALL c"
+   ],
+   "small": [
+    {
+     "at": 0.33,
+     "img": "pano/1F/ways/Cam_EVHALL_b__Cam_EVHALL_c__33.webp",
+     "v": "453d3c85bc"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/1F/ways/Cam_EVHALL_b__Cam_EVHALL_c__67.webp",
+     "v": "133323f6dc"
+    }
+   ]
+  },
+  {
+   "mode": "1F",
+   "between": [
+    "Cam EVHALL b",
+    "Cam EVHALL d"
+   ],
+   "small": [
+    {
+     "at": 0.25,
+     "img": "pano/1F/ways/Cam_EVHALL_b__Cam_EVHALL_d__25.webp",
+     "v": "c8749a4601"
+    },
+    {
+     "at": 0.5,
+     "img": "pano/1F/ways/Cam_EVHALL_b__Cam_EVHALL_d__50.webp",
+     "v": "9d2f88886a"
+    },
+    {
+     "at": 0.75,
+     "img": "pano/1F/ways/Cam_EVHALL_b__Cam_EVHALL_d__75.webp",
+     "v": "928899d609"
+    }
+   ]
+  },
+  {
+   "mode": "1F",
+   "between": [
+    "Cam EVHALL c",
+    "Cam EVHALL d"
+   ],
+   "small": [
+    {
+     "at": 0.5,
+     "img": "pano/1F/ways/Cam_EVHALL_c__Cam_EVHALL_d__50.webp",
+     "v": "111c3a5424"
+    }
+   ]
+  },
+  {
+   "mode": "1F",
+   "between": [
+    "Cam ROOM-SE a",
+    "Cam ROOM-SE b"
+   ],
+   "small": [
+    {
+     "at": 0.5,
+     "img": "pano/1F/ways/Cam_ROOM-SE_a__Cam_ROOM-SE_b__50.webp",
+     "v": "be9f5c557d"
+    }
+   ]
+  },
+  {
+   "mode": "1F",
+   "between": [
+    "Cam GARAGE a",
+    "Cam GARAGE b"
+   ],
+   "small": [
+    {
+     "at": 0.17,
+     "img": "pano/1F/ways/Cam_GARAGE_a__Cam_GARAGE_b__17.webp",
+     "v": "5f37853ef4"
+    },
+    {
+     "at": 0.33,
+     "img": "pano/1F/ways/Cam_GARAGE_a__Cam_GARAGE_b__33.webp",
+     "v": "f9f62b2be8"
+    },
+    {
+     "at": 0.5,
+     "img": "pano/1F/ways/Cam_GARAGE_a__Cam_GARAGE_b__50.webp",
+     "v": "27a3316e40"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/1F/ways/Cam_GARAGE_a__Cam_GARAGE_b__67.webp",
+     "v": "6a2abd37f7"
+    },
+    {
+     "at": 0.83,
+     "img": "pano/1F/ways/Cam_GARAGE_a__Cam_GARAGE_b__83.webp",
+     "v": "e0e1f7331b"
+    }
+   ]
+  },
+  {
+   "mode": "1F",
+   "between": [
+    "Cam STAIR-HALL landing",
+    "Cam STAIR-HALL stair"
+   ],
+   "small": [
+    {
+     "at": 0.2,
+     "img": "pano/1F/ways/Cam_STAIR-HALL_landing__Cam_STAIR-HALL_stair__20.webp",
+     "v": "ec28baa301"
+    },
+    {
+     "at": 0.4,
+     "img": "pano/1F/ways/Cam_STAIR-HALL_landing__Cam_STAIR-HALL_stair__40.webp",
+     "v": "00560bab96"
+    },
+    {
+     "at": 0.6,
+     "img": "pano/1F/ways/Cam_STAIR-HALL_landing__Cam_STAIR-HALL_stair__60.webp",
+     "v": "1b15a21371"
+    },
+    {
+     "at": 0.8,
+     "img": "pano/1F/ways/Cam_STAIR-HALL_landing__Cam_STAIR-HALL_stair__80.webp",
+     "v": "05b806fdcc"
+    }
+   ]
+  },
+  {
+   "mode": "2F",
+   "between": [
+    "Cam WASHITSU-201 a",
+    "Cam WASHITSU-201 b"
+   ],
+   "small": [
+    {
+     "at": 0.33,
+     "img": "pano/2F/ways/Cam_WASHITSU-201_a__Cam_WASHITSU-201_b__33.webp",
+     "v": "906c5aa23f"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/2F/ways/Cam_WASHITSU-201_a__Cam_WASHITSU-201_b__67.webp",
+     "v": "31ecbea980"
+    }
+   ]
+  },
+  {
+   "mode": "2F",
+   "between": [
+    "Cam BED-201 a",
+    "Cam BED-201 b"
+   ],
+   "small": [
+    {
+     "at": 0.33,
+     "img": "pano/2F/ways/Cam_BED-201_a__Cam_BED-201_b__33.webp",
+     "v": "0117203138"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/2F/ways/Cam_BED-201_a__Cam_BED-201_b__67.webp",
+     "v": "f5e16e28ff"
+    }
+   ]
+  },
+  {
+   "mode": "2F",
+   "between": [
+    "Cam LDK-201 a",
+    "Cam LDK-201 b"
+   ],
+   "small": [
+    {
+     "at": 0.25,
+     "img": "pano/2F/ways/Cam_LDK-201_a__Cam_LDK-201_b__25.webp",
+     "v": "24cefb8e40"
+    },
+    {
+     "at": 0.5,
+     "img": "pano/2F/ways/Cam_LDK-201_a__Cam_LDK-201_b__50.webp",
+     "v": "4b1ce4b82e"
+    },
+    {
+     "at": 0.75,
+     "img": "pano/2F/ways/Cam_LDK-201_a__Cam_LDK-201_b__75.webp",
+     "v": "7aae616103"
+    }
+   ]
+  },
+  {
+   "mode": "2F",
+   "between": [
+    "Cam WASH-201 a",
+    "Cam WASH-201 sr"
+   ],
+   "small": [
+    {
+     "at": 0.33,
+     "img": "pano/2F/ways/Cam_WASH-201_a__Cam_WASH-201_sr__33.webp",
+     "v": "da03f120ea"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/2F/ways/Cam_WASH-201_a__Cam_WASH-201_sr__67.webp",
+     "v": "57a545c72d"
+    }
+   ]
+  },
+  {
+   "mode": "2F",
+   "between": [
+    "Cam WASHITSU-202 a",
+    "Cam WASHITSU-202 b"
+   ],
+   "small": [
+    {
+     "at": 0.25,
+     "img": "pano/2F/ways/Cam_WASHITSU-202_a__Cam_WASHITSU-202_b__25.webp",
+     "v": "37b6207cc7"
+    },
+    {
+     "at": 0.5,
+     "img": "pano/2F/ways/Cam_WASHITSU-202_a__Cam_WASHITSU-202_b__50.webp",
+     "v": "2e49f9b325"
+    },
+    {
+     "at": 0.75,
+     "img": "pano/2F/ways/Cam_WASHITSU-202_a__Cam_WASHITSU-202_b__75.webp",
+     "v": "a92389196a"
+    }
+   ]
+  },
+  {
+   "mode": "2F",
+   "between": [
+    "Cam WASH-202 a",
+    "Cam WASH-202 b"
+   ],
+   "small": [
+    {
+     "at": 0.5,
+     "img": "pano/2F/ways/Cam_WASH-202_a__Cam_WASH-202_b__50.webp",
+     "v": "7ca7d97469"
+    }
+   ]
+  },
+  {
+   "mode": "2F",
+   "between": [
+    "Cam WASH-202 a",
+    "Cam WASH-202 sr"
+   ],
+   "small": [
+    {
+     "at": 0.33,
+     "img": "pano/2F/ways/Cam_WASH-202_a__Cam_WASH-202_sr__33.webp",
+     "v": "845468f6aa"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/2F/ways/Cam_WASH-202_a__Cam_WASH-202_sr__67.webp",
+     "v": "d606170fcf"
+    }
+   ]
+  },
+  {
+   "mode": "2F",
+   "between": [
+    "Cam EVHALL landing",
+    "Cam EVHALL stair"
+   ],
+   "small": [
+    {
+     "at": 0.2,
+     "img": "pano/2F/ways/Cam_EVHALL_landing__Cam_EVHALL_stair__20.webp",
+     "v": "a5cd8ac237"
+    },
+    {
+     "at": 0.4,
+     "img": "pano/2F/ways/Cam_EVHALL_landing__Cam_EVHALL_stair__40.webp",
+     "v": "96b3cfd12f"
+    },
+    {
+     "at": 0.6,
+     "img": "pano/2F/ways/Cam_EVHALL_landing__Cam_EVHALL_stair__60.webp",
+     "v": "19050772de"
+    },
+    {
+     "at": 0.8,
+     "img": "pano/2F/ways/Cam_EVHALL_landing__Cam_EVHALL_stair__80.webp",
+     "v": "353094e51f"
+    }
+   ]
+  },
+  {
+   "mode": "2F",
+   "between": [
+    "Cam EVHALL a",
+    "Cam EVHALL stair"
+   ],
+   "small": [
+    {
+     "at": 0.5,
+     "img": "pano/2F/ways/Cam_EVHALL_a__Cam_EVHALL_stair__50.webp",
+     "v": "91f6452d4a"
+    }
+   ]
+  },
+  {
+   "mode": "3F",
+   "between": [
+    "Cam WASHITSU-301 a",
+    "Cam WASHITSU-301 b"
+   ],
+   "small": [
+    {
+     "at": 0.33,
+     "img": "pano/3F/ways/Cam_WASHITSU-301_a__Cam_WASHITSU-301_b__33.webp",
+     "v": "0062814437"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/3F/ways/Cam_WASHITSU-301_a__Cam_WASHITSU-301_b__67.webp",
+     "v": "44d3039852"
+    }
+   ]
+  },
+  {
+   "mode": "3F",
+   "between": [
+    "Cam BED-301 a",
+    "Cam BED-301 b"
+   ],
+   "small": [
+    {
+     "at": 0.33,
+     "img": "pano/3F/ways/Cam_BED-301_a__Cam_BED-301_b__33.webp",
+     "v": "e55d6b524a"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/3F/ways/Cam_BED-301_a__Cam_BED-301_b__67.webp",
+     "v": "2d0c43ca7c"
+    }
+   ]
+  },
+  {
+   "mode": "3F",
+   "between": [
+    "Cam LDK-301 a",
+    "Cam LDK-301 b"
+   ],
+   "small": [
+    {
+     "at": 0.25,
+     "img": "pano/3F/ways/Cam_LDK-301_a__Cam_LDK-301_b__25.webp",
+     "v": "9b239bd17e"
+    },
+    {
+     "at": 0.5,
+     "img": "pano/3F/ways/Cam_LDK-301_a__Cam_LDK-301_b__50.webp",
+     "v": "0ee2aa8fc0"
+    },
+    {
+     "at": 0.75,
+     "img": "pano/3F/ways/Cam_LDK-301_a__Cam_LDK-301_b__75.webp",
+     "v": "d7b3036328"
+    }
+   ]
+  },
+  {
+   "mode": "3F",
+   "between": [
+    "Cam WASH-301 a",
+    "Cam WASH-301 sr"
+   ],
+   "small": [
+    {
+     "at": 0.33,
+     "img": "pano/3F/ways/Cam_WASH-301_a__Cam_WASH-301_sr__33.webp",
+     "v": "0e70ffc065"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/3F/ways/Cam_WASH-301_a__Cam_WASH-301_sr__67.webp",
+     "v": "ad7af7c456"
+    }
+   ]
+  },
+  {
+   "mode": "3F",
+   "between": [
+    "Cam DK-302 a",
+    "Cam DK-302 b"
+   ],
+   "small": [
+    {
+     "at": 0.17,
+     "img": "pano/3F/ways/Cam_DK-302_a__Cam_DK-302_b__17.webp",
+     "v": "9ce81c0b2d"
+    },
+    {
+     "at": 0.33,
+     "img": "pano/3F/ways/Cam_DK-302_a__Cam_DK-302_b__33.webp",
+     "v": "4ecfd43bad"
+    },
+    {
+     "at": 0.5,
+     "img": "pano/3F/ways/Cam_DK-302_a__Cam_DK-302_b__50.webp",
+     "v": "51ea4c4370"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/3F/ways/Cam_DK-302_a__Cam_DK-302_b__67.webp",
+     "v": "f353f22bae"
+    },
+    {
+     "at": 0.83,
+     "img": "pano/3F/ways/Cam_DK-302_a__Cam_DK-302_b__83.webp",
+     "v": "ce8e35d459"
+    }
+   ]
+  },
+  {
+   "mode": "3F",
+   "between": [
+    "Cam WASH-302 a",
+    "Cam WASH-302 b"
+   ],
+   "small": [
+    {
+     "at": 0.5,
+     "img": "pano/3F/ways/Cam_WASH-302_a__Cam_WASH-302_b__50.webp",
+     "v": "5bead7dd4b"
+    }
+   ]
+  },
+  {
+   "mode": "3F",
+   "between": [
+    "Cam WASH-302 a",
+    "Cam WASH-302 sr"
+   ],
+   "small": [
+    {
+     "at": 0.33,
+     "img": "pano/3F/ways/Cam_WASH-302_a__Cam_WASH-302_sr__33.webp",
+     "v": "eb6d82d20c"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/3F/ways/Cam_WASH-302_a__Cam_WASH-302_sr__67.webp",
+     "v": "e74fbb7b20"
+    }
+   ]
+  },
+  {
+   "mode": "3F",
+   "between": [
+    "Cam EVHALL a",
+    "Cam EVHALL stair"
+   ],
+   "small": [
+    {
+     "at": 0.5,
+     "img": "pano/3F/ways/Cam_EVHALL_a__Cam_EVHALL_stair__50.webp",
+     "v": "8b06c34654"
+    }
+   ]
+  },
+  {
+   "mode": "4F",
+   "between": [
+    "Cam WASHITSU-401 a",
+    "Cam WASHITSU-401 b"
+   ],
+   "small": [
+    {
+     "at": 0.33,
+     "img": "pano/4F/ways/Cam_WASHITSU-401_a__Cam_WASHITSU-401_b__33.webp",
+     "v": "3e6e3e8e5c"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/4F/ways/Cam_WASHITSU-401_a__Cam_WASHITSU-401_b__67.webp",
+     "v": "81024935c6"
+    }
+   ]
+  },
+  {
+   "mode": "4F",
+   "between": [
+    "Cam BED-401 a",
+    "Cam BED-401 b"
+   ],
+   "small": [
+    {
+     "at": 0.33,
+     "img": "pano/4F/ways/Cam_BED-401_a__Cam_BED-401_b__33.webp",
+     "v": "0640594c7b"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/4F/ways/Cam_BED-401_a__Cam_BED-401_b__67.webp",
+     "v": "781195cb32"
+    }
+   ]
+  },
+  {
+   "mode": "4F",
+   "between": [
+    "Cam LDK-401 a",
+    "Cam LDK-401 b"
+   ],
+   "small": [
+    {
+     "at": 0.25,
+     "img": "pano/4F/ways/Cam_LDK-401_a__Cam_LDK-401_b__25.webp",
+     "v": "35006af618"
+    },
+    {
+     "at": 0.5,
+     "img": "pano/4F/ways/Cam_LDK-401_a__Cam_LDK-401_b__50.webp",
+     "v": "445c4ead27"
+    },
+    {
+     "at": 0.75,
+     "img": "pano/4F/ways/Cam_LDK-401_a__Cam_LDK-401_b__75.webp",
+     "v": "ffa2ee4477"
+    }
+   ]
+  },
+  {
+   "mode": "4F",
+   "between": [
+    "Cam WASH-401 a",
+    "Cam WASH-401 sr"
+   ],
+   "small": [
+    {
+     "at": 0.33,
+     "img": "pano/4F/ways/Cam_WASH-401_a__Cam_WASH-401_sr__33.webp",
+     "v": "ca3beb0043"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/4F/ways/Cam_WASH-401_a__Cam_WASH-401_sr__67.webp",
+     "v": "3699a53134"
+    }
+   ]
+  },
+  {
+   "mode": "4F",
+   "between": [
+    "Cam DK-402 a",
+    "Cam DK-402 b"
+   ],
+   "small": [
+    {
+     "at": 0.17,
+     "img": "pano/4F/ways/Cam_DK-402_a__Cam_DK-402_b__17.webp",
+     "v": "98da18dfac"
+    },
+    {
+     "at": 0.33,
+     "img": "pano/4F/ways/Cam_DK-402_a__Cam_DK-402_b__33.webp",
+     "v": "e121ab4d48"
+    },
+    {
+     "at": 0.5,
+     "img": "pano/4F/ways/Cam_DK-402_a__Cam_DK-402_b__50.webp",
+     "v": "0243a57988"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/4F/ways/Cam_DK-402_a__Cam_DK-402_b__67.webp",
+     "v": "08cbf64310"
+    },
+    {
+     "at": 0.83,
+     "img": "pano/4F/ways/Cam_DK-402_a__Cam_DK-402_b__83.webp",
+     "v": "aa08728568"
+    }
+   ]
+  },
+  {
+   "mode": "4F",
+   "between": [
+    "Cam WASH-402 a",
+    "Cam WASH-402 b"
+   ],
+   "small": [
+    {
+     "at": 0.5,
+     "img": "pano/4F/ways/Cam_WASH-402_a__Cam_WASH-402_b__50.webp",
+     "v": "7bd4735ee9"
+    }
+   ]
+  },
+  {
+   "mode": "4F",
+   "between": [
+    "Cam WASH-402 a",
+    "Cam WASH-402 sr"
+   ],
+   "small": [
+    {
+     "at": 0.33,
+     "img": "pano/4F/ways/Cam_WASH-402_a__Cam_WASH-402_sr__33.webp",
+     "v": "d1fa3cba98"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/4F/ways/Cam_WASH-402_a__Cam_WASH-402_sr__67.webp",
+     "v": "40e0e2f418"
+    }
+   ]
+  },
+  {
+   "mode": "4F",
+   "between": [
+    "Cam EVHALL a",
+    "Cam EVHALL stair"
+   ],
+   "small": [
+    {
+     "at": 0.5,
+     "img": "pano/4F/ways/Cam_EVHALL_a__Cam_EVHALL_stair__50.webp",
+     "v": "1d4bfab3eb"
+    }
+   ]
+  },
+  {
+   "mode": "5F",
+   "between": [
+    "Cam BED-501 a",
+    "Cam BED-501 b"
+   ],
+   "small": [
+    {
+     "at": 0.5,
+     "img": "pano/5F/ways/Cam_BED-501_a__Cam_BED-501_b__50.webp",
+     "v": "3acafdd784"
+    }
+   ]
+  },
+  {
+   "mode": "5F",
+   "between": [
+    "Cam BED-501 b",
+    "Cam ROOFBAL-N a"
+   ],
+   "small": [
+    {
+     "at": 0.17,
+     "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_a__17.webp",
+     "v": "7c1a8a9424"
+    },
+    {
+     "at": 0.33,
+     "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_a__33.webp",
+     "v": "c60dd466ab"
+    },
+    {
+     "at": 0.5,
+     "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_a__50.webp",
+     "v": "7863fed665"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_a__67.webp",
+     "v": "5a7bbc4ddc"
+    },
+    {
+     "at": 0.83,
+     "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_a__83.webp",
+     "v": "2d0308d5fd"
+    }
+   ]
+  },
+  {
+   "mode": "5F",
+   "between": [
+    "Cam BED-501 b",
+    "Cam ROOFBAL-N b"
+   ],
+   "small": [
+    {
+     "at": 0.17,
+     "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_b__17.webp",
+     "v": "34e07f79e7"
+    },
+    {
+     "at": 0.33,
+     "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_b__33.webp",
+     "v": "10a86bd9e3"
+    },
+    {
+     "at": 0.5,
+     "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_b__50.webp",
+     "v": "44ee235535"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_b__67.webp",
+     "v": "50afa3c15d"
+    },
+    {
+     "at": 0.83,
+     "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_b__83.webp",
+     "v": "7a50d32ec0"
+    }
+   ]
+  },
+  {
+   "mode": "5F",
+   "between": [
+    "Cam LDK-501 a",
+    "Cam LDK-501 b"
+   ],
+   "small": [
+    {
+     "at": 0.17,
+     "img": "pano/5F/ways/Cam_LDK-501_a__Cam_LDK-501_b__17.webp",
+     "v": "cc46e6e542"
+    },
+    {
+     "at": 0.33,
+     "img": "pano/5F/ways/Cam_LDK-501_a__Cam_LDK-501_b__33.webp",
+     "v": "be219bbeae"
+    },
+    {
+     "at": 0.5,
+     "img": "pano/5F/ways/Cam_LDK-501_a__Cam_LDK-501_b__50.webp",
+     "v": "c47c5bf4e9"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/5F/ways/Cam_LDK-501_a__Cam_LDK-501_b__67.webp",
+     "v": "54622ac73f"
+    },
+    {
+     "at": 0.83,
+     "img": "pano/5F/ways/Cam_LDK-501_a__Cam_LDK-501_b__83.webp",
+     "v": "9f38cffd9e"
+    }
+   ]
+  },
+  {
+   "mode": "5F",
+   "between": [
+    "Cam LDK-501 a",
+    "Cam ROOFBAL-W a"
+   ],
+   "small": [
+    {
+     "at": 0.17,
+     "img": "pano/5F/ways/Cam_LDK-501_a__Cam_ROOFBAL-W_a__17.webp",
+     "v": "6bee06f47d"
+    },
+    {
+     "at": 0.33,
+     "img": "pano/5F/ways/Cam_LDK-501_a__Cam_ROOFBAL-W_a__33.webp",
+     "v": "c2bcd237f6"
+    },
+    {
+     "at": 0.5,
+     "img": "pano/5F/ways/Cam_LDK-501_a__Cam_ROOFBAL-W_a__50.webp",
+     "v": "2058840d9c"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/5F/ways/Cam_LDK-501_a__Cam_ROOFBAL-W_a__67.webp",
+     "v": "dcc54a3d36"
+    },
+    {
+     "at": 0.83,
+     "img": "pano/5F/ways/Cam_LDK-501_a__Cam_ROOFBAL-W_a__83.webp",
+     "v": "8f528103cb"
+    }
+   ]
+  },
+  {
+   "mode": "5F",
+   "between": [
+    "Cam WASH-501 a",
+    "Cam WASH-501 sr"
+   ],
+   "small": [
+    {
+     "at": 0.33,
+     "img": "pano/5F/ways/Cam_WASH-501_a__Cam_WASH-501_sr__33.webp",
+     "v": "f824832617"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/5F/ways/Cam_WASH-501_a__Cam_WASH-501_sr__67.webp",
+     "v": "1f259c1e4f"
+    }
+   ]
+  },
+  {
+   "mode": "5F",
+   "between": [
+    "Cam ROOFBAL-N a",
+    "Cam ROOFBAL-N b"
+   ],
+   "small": [
+    {
+     "at": 0.17,
+     "img": "pano/5F/ways/Cam_ROOFBAL-N_a__Cam_ROOFBAL-N_b__17.webp",
+     "v": "f0ce834ac3"
+    },
+    {
+     "at": 0.33,
+     "img": "pano/5F/ways/Cam_ROOFBAL-N_a__Cam_ROOFBAL-N_b__33.webp",
+     "v": "193dd778d0"
+    },
+    {
+     "at": 0.5,
+     "img": "pano/5F/ways/Cam_ROOFBAL-N_a__Cam_ROOFBAL-N_b__50.webp",
+     "v": "81307c16a9"
+    },
+    {
+     "at": 0.67,
+     "img": "pano/5F/ways/Cam_ROOFBAL-N_a__Cam_ROOFBAL-N_b__67.webp",
+     "v": "1e0f4faf7c"
+    },
+    {
+     "at": 0.83,
+     "img": "pano/5F/ways/Cam_ROOFBAL-N_a__Cam_ROOFBAL-N_b__83.webp",
+     "v": "4a65e7f79f"
+    }
    ]
   }
  ],

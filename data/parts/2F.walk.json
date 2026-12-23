@@ -1,0 +1,366 @@
+{
+ "cameras": {
+  "Cam WASHITSU-201 a": [
+   3.15,
+   4.39,
+   2.45
+  ],
+  "Cam WASHITSU-201 b": [
+   3.15,
+   4.39,
+   0.45
+  ],
+  "Cam BED-201 a": [
+   3.75,
+   4.19,
+   2.55
+  ],
+  "Cam BED-201 b": [
+   5.245,
+   3.99,
+   2.55
+  ],
+  "Cam LDK-201 a": [
+   5.15,
+   4.19,
+   5.55
+  ],
+  "Cam LDK-201 b": [
+   4.75,
+   4.19,
+   3.15
+  ],
+  "Cam WASH-201 a": [
+   6.02,
+   4.44,
+   5.23
+  ],
+  "Cam WASH-201 sr": [
+   6.044,
+   4.38,
+   3.637
+  ],
+  "Cam WC-201 a": [
+   6.08,
+   4.39,
+   6.3
+  ],
+  "Cam WASHITSU-202 a": [
+   2.68,
+   4.39,
+   11.42
+  ],
+  "Cam WASHITSU-202 b": [
+   4.8,
+   4.24,
+   9.56
+  ],
+  "Cam DK-202 a": [
+   2.35,
+   4.19,
+   8.56
+  ],
+  "Cam BED-202 a": [
+   5.78,
+   4.19,
+   8.6
+  ],
+  "Cam WASH-202 a": [
+   0.6,
+   4.44,
+   8.2
+  ],
+  "Cam WASH-202 b": [
+   0.23,
+   4.24,
+   8.16
+  ],
+  "Cam WASH-202 sr": [
+   0.491,
+   4.38,
+   6.564
+  ],
+  "Cam EVHALL stair": [
+   5.4,
+   4.24,
+   7.0
+  ],
+  "Cam EVHALL landing": [
+   2.75,
+   5.94,
+   7.75
+  ],
+  "Cam EVHALL a": [
+   4.72,
+   4.24,
+   6.06
+  ]
+ },
+ "next": {
+  "Cam WASHITSU-201 a": [
+   "Cam WASHITSU-201 b"
+  ],
+  "Cam WASHITSU-201 b": [
+   "Cam WASHITSU-201 a"
+  ],
+  "Cam BED-201 a": [
+   "Cam BED-201 b"
+  ],
+  "Cam BED-201 b": [
+   "Cam BED-201 a"
+  ],
+  "Cam LDK-201 a": [
+   "Cam LDK-201 b"
+  ],
+  "Cam LDK-201 b": [
+   "Cam LDK-201 a"
+  ],
+  "Cam WASH-201 a": [
+   "Cam WASH-201 sr"
+  ],
+  "Cam WASH-201 sr": [
+   "Cam WASH-201 a"
+  ],
+  "Cam WC-201 a": [],
+  "Cam WASHITSU-202 a": [
+   "Cam WASHITSU-202 b"
+  ],
+  "Cam WASHITSU-202 b": [
+   "Cam WASHITSU-202 a"
+  ],
+  "Cam DK-202 a": [],
+  "Cam BED-202 a": [],
+  "Cam WASH-202 a": [
+   "Cam WASH-202 b",
+   "Cam WASH-202 sr"
+  ],
+  "Cam WASH-202 b": [
+   "Cam WASH-202 a"
+  ],
+  "Cam WASH-202 sr": [
+   "Cam WASH-202 a"
+  ],
+  "Cam EVHALL stair": [
+   "Cam EVHALL landing",
+   "Cam EVHALL a"
+  ],
+  "Cam EVHALL landing": [
+   "Cam EVHALL stair"
+  ],
+  "Cam EVHALL a": [
+   "Cam EVHALL stair"
+  ]
+ },
+ "ahead": {
+  "Cam WASHITSU-201 a": 2.99,
+  "Cam WASHITSU-201 b": 3.76,
+  "Cam BED-201 a": 4.06,
+  "Cam BED-201 b": 9.0,
+  "Cam LDK-201 a": 5.21,
+  "Cam LDK-201 b": 5.0,
+  "Cam WASH-201 a": 1.96,
+  "Cam WASH-201 sr": 1.36,
+  "Cam WC-201 a": 1.5,
+  "Cam WASHITSU-202 a": 2.98,
+  "Cam WASHITSU-202 b": 2.85,
+  "Cam DK-202 a": 3.41,
+  "Cam BED-202 a": 2.86,
+  "Cam WASH-202 a": 2.33,
+  "Cam WASH-202 b": 1.78,
+  "Cam WASH-202 sr": 1.17,
+  "Cam EVHALL stair": 3.47,
+  "Cam EVHALL landing": 2.3,
+  "Cam EVHALL a": 2.12
+ },
+ "over": {
+  "Cam WASHITSU-201 a": [
+   3.15,
+   5.29,
+   2.45
+  ],
+  "Cam WASHITSU-201 b": [
+   3.15,
+   5.29,
+   0.45
+  ],
+  "Cam BED-201 a": [
+   3.75,
+   5.27,
+   2.55
+  ],
+  "Cam BED-201 b": [
+   5.245,
+   5.25,
+   2.55
+  ],
+  "Cam LDK-201 a": [
+   5.15,
+   5.27,
+   5.55
+  ],
+  "Cam LDK-201 b": [
+   4.75,
+   5.27,
+   3.15
+  ],
+  "Cam WASH-201 a": [
+   6.02,
+   5.295,
+   5.23
+  ],
+  "Cam WASH-201 sr": [
+   6.044,
+   5.121,
+   3.637
+  ],
+  "Cam WC-201 a": [
+   6.08,
+   5.29,
+   6.3
+  ],
+  "Cam WASHITSU-202 a": [
+   2.68,
+   5.29,
+   11.42
+  ],
+  "Cam WASHITSU-202 b": [
+   4.8,
+   5.275,
+   9.56
+  ],
+  "Cam DK-202 a": [
+   2.35,
+   5.27,
+   8.56
+  ],
+  "Cam BED-202 a": [
+   5.78,
+   5.27,
+   8.6
+  ],
+  "Cam WASH-202 a": [
+   0.6,
+   5.295,
+   8.2
+  ],
+  "Cam WASH-202 b": [
+   0.23,
+   5.275,
+   8.16
+  ],
+  "Cam WASH-202 sr": [
+   0.491,
+   5.121,
+   6.564
+  ],
+  "Cam EVHALL a": [
+   4.72,
+   5.275,
+   6.06
+  ],
+  "Cam EVHALL landing": [
+   2.75,
+   7.447,
+   7.75
+  ],
+  "Cam EVHALL stair": [
+   5.4,
+   5.275,
+   7.0
+  ]
+ },
+ "ways": [
+  {
+   "between": [
+    "Cam WASHITSU-201 a",
+    "Cam WASHITSU-201 b"
+   ],
+   "at": [
+    0.33,
+    0.67
+   ]
+  },
+  {
+   "between": [
+    "Cam BED-201 a",
+    "Cam BED-201 b"
+   ],
+   "at": [
+    0.33,
+    0.67
+   ]
+  },
+  {
+   "between": [
+    "Cam LDK-201 a",
+    "Cam LDK-201 b"
+   ],
+   "at": [
+    0.25,
+    0.5,
+    0.75
+   ]
+  },
+  {
+   "between": [
+    "Cam WASH-201 a",
+    "Cam WASH-201 sr"
+   ],
+   "at": [
+    0.33,
+    0.67
+   ]
+  },
+  {
+   "between": [
+    "Cam WASHITSU-202 a",
+    "Cam WASHITSU-202 b"
+   ],
+   "at": [
+    0.25,
+    0.5,
+    0.75
+   ]
+  },
+  {
+   "between": [
+    "Cam WASH-202 a",
+    "Cam WASH-202 b"
+   ],
+   "at": [
+    0.5
+   ]
+  },
+  {
+   "between": [
+    "Cam WASH-202 a",
+    "Cam WASH-202 sr"
+   ],
+   "at": [
+    0.33,
+    0.67
+   ]
+  },
+  {
+   "between": [
+    "Cam EVHALL landing",
+    "Cam EVHALL stair"
+   ],
+   "at": [
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "between": [
+    "Cam EVHALL a",
+    "Cam EVHALL stair"
+   ],
+   "at": [
+    0.5
+   ]
+  }
+ ]
+}

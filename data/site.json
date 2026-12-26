@@ -1,6 +1,6 @@
 {
  "title": "(仮称)向島3丁目ホテル",
- "updated": "2026-12-24",
+ "updated": "2026-12-26",
  "cut": 1.4,
  "slab": 0.15,
  "floors": [
@@ -2143,7 +2143,7 @@
     "dir": "pano/1F/Cam_EVHALL_a",
     "cols": 4,
     "rows": 2,
-    "v": "b3bd17dc60",
+    "v": "94df8df946",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2164,7 +2164,7 @@
      10.65
     ],
     "img": "pano/1F/ways/Cam_EVHALL_a.webp",
-    "v": "dabd351351"
+    "v": "d96fe50f7e"
    }
   },
   {
@@ -2198,7 +2198,7 @@
     "dir": "pano/1F/Cam_EVHALL_b",
     "cols": 4,
     "rows": 2,
-    "v": "4e5fcd7f44",
+    "v": "07f7658197",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2219,7 +2219,7 @@
      7.6
     ],
     "img": "pano/1F/ways/Cam_EVHALL_b.webp",
-    "v": "ec39220bc5"
+    "v": "9869d8d87a"
    }
   },
   {
@@ -2253,7 +2253,7 @@
     "dir": "pano/1F/Cam_EVHALL_c",
     "cols": 4,
     "rows": 2,
-    "v": "be3fb10284",
+    "v": "c02ab07170",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2274,7 +2274,7 @@
      9.6
     ],
     "img": "pano/1F/ways/Cam_EVHALL_c.webp",
-    "v": "ed4a3fedc5"
+    "v": "97fcd1f374"
    }
   },
   {
@@ -2308,7 +2308,7 @@
     "dir": "pano/1F/Cam_EVHALL_d",
     "cols": 4,
     "rows": 2,
-    "v": "e09c538be4",
+    "v": "5aff18bdb8",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2329,7 +2329,7 @@
      10.005
     ],
     "img": "pano/1F/ways/Cam_EVHALL_d.webp",
-    "v": "5c3c841c9c"
+    "v": "30b1a52c31"
    }
   },
   {
@@ -2363,7 +2363,7 @@
     "dir": "pano/1F/Cam_STAIR-HALL_stair",
     "cols": 4,
     "rows": 2,
-    "v": "217d074d17",
+    "v": "d980bf745c",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2382,7 +2382,7 @@
      6.45
     ],
     "img": "pano/1F/ways/Cam_STAIR-HALL_stair.webp",
-    "v": "c740502ba5"
+    "v": "49d760e62c"
    }
   },
   {
@@ -2416,7 +2416,7 @@
     "dir": "pano/1F/Cam_STAIR-HALL_landing",
     "cols": 4,
     "rows": 2,
-    "v": "e929b88845",
+    "v": "67e2a95715",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2435,7 +2435,7 @@
      6.15
     ],
     "img": "pano/1F/ways/Cam_STAIR-HALL_landing.webp",
-    "v": "c01cae6d3f"
+    "v": "bb113a157b"
    }
   },
   {
@@ -2469,7 +2469,7 @@
     "dir": "pano/1F/Cam_ROOM-SE_a",
     "cols": 4,
     "rows": 2,
-    "v": "f34e3044d3",
+    "v": "b91a4a3ca4",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2488,7 +2488,7 @@
      11.35
     ],
     "img": "pano/1F/ways/Cam_ROOM-SE_a.webp",
-    "v": "b2c62f366e"
+    "v": "47fd83e818"
    }
   },
   {
@@ -2522,7 +2522,7 @@
     "dir": "pano/1F/Cam_ROOM-SE_b",
     "cols": 4,
     "rows": 2,
-    "v": "1e1d8442ab",
+    "v": "25c1692a9f",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2541,7 +2541,7 @@
      10.95
     ],
     "img": "pano/1F/ways/Cam_ROOM-SE_b.webp",
-    "v": "4ea848cb5d"
+    "v": "b79633339b"
    }
   },
   {
@@ -2575,7 +2575,7 @@
     "dir": "pano/1F/Cam_WC1F_a",
     "cols": 4,
     "rows": 2,
-    "v": "b3102f6dfc",
+    "v": "b9083691d3",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2592,7 +2592,7 @@
      8.2
     ],
     "img": "pano/1F/ways/Cam_WC1F_a.webp",
-    "v": "56b8aeed84"
+    "v": "305abc9619"
    }
   },
   {
@@ -2626,7 +2626,7 @@
     "dir": "pano/1F/Cam_GOMI_a",
     "cols": 4,
     "rows": 2,
-    "v": "5e1b2d5081",
+    "v": "7eb433cf2f",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2643,7 +2643,7 @@
      7.99
     ],
     "img": "pano/1F/ways/Cam_GOMI_a.webp",
-    "v": "d22e08b4c2"
+    "v": "c6d7da0be2"
    }
   },
   {
@@ -2677,7 +2677,7 @@
     "dir": "pano/1F/Cam_LINEN_a",
     "cols": 4,
     "rows": 2,
-    "v": "7ae2d1036f",
+    "v": "a9c8132159",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2694,7 +2694,7 @@
      7.8
     ],
     "img": "pano/1F/ways/Cam_LINEN_a.webp",
-    "v": "96aa5bcf73"
+    "v": "79527baf93"
    }
   },
   {
@@ -2728,7 +2728,7 @@
     "dir": "pano/1F/Cam_EVMR_a",
     "cols": 4,
     "rows": 2,
-    "v": "f8584e0371",
+    "v": "1cc9476bb4",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2745,7 +2745,7 @@
      5.43
     ],
     "img": "pano/1F/ways/Cam_EVMR_a.webp",
-    "v": "3827d01011"
+    "v": "9bbd7baaa6"
    }
   },
   {
@@ -2779,7 +2779,7 @@
     "dir": "pano/1F/Cam_GARAGE_a",
     "cols": 4,
     "rows": 2,
-    "v": "fa49fdc5b2",
+    "v": "4f881f3d56",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2798,7 +2798,7 @@
      5.15
     ],
     "img": "pano/1F/ways/Cam_GARAGE_a.webp",
-    "v": "2ecbe077b5"
+    "v": "f2e8e1de4d"
    }
   },
   {
@@ -2832,7 +2832,7 @@
     "dir": "pano/1F/Cam_GARAGE_b",
     "cols": 4,
     "rows": 2,
-    "v": "4fe2051cbd",
+    "v": "6eac413df7",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2851,7 +2851,7 @@
      0.7
     ],
     "img": "pano/1F/ways/Cam_GARAGE_b.webp",
-    "v": "6b96e5ce7d"
+    "v": "df85bbc5fc"
    }
   },
   {
@@ -2885,7 +2885,7 @@
     "dir": "pano/1F/Cam_PORCH_a",
     "cols": 4,
     "rows": 2,
-    "v": "11e2e1b6f1",
+    "v": "e44512281f",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -2902,7 +2902,7 @@
      8.6
     ],
     "img": "pano/1F/ways/Cam_PORCH_a.webp",
-    "v": "583244dd7a"
+    "v": "0f83bf9223"
    }
   },
   {
@@ -6300,22 +6300,22 @@
     {
      "at": 0.2,
      "img": "pano/1F/ways/Cam_EVHALL_a__Cam_EVHALL_b__20.webp",
-     "v": "796e61bf4a"
+     "v": "912249a9f9"
     },
     {
      "at": 0.4,
      "img": "pano/1F/ways/Cam_EVHALL_a__Cam_EVHALL_b__40.webp",
-     "v": "1c8d793ae9"
+     "v": "8e0fe2fad8"
     },
     {
      "at": 0.6,
      "img": "pano/1F/ways/Cam_EVHALL_a__Cam_EVHALL_b__60.webp",
-     "v": "5d27574005"
+     "v": "68c0f552df"
     },
     {
      "at": 0.8,
      "img": "pano/1F/ways/Cam_EVHALL_a__Cam_EVHALL_b__80.webp",
-     "v": "406185a2f4"
+     "v": "9e028ff63b"
     }
    ]
   },
@@ -6329,12 +6329,12 @@
     {
      "at": 0.33,
      "img": "pano/1F/ways/Cam_EVHALL_a__Cam_EVHALL_c__33.webp",
-     "v": "eec96223ea"
+     "v": "418e1eb766"
     },
     {
      "at": 0.67,
      "img": "pano/1F/ways/Cam_EVHALL_a__Cam_EVHALL_c__67.webp",
-     "v": "ec559c1578"
+     "v": "f6af0d0966"
     }
    ]
   },
@@ -6348,7 +6348,7 @@
     {
      "at": 0.5,
      "img": "pano/1F/ways/Cam_EVHALL_a__Cam_EVHALL_d__50.webp",
-     "v": "caa54fcb3a"
+     "v": "8bc97d7567"
     }
    ]
   },
@@ -6362,12 +6362,12 @@
     {
      "at": 0.33,
      "img": "pano/1F/ways/Cam_EVHALL_b__Cam_EVHALL_c__33.webp",
-     "v": "453d3c85bc"
+     "v": "c0e8dc4e55"
     },
     {
      "at": 0.67,
      "img": "pano/1F/ways/Cam_EVHALL_b__Cam_EVHALL_c__67.webp",
-     "v": "133323f6dc"
+     "v": "7187ab7f6a"
     }
    ]
   },
@@ -6381,17 +6381,17 @@
     {
      "at": 0.25,
      "img": "pano/1F/ways/Cam_EVHALL_b__Cam_EVHALL_d__25.webp",
-     "v": "c8749a4601"
+     "v": "0eeb7a939b"
     },
     {
      "at": 0.5,
      "img": "pano/1F/ways/Cam_EVHALL_b__Cam_EVHALL_d__50.webp",
-     "v": "9d2f88886a"
+     "v": "f89baa518a"
     },
     {
      "at": 0.75,
      "img": "pano/1F/ways/Cam_EVHALL_b__Cam_EVHALL_d__75.webp",
-     "v": "928899d609"
+     "v": "f1cd15be79"
     }
    ]
   },
@@ -6405,7 +6405,7 @@
     {
      "at": 0.5,
      "img": "pano/1F/ways/Cam_EVHALL_c__Cam_EVHALL_d__50.webp",
-     "v": "111c3a5424"
+     "v": "738c8e5fc8"
     }
    ]
   },
@@ -6419,7 +6419,7 @@
     {
      "at": 0.5,
      "img": "pano/1F/ways/Cam_ROOM-SE_a__Cam_ROOM-SE_b__50.webp",
-     "v": "be9f5c557d"
+     "v": "61a9dea189"
     }
    ]
   },
@@ -6433,27 +6433,27 @@
     {
      "at": 0.17,
      "img": "pano/1F/ways/Cam_GARAGE_a__Cam_GARAGE_b__17.webp",
-     "v": "5f37853ef4"
+     "v": "7f0d0737b7"
     },
     {
      "at": 0.33,
      "img": "pano/1F/ways/Cam_GARAGE_a__Cam_GARAGE_b__33.webp",
-     "v": "f9f62b2be8"
+     "v": "98b2f0f717"
     },
     {
      "at": 0.5,
      "img": "pano/1F/ways/Cam_GARAGE_a__Cam_GARAGE_b__50.webp",
-     "v": "27a3316e40"
+     "v": "0f4d47a2b6"
     },
     {
      "at": 0.67,
      "img": "pano/1F/ways/Cam_GARAGE_a__Cam_GARAGE_b__67.webp",
-     "v": "6a2abd37f7"
+     "v": "38cf882b9a"
     },
     {
      "at": 0.83,
      "img": "pano/1F/ways/Cam_GARAGE_a__Cam_GARAGE_b__83.webp",
-     "v": "e0e1f7331b"
+     "v": "1ddf7e8010"
     }
    ]
   },
@@ -6467,22 +6467,22 @@
     {
      "at": 0.2,
      "img": "pano/1F/ways/Cam_STAIR-HALL_landing__Cam_STAIR-HALL_stair__20.webp",
-     "v": "ec28baa301"
+     "v": "5c77cf37a1"
     },
     {
      "at": 0.4,
      "img": "pano/1F/ways/Cam_STAIR-HALL_landing__Cam_STAIR-HALL_stair__40.webp",
-     "v": "00560bab96"
+     "v": "356172b1aa"
     },
     {
      "at": 0.6,
      "img": "pano/1F/ways/Cam_STAIR-HALL_landing__Cam_STAIR-HALL_stair__60.webp",
-     "v": "1b15a21371"
+     "v": "0c75dd127e"
     },
     {
      "at": 0.8,
      "img": "pano/1F/ways/Cam_STAIR-HALL_landing__Cam_STAIR-HALL_stair__80.webp",
-     "v": "05b806fdcc"
+     "v": "4ddc052105"
     }
    ]
   },

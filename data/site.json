@@ -1,6 +1,6 @@
 {
  "title": "(仮称)向島3丁目ホテル",
- "updated": "2026-12-27",
+ "updated": "2026-12-28",
  "cut": 1.4,
  "slab": 0.15,
  "floors": [
@@ -2080,16 +2080,16 @@
   },
   {
    "file": "models/5F.glb",
-   "bytes": 5249212,
-   "v": "c912283951",
+   "bytes": 5382600,
+   "v": "ee3969977f",
    "modes": [
     "5F"
    ],
    "lit": true,
    "shape": {
     "file": "models/5F.walk.glb",
-    "bytes": 1690616,
-    "v": "be11ce3924"
+    "bytes": 1699336,
+    "v": "51298f7063"
    }
   },
   {
@@ -5735,7 +5735,7 @@
     "dir": "pano/5F/Cam_BED-501_a",
     "cols": 4,
     "rows": 2,
-    "v": "a6b6cfe201",
+    "v": "d3f1dc789d",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -5754,7 +5754,7 @@
      5.25
     ],
     "img": "pano/5F/ways/Cam_BED-501_a.webp",
-    "v": "170e347728"
+    "v": "b8f5aca466"
    }
   },
   {
@@ -5788,7 +5788,7 @@
     "dir": "pano/5F/Cam_BED-501_b",
     "cols": 4,
     "rows": 2,
-    "v": "fcbcdbd547",
+    "v": "deeee64fb1",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -5809,7 +5809,7 @@
      5.25
     ],
     "img": "pano/5F/ways/Cam_BED-501_b.webp",
-    "v": "690168ef14"
+    "v": "422d93a95e"
    }
   },
   {
@@ -5843,7 +5843,7 @@
     "dir": "pano/5F/Cam_LDK-501_a",
     "cols": 4,
     "rows": 2,
-    "v": "68b2d8e61a",
+    "v": "db23704f45",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -5863,7 +5863,7 @@
      8.7
     ],
     "img": "pano/5F/ways/Cam_LDK-501_a.webp",
-    "v": "e93658b1a1"
+    "v": "9c6c006d84"
    }
   },
   {
@@ -5897,7 +5897,7 @@
     "dir": "pano/5F/Cam_LDK-501_b",
     "cols": 4,
     "rows": 2,
-    "v": "7a28ded88f",
+    "v": "b4f3cfee4f",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -5916,7 +5916,7 @@
      11.3
     ],
     "img": "pano/5F/ways/Cam_LDK-501_b.webp",
-    "v": "239305d7a2"
+    "v": "254e60b644"
    }
   },
   {
@@ -5950,7 +5950,7 @@
     "dir": "pano/5F/Cam_WASH-501_a",
     "cols": 4,
     "rows": 2,
-    "v": "7d280ffba5",
+    "v": "1ca359b88f",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -5969,7 +5969,7 @@
      5.18
     ],
     "img": "pano/5F/ways/Cam_WASH-501_a.webp",
-    "v": "0fe4ad7e61"
+    "v": "03abdf9c79"
    }
   },
   {
@@ -6003,7 +6003,7 @@
     "dir": "pano/5F/Cam_WASH-501_sr",
     "cols": 4,
     "rows": 2,
-    "v": "ee03f351ed",
+    "v": "d158325b99",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -6022,7 +6022,7 @@
      3.578
     ],
     "img": "pano/5F/ways/Cam_WASH-501_sr.webp",
-    "v": "e162f19930"
+    "v": "9be9f8ee9f"
    }
   },
   {
@@ -6056,7 +6056,7 @@
     "dir": "pano/5F/Cam_WC-501_a",
     "cols": 4,
     "rows": 2,
-    "v": "ea90ad76e3",
+    "v": "be62c10a1a",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -6073,7 +6073,7 @@
      6.34
     ],
     "img": "pano/5F/ways/Cam_WC-501_a.webp",
-    "v": "fc63d2c0a5"
+    "v": "987184abbb"
    }
   },
   {
@@ -6107,7 +6107,7 @@
     "dir": "pano/5F/Cam_HALL_a",
     "cols": 4,
     "rows": 2,
-    "v": "2cb2c54ec2",
+    "v": "40bfe1effb",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -6124,7 +6124,7 @@
      6.08
     ],
     "img": "pano/5F/ways/Cam_HALL_a.webp",
-    "v": "db74df5733"
+    "v": "6741080f6d"
    }
   },
   {
@@ -6158,7 +6158,7 @@
     "dir": "pano/5F/Cam_ROOFBAL-N_a",
     "cols": 4,
     "rows": 2,
-    "v": "e58cac3a66",
+    "v": "789af5e0c7",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -6178,7 +6178,7 @@
      2.2
     ],
     "img": "pano/5F/ways/Cam_ROOFBAL-N_a.webp",
-    "v": "891a70117e"
+    "v": "00f872ce2c"
    }
   },
   {
@@ -6212,7 +6212,7 @@
     "dir": "pano/5F/Cam_ROOFBAL-N_b",
     "cols": 4,
     "rows": 2,
-    "v": "f8ec8d7436",
+    "v": "0b80459462",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -6232,7 +6232,7 @@
      0.75
     ],
     "img": "pano/5F/ways/Cam_ROOFBAL-N_b.webp",
-    "v": "305c215dc6"
+    "v": "7987b116e3"
    }
   },
   {
@@ -6266,7 +6266,7 @@
     "dir": "pano/5F/Cam_ROOFBAL-W_a",
     "cols": 4,
     "rows": 2,
-    "v": "babb821e31",
+    "v": "6de0ffba69",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -6285,7 +6285,7 @@
      10.9
     ],
     "img": "pano/5F/ways/Cam_ROOFBAL-W_a.webp",
-    "v": "925760b58a"
+    "v": "68bbe43677"
    }
   }
  ],
@@ -7001,7 +7001,7 @@
     {
      "at": 0.5,
      "img": "pano/5F/ways/Cam_BED-501_a__Cam_BED-501_b__50.webp",
-     "v": "3acafdd784"
+     "v": "09773f07d6"
     }
    ]
   },
@@ -7015,27 +7015,27 @@
     {
      "at": 0.17,
      "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_a__17.webp",
-     "v": "7c1a8a9424"
+     "v": "bd14289541"
     },
     {
      "at": 0.33,
      "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_a__33.webp",
-     "v": "c60dd466ab"
+     "v": "b0f4fd5430"
     },
     {
      "at": 0.5,
      "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_a__50.webp",
-     "v": "7863fed665"
+     "v": "89bbe88010"
     },
     {
      "at": 0.67,
      "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_a__67.webp",
-     "v": "5a7bbc4ddc"
+     "v": "b8ebc9ed55"
     },
     {
      "at": 0.83,
      "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_a__83.webp",
-     "v": "2d0308d5fd"
+     "v": "f537f17841"
     }
    ]
   },
@@ -7049,27 +7049,27 @@
     {
      "at": 0.17,
      "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_b__17.webp",
-     "v": "34e07f79e7"
+     "v": "26f6470b71"
     },
     {
      "at": 0.33,
      "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_b__33.webp",
-     "v": "10a86bd9e3"
+     "v": "73fcf0752d"
     },
     {
      "at": 0.5,
      "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_b__50.webp",
-     "v": "44ee235535"
+     "v": "dfb608de90"
     },
     {
      "at": 0.67,
      "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_b__67.webp",
-     "v": "50afa3c15d"
+     "v": "de62ff0c64"
     },
     {
      "at": 0.83,
      "img": "pano/5F/ways/Cam_BED-501_b__Cam_ROOFBAL-N_b__83.webp",
-     "v": "7a50d32ec0"
+     "v": "56d67ec043"
     }
    ]
   },
@@ -7083,27 +7083,27 @@
     {
      "at": 0.17,
      "img": "pano/5F/ways/Cam_LDK-501_a__Cam_LDK-501_b__17.webp",
-     "v": "cc46e6e542"
+     "v": "26b188c4ec"
     },
     {
      "at": 0.33,
      "img": "pano/5F/ways/Cam_LDK-501_a__Cam_LDK-501_b__33.webp",
-     "v": "be219bbeae"
+     "v": "b83f9ff465"
     },
     {
      "at": 0.5,
      "img": "pano/5F/ways/Cam_LDK-501_a__Cam_LDK-501_b__50.webp",
-     "v": "c47c5bf4e9"
+     "v": "03aeeb0624"
     },
     {
      "at": 0.67,
      "img": "pano/5F/ways/Cam_LDK-501_a__Cam_LDK-501_b__67.webp",
-     "v": "54622ac73f"
+     "v": "ca24a92fee"
     },
     {
      "at": 0.83,
      "img": "pano/5F/ways/Cam_LDK-501_a__Cam_LDK-501_b__83.webp",
-     "v": "9f38cffd9e"
+     "v": "11ce05b65d"
     }
    ]
   },
@@ -7117,27 +7117,27 @@
     {
      "at": 0.17,
      "img": "pano/5F/ways/Cam_LDK-501_a__Cam_ROOFBAL-W_a__17.webp",
-     "v": "6bee06f47d"
+     "v": "3b6d179a64"
     },
     {
      "at": 0.33,
      "img": "pano/5F/ways/Cam_LDK-501_a__Cam_ROOFBAL-W_a__33.webp",
-     "v": "c2bcd237f6"
+     "v": "01349a0642"
     },
     {
      "at": 0.5,
      "img": "pano/5F/ways/Cam_LDK-501_a__Cam_ROOFBAL-W_a__50.webp",
-     "v": "2058840d9c"
+     "v": "f116598b12"
     },
     {
      "at": 0.67,
      "img": "pano/5F/ways/Cam_LDK-501_a__Cam_ROOFBAL-W_a__67.webp",
-     "v": "dcc54a3d36"
+     "v": "3724cfd90b"
     },
     {
      "at": 0.83,
      "img": "pano/5F/ways/Cam_LDK-501_a__Cam_ROOFBAL-W_a__83.webp",
-     "v": "8f528103cb"
+     "v": "1fdfa4f850"
     }
    ]
   },
@@ -7151,12 +7151,12 @@
     {
      "at": 0.33,
      "img": "pano/5F/ways/Cam_WASH-501_a__Cam_WASH-501_sr__33.webp",
-     "v": "f824832617"
+     "v": "650d622b73"
     },
     {
      "at": 0.67,
      "img": "pano/5F/ways/Cam_WASH-501_a__Cam_WASH-501_sr__67.webp",
-     "v": "1f259c1e4f"
+     "v": "c218cfd775"
     }
    ]
   },
@@ -7170,27 +7170,27 @@
     {
      "at": 0.17,
      "img": "pano/5F/ways/Cam_ROOFBAL-N_a__Cam_ROOFBAL-N_b__17.webp",
-     "v": "f0ce834ac3"
+     "v": "b3c728d12f"
     },
     {
      "at": 0.33,
      "img": "pano/5F/ways/Cam_ROOFBAL-N_a__Cam_ROOFBAL-N_b__33.webp",
-     "v": "193dd778d0"
+     "v": "89cb7fae8a"
     },
     {
      "at": 0.5,
      "img": "pano/5F/ways/Cam_ROOFBAL-N_a__Cam_ROOFBAL-N_b__50.webp",
-     "v": "81307c16a9"
+     "v": "f8ca146a22"
     },
     {
      "at": 0.67,
      "img": "pano/5F/ways/Cam_ROOFBAL-N_a__Cam_ROOFBAL-N_b__67.webp",
-     "v": "1e0f4faf7c"
+     "v": "4e0b4453cb"
     },
     {
      "at": 0.83,
      "img": "pano/5F/ways/Cam_ROOFBAL-N_a__Cam_ROOFBAL-N_b__83.webp",
-     "v": "4a65e7f79f"
+     "v": "4e7e2b965d"
     }
    ]
   }

@@ -1,10 +1,20 @@
 {
- "tris": 5000,
- "objects": 1,
+ "tris": 120000,
+ "meshes": 1,
  "images": 3,
  "baked": {},
  "flat": {},
  "plain": 0,
- "shaded": 0,
+ "lit": null,
+ "places": {
+  "skytree": [
+   398.76,
+   -0.548,
+   93.354,
+   474.455,
+   633.454,
+   176.371
+  ]
+ },
  "cameras": []
 }

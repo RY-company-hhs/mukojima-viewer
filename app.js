@@ -955,6 +955,20 @@ for (const f of floors.values()) {
   }
   marks.set(f.name, list);
 }
+// round the building from outside, where each photograph of it was taken (photos.py)
+if (data.photos?.length) {
+  marks.set(EXTERIOR, data.photos.map((v) => {
+    const el = Object.assign(document.createElement('button'), { type: 'button', className: 'pin' });
+    el.setAttribute('aria-label', `${v.label}（現地写真）`);
+    html('i', {}, el);
+    const o = new CSS2DObject(el);
+    o.position.set(...v.pos);
+    labelScene.add(o);
+    const k = { o, el, v: { ...v, photo: true }, name: null };
+    el.addEventListener('click', () => enterMark(k));
+    return k;
+  }));
+}
 
 const north = data.north ? V(data.north).setY(0).normalize() : null;
 if (!north) $('compass').hidden = true;
@@ -1341,12 +1355,15 @@ function overview(view, mode = state.mode) {
   // the box of what is shown fills the free part (a floor like the plugin's oblique plan; the whole building keeps
   // some air round it)
   const ext = mode === EXTERIOR, top = view.kind === 'top';
-  return fitPoints(cornersOf(modeBox(mode)), top ? TOP_DIR : ext ? EXT_DIR : PLAN_DIR, top ? TOP_FOV : FOV, mode, ext ? 1.08 : 1.02);
+  const pts = cornersOf(modeBox(mode));
+  if (ext) pts.push(...(marks.get(EXTERIOR) ?? []).map((k) => k.o.position));  // its photographs' marks in the picture too
+  return fitPoints(pts, top ? TOP_DIR : ext ? EXT_DIR : PLAN_DIR, top ? TOP_FOV : FOV, mode, ext ? 1.08 : 1.02);
 }
 
 const farSpan = new V3();
 function applyProjection() {
   camera.aspect = W / H;
+  if (photo.on) { photoProjection(); return; }
   if (pano.view) {
     camera.near = 0.01;  // on foot one passes close by a door
     camera.far = 100;  // walk.js FAR
@@ -1447,13 +1464,13 @@ function show() {
   capSheet.visible = cut;
   for (const [mode, list] of marks) {
     for (const { o, v, name } of list) {  // a label of a scene that is not drawn stays where it was: hide the element too
-      o.visible = cut && mode === m && (!!v || state.labels);
+      o.visible = mode === m && (mode === EXTERIOR ? !photo.on : cut) && (!!v || state.labels);
       o.element.style.visibility = o.visible ? '' : 'hidden';
       if (v && name) name.hidden = !state.labels;
     }
   }
   places.forEach((p) => {
-    p.visible = mapReady && m === EXTERIOR && !eye;
+    p.visible = mapReady && m === EXTERIOR && !eye && !photo.on;
     p.element.style.visibility = p.visible ? '' : 'hidden';
   });
   for (const s of sheets.values()) if (m !== STACK) s.tag.element.style.display = 'none';
@@ -1485,6 +1502,7 @@ const pano = { view: null, set: null, ready: false, yaw: 0, pitch: 0, ahead: new
 const HINT = touch ? '1本指で回転　2本指で移動・拡大' : 'ドラッグで回転　右ドラッグ／Shift＋ドラッグで移動　ホイールで拡大・縮小';
 const HINT_FLOOR = touch ? '●か部屋名をタップして室内へ　1本指で回転' : `●か部屋名をクリックして室内へ　${HINT}`;  // a phone has no room for more
 const floorHint = () => (marks.get(state.mode).some((k) => k.v) ? HINT_FLOOR : HINT);  // a proposal may have no camera yet
+const HINT_PHOTO = touch ? '●をタップして現地の写真へ　1本指で回転' : `●をクリックして現地の写真へ　${HINT}`;
 const HINT_STACK = touch ? '階をタップして開く　1本指で回転' : '階をクリックして開く　ドラッグで回転';
 const HINT_PANO = touch ? '指でなぞって見回す　2本指で拡大・縮小' : 'ドラッグで見回す　ホイールで拡大・縮小';
 const HINT_WALK = touch ? '床の○か矢印をタップして移動　指でなぞって見回す' : `床の○か矢印をクリックして移動　${HINT_PANO}`;
@@ -1905,7 +1923,7 @@ function pickSheet(e) {
 }
 
 // ---- the marks on a floor: what a press means, what is pointed at, the way in
-const marksOn = () => floors.has(state.mode) && !pano.view && !swap.to && !way.to;
+const marksOn = () => marks.has(state.mode) && !pano.view && !photo.on && !swap.to && !way.to;
 const NAME_UNDER = 9;  // px from a mark's middle down to its name (style.css .pin .name)
 const at3 = new V3();
 function onScreen(o) {  // where a label stands, px from the stage's corner
@@ -1924,7 +1942,7 @@ const REACH = touch ? 42 : 22;  // a finger finds one mark to a room, further ap
 function markAt(e) {
   const box = stage.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
   const list = marks.get(state.mode);
-  const cams = list.filter((k) => k.v).map((k) => [onScreen(k.o), k]);
+  const cams = list.filter((k) => k.v && k.o.visible).map((k) => [onScreen(k.o), k]);
   const named = () => list.find((k) => {
     if (!(k.v || k.to) || !k.name || k.name.hidden || !k.o.visible || k.off) return false;
     const r = k.name.getBoundingClientRect();
@@ -1960,6 +1978,7 @@ let pressedAt = null;  // where the mark that was picked lies on the screen: its
 function enterMark(k) {
   if (!marksOn()) return;  // its floor is giving way to another
   setHot(null);
+  if (k.v.photo) { openPhoto(k.v); return; }
   if (!k.v.pano) { openRender(k.v); return; }
   if (walkable() && rise.k === 1 && !reduceMotion) { diveTo(k.v); return; }
   pressedAt = onScreen(k.o);
@@ -1968,6 +1987,96 @@ function enterMark(k) {
   ring.style.top = `${pressedAt[1]}px`;
   ring.classList.add('on');
   goTo(k.v, 'dive');
+}
+
+// ---- a photograph of the building: the camera goes from the mark that was pressed to where it was taken, the model is
+// seen as the photograph sees it, and the photograph comes up over it in its own frame, so the building runs on from the
+// one into the other. It can be taken off and put back, to hold the two against each other
+const photo = { on: null, k: 0, from: null, job: 0 };  // k: how far the way there is gone; from: the view one goes back to
+const turned = new THREE.Matrix4();
+function photoRect() {  // where the photograph lies on the screen: the whole of it, under the bar
+  const { t, b, gap, tap } = insets, top = t + 2 * gap + tap, v = photo.on;
+  const w0 = W - 2 * gap, h0 = H - top - b - gap;
+  const h = Math.min(h0, w0 * v.th / v.tw), w = h * v.tw / v.th;
+  return { x: (W - w) / 2, y: top + (h0 - h) / 2, w, h };
+}
+function photoProjection() {  // from the free view's lens and middle to the photograph's
+  const r = photoRect(), s = safe(), e = photo.k;
+  const lm = boxes.get(LANDMARK);
+  camera.near = 0.1;
+  camera.far = Math.max(1000, lm ? lm.distanceToPoint(camera.position) + lm.getSize(farSpan).length() : 0);
+  camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.exp(lerp(Math.log(Math.tan(rad(photo.from.fov / 2))), Math.log(photo.on.th * H / r.h), e))));
+  camera.setViewOffset(W, H, lerp((s.r - s.l) / 2, W / 2 - (r.x + r.w / 2), e), lerp((s.b - s.t) / 2, H / 2 - (r.y + r.h / 2), e), W, H);
+  camera.updateProjectionMatrix();
+}
+function layPhoto() {
+  const r = photoRect(), el = $('photo-img').style;
+  [el.left, el.top, el.width, el.height] = [r.x, r.y, r.w, r.h].map((x) => `${x}px`);
+}
+function showPhoto(on) {
+  $('photo-ui').classList.toggle('shown', on);
+  $('photo-show').setAttribute('aria-pressed', on);
+  $('photo-model').setAttribute('aria-pressed', !on);
+  thumb($('photo-seg'), true);
+}
+function goPhoto(to, done) {
+  const { on: v, from, k } = photo, eye = V(v.pos);
+  turned.lookAt(eye, eye.clone().add(V(v.fwd)), UP);
+  const q = new THREE.Quaternion().setFromRotationMatrix(turned).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 0, 1), v.roll));
+  stop(camAnim);
+  camAnim = animate(1500, (x) => {
+    photo.k = lerp(k, to, easeIO(x));
+    camera.position.lerpVectors(from.pos, eye, photo.k);
+    camera.quaternion.slerpQuaternions(from.q, q, photo.k);
+  }, () => { camAnim = null; done(); });
+}
+function openPhoto(v) {
+  if (camAnim) { const c = camAnim; stop(c); c.step(1); c.done?.(); }
+  Object.assign(photo, { on: v, k: 0, from: { pos: camera.position.clone(), q: camera.quaternion.clone(), fov: state.fov } });
+  controls.enabled = false;
+  const img = $('photo-img'), job = ++photo.job;
+  img.src = v.img;
+  img.alt = `${v.label}の写真`;
+  const here = img.decode().catch((e) => console.warn('photo', e));
+  $('photo-title').textContent = `${wide() ? '現地写真　' : ''}${v.label}`;
+  $('hint').classList.add('gone');
+  setSheet('peek');
+  show();
+  renderUi();
+  layPhoto();
+  showPhoto(false);
+  goPhoto(1, () => here.then(() => { if (photo.job === job) showPhoto(true); }));
+}
+function closePhoto() {
+  if (!photo.on) return;
+  photo.job++;
+  showPhoto(false);
+  goPhoto(0, leavePhoto);
+}
+function leavePhoto() {  // back in the free view, at once
+  if (!photo.on) return;
+  photo.job++;
+  stop(camAnim);
+  camAnim = null;
+  camera.position.copy(photo.from.pos);
+  camera.quaternion.copy(photo.from.q);
+  photo.on = null;
+  controls.enabled = true;
+  controls.update();
+  applyProjection();
+  show();
+  renderUi();
+}
+const sight = new THREE.Ray(), struck = new V3();
+function hideBehind() {  // a mark the building stands before is not shown: it would seem to lie on the wall
+  if (photo.on) return;
+  for (const { o } of marks.get(EXTERIOR) ?? []) {
+    sight.origin.copy(camera.position);
+    sight.direction.subVectors(o.position, camera.position).normalize();
+    const hit = sight.intersectBox(all, struck);
+    o.visible = !(hit && struck.distanceTo(camera.position) < o.position.distanceTo(camera.position));
+    o.element.style.visibility = o.visible ? '' : 'hidden';
+  }
 }
 
 function draw() {
@@ -2085,6 +2194,7 @@ function release(kind = 'plain', from = null) {  // from: the point of the scree
 }
 
 function goTo(view, kind = 'plain', mode = null, set = undefined) {
+  leavePhoto();
   const held = endWay();
   finishSwap();
   mode ??= state.mode;
@@ -2135,7 +2245,7 @@ function goTo(view, kind = 'plain', mode = null, set = undefined) {
     camera.updateMatrixWorld();
     release(kind === 'morph' ? 'plain' : kind, from ? onScreen(from.o) : null);
   }
-  hint(pano.view ? HINT_PANO : state.mode === STACK ? HINT_STACK : floors.has(state.mode) ? floorHint() : HINT,
+  hint(pano.view ? HINT_PANO : state.mode === STACK ? HINT_STACK : floors.has(state.mode) ? floorHint() : marks.has(EXTERIOR) ? HINT_PHOTO : HINT,
     view.kind === 'oblique' || view.kind === STACK);
   renderUi();
 }
@@ -3140,6 +3250,8 @@ function renderUi() {
   const layouts = f ? layoutsOf(storeyOf(m)) : [], choice = layouts.length > 1;
   app.dataset.mode = ext || st ? m : 'floor';
   app.classList.toggle('in-pano', inPano);
+  app.classList.toggle('in-photo', !!photo.on);
+  $('photo-ui').hidden = !photo.on;
   app.classList.toggle('bare', !!f && !choice);
 
   $('go-exterior').setAttribute('aria-pressed', ext);
@@ -3148,7 +3260,7 @@ function renderUi() {
 
   // the floors at the right: where you are (the stack names its sheets itself)
   $('storeys').classList.toggle('away', inPano || st);
-  for (const b of $('storeys').querySelectorAll('.storey')) b.tabIndex = inPano || st ? -1 : 0;
+  for (const b of $('storeys').querySelectorAll('.storey')) b.tabIndex = inPano || st || photo.on ? -1 : 0;
 
   // the dock: the view (the whole or 3D, and Top) and the drawing over it
   const seg = $('views-basic');
@@ -3266,6 +3378,9 @@ $('labels-toggle').addEventListener('click', () => { state.labels = !state.label
 $('credit-i').addEventListener('click', () => $('credit-i').setAttribute('aria-expanded', $('credit').classList.toggle('open')));
 $('render-toggle').addEventListener('click', () => { if (state.view && state.view.img) openRender(state.view); });
 $('render-close').addEventListener('click', closeRender);
+$('photo-back').addEventListener('click', closePhoto);
+$('photo-show').addEventListener('click', () => showPhoto(true));
+$('photo-model').addEventListener('click', () => showPhoto(false));
 $('pano-back').addEventListener('click', panoBack);
 $('minimap').addEventListener('click', openPlan);
 $('pair-open').addEventListener('click', openPair);
@@ -3279,6 +3394,7 @@ addEventListener('keydown', (e) => {
   if (!$('render-view').hidden) closeRender();
   else if (!$('pair').hidden) closePair();
   else if ($('app').classList.contains('plan-open')) closePlan();
+  else if (photo.on) closePhoto();
   else if (pano.view) panoBack();
   else if (!wide()) setSheet('peek');
 });
@@ -3294,7 +3410,7 @@ new ResizeObserver(() => {
   labelRenderer.setSize(W, H);
   // a phone turned round (or a window made wider or narrower): the view is fitted again unless the visitor has
   // moved it; a change of height alone (a phone's address bar coming and going) leaves it
-  if (W !== w0 && !state.moved && !state.busy && !camAnim && !pano.view && state.view?.kind) {
+  if (W !== w0 && !state.moved && !state.busy && !camAnim && !pano.view && !photo.on && state.view?.kind) {
     const pose = overview(state.view);
     limits(state.mode);
     state.fov = pose.fov;
@@ -3308,6 +3424,7 @@ new ResizeObserver(() => {
     $('minimap').dataset.mode = '';  // its dots are sized for the image's height there
     setSheet('peek');
   }
+  if (photo.on) layPhoto();
   renderUi();
   state.dirty = true;
 }).observe(stage);
@@ -3320,7 +3437,7 @@ state.ready = true;
 renderUi();
 document.fonts?.ready.then(() => renderUi());  // the sliding marks measure the buttons in their own font
 if (new URLSearchParams(location.search).has('debug')) {  // for checking against the renders, not used by the page
-  window.viewer = { way, walkTo, diveTo, lookRound, THREE, scene, stackScene, renderer, composer, camera, controls, state, wb, gtao, pano, models, sheets,
+  window.viewer = { photo, openPhoto, closePhoto, way, walkTo, diveTo, lookRound, THREE, scene, stackScene, renderer, composer, camera, controls, state, wb, gtao, pano, models, sheets,
     setMode, goTo, viewsFor, draw, setBlend, toStack, enterFloor, goFloor, setSheet, marks, rise,
     still: () => !anims.size && !swap.to && !near.moving && (!stands(floors.get(state.mode)) || rise.k === 1),
     capture: () => { draw(); return new Promise((ok) => renderer.domElement.toBlob(ok, 'image/png')); } };
@@ -3375,6 +3492,9 @@ function declutter(at_once = false) {
     Object.assign(b, { left: Math.min(b.left, x), right: Math.max(b.right, x), top: Math.min(b.top, y), bottom: Math.max(b.bottom, y) });
   }
   busy.push(b);
+  for (const { o } of marks.get(EXTERIOR) ?? []) {
+    if (o.visible) { const [x, y] = onScreen(o); busy.push(boxAt(box.left + x, box.top + y, 17, 17)); }
+  }
   for (const t of places) {
     if (!t.visible) continue;
     const r = t.element.firstElementChild.getBoundingClientRect();
@@ -3410,13 +3530,14 @@ renderer.setAnimationLoop((now) => {
   before = now;
   // in a panorama the controls rest: their update() would turn the camera back to their target; so they do while
   // the camera turns between two views
-  if (state.mode === EXTERIOR) keepOut();
-  const moved = !pano.view && !camAnim && controls.update();
+  if (state.mode === EXTERIOR && !photo.on) keepOut();
+  const moved = !pano.view && !photo.on && !camAnim && controls.update();
   if (moved || moving || state.dirty) {
     applyProjection();
     if (state.mode === STACK && moving) renderer.shadowMap.needsUpdate = true;
     draw();
     if (pano.view) pointOut();
+    if (state.mode === EXTERIOR) hideBehind();
     labelRenderer.render(state.mode === STACK ? stackScene : labelScene, camera);
     turnNames();
     clearTimeout(settle);

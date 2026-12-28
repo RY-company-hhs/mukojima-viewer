@@ -9179,6 +9179,84 @@
    ]
   }
  ],
+ "photos": [
+  {
+   "id": "corner_IMG1297",
+   "label": "交差点から",
+   "img": "photos/corner_IMG1297.webp",
+   "thumb": "photos/corner_IMG1297_t.webp",
+   "pos": [
+    -11.615,
+    1.537,
+    -6.716
+   ],
+   "fwd": [
+    0.83901,
+    0.3995,
+    0.3694
+   ],
+   "roll": -0.00593,
+   "tw": 0.519,
+   "th": 0.692
+  },
+  {
+   "id": "front_S5046324",
+   "label": "車庫の前から",
+   "img": "photos/front_S5046324.webp",
+   "thumb": "photos/front_S5046324_t.webp",
+   "pos": [
+    -4.739,
+    1.206,
+    -8.223
+   ],
+   "fwd": [
+    0.68778,
+    0.0756,
+    0.72198
+   ],
+   "roll": 0.0,
+   "tw": 0.66538,
+   "th": 0.49915
+  },
+  {
+   "id": "west_IMG1298",
+   "label": "玄関の前から",
+   "img": "photos/west_IMG1298.webp",
+   "thumb": "photos/west_IMG1298_t.webp",
+   "pos": [
+    -6.438,
+    1.568,
+    12.017
+   ],
+   "fwd": [
+    0.87619,
+    0.2046,
+    -0.43639
+   ],
+   "roll": 0.06091,
+   "tw": 0.92679,
+   "th": 1.23571
+  },
+  {
+   "id": "west_IMG1340",
+   "label": "玄関側の道路から",
+   "img": "photos/west_IMG1340.webp",
+   "thumb": "photos/west_IMG1340_t.webp",
+   "pos": [
+    -6.143,
+    1.357,
+    18.492
+   ],
+   "fwd": [
+    0.44694,
+    0.33153,
+    -0.83087
+   ],
+   "roll": -0.04154,
+   "tw": 0.519,
+   "th": 0.692
+  }
+ ],
  "north": [
   -0.7624,
   0.0,

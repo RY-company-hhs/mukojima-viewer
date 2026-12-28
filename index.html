@@ -25,14 +25,14 @@ const take = (url) => {  // a file read as it comes: got, its bytes so far, told
   });
   return file;
 };
-const early = { data: take("data/site.json?v=f674709e96"), model: take("models/exterior.glb?v=728bcc499d") };
+const early = { data: take("data/site.json?v=8cf6a92bd9"), model: take("models/exterior.glb?v=728bcc499d") };
 for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/${f}`);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- the script waits for a stylesheet: the words take their font when it is there -->
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=cd63cc6e8e">
+<link rel="stylesheet" href="style.css?v=4085b4e4c3">
 <script type="importmap">
 {"imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
@@ -145,6 +145,19 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
     </section>
   </div>
 
+  <div class="photo-ui" id="photo-ui" hidden>
+    <img id="photo-img" alt="">
+    <div class="pano-top">
+      <button type="button" class="chip glass back" id="photo-back" aria-label="外観に戻る"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>外観</button>
+      <p class="chip glass pano-title" id="photo-title"></p>
+      <div class="seg glass" id="photo-seg" role="group" aria-label="写真と 3D">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button type="button" id="photo-show">写真</button>
+        <button type="button" id="photo-model">3D</button>
+      </div>
+    </div>
+  </div>
+
   <div class="render-view" id="render-view" hidden>
     <img id="render-img" alt="">
     <div class="render-bar">
@@ -195,6 +208,6 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
   </section>
 </div>
 
-<script type="module" src="app.js?v=f542a31f45"></script>
+<script type="module" src="app.js?v=f1540966c7"></script>
 </body>
 </html>

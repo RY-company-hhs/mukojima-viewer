@@ -714,6 +714,11 @@ button.chip:hover { background: var(--solid); }
   pointer-events: none;
 }
 #render-toggle { margin-left: auto; }
+/* a photograph, over the model seen from where it was taken: app.js lays it in the frame it was taken with */
+.photo-ui { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.photo-ui img { position: absolute; border-radius: 4px; box-shadow: 0 0 0 3px #fff, 0 18px 50px rgb(14 17 38 / 0.42); opacity: 0; transition: opacity 0.35s; }
+.photo-ui.shown img { opacity: 1; }
+#photo-seg { margin-left: auto; pointer-events: auto; }
 /* the way on to a place out of the picture, at the side it lies */
 .go-on { position: absolute; top: min(50% - var(--tap) / 2, 100% - var(--sab) - 2 * var(--gap) - 212px - var(--tap)); width: var(--tap); padding: 0; justify-content: center; animation: show 0.4s var(--ease) both; }
 .go-on[hidden] { display: none; }
@@ -847,10 +852,10 @@ button.chip:hover { background: var(--solid); }
 .render-bar p { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
 
 /* in a panorama only the picture and its own controls */
-.in-pano .top, .in-pano .dock { opacity: 0; transform: translateY(-8px); pointer-events: none; }
-.in-pano .dock { transform: translateY(8px); }
-.in-pano .rail { opacity: 0; pointer-events: none; }
-.in-pano .sheet { transform: translateY(100%); }
+:is(.in-pano, .in-photo) .top, :is(.in-pano, .in-photo) .dock { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+:is(.in-pano, .in-photo) .dock { transform: translateY(8px); }
+:is(.in-pano, .in-photo) .rail { opacity: 0; pointer-events: none; }
+:is(.in-pano, .in-photo) .sheet { transform: translateY(100%); }
 
 /* ---- while the first model comes in: one quiet line in the middle; the controls come with the model */
 .boot {
@@ -905,7 +910,7 @@ button.chip:hover { background: var(--solid); }
     transform: none !important;
     transition: opacity var(--t) var(--ease), transform var(--t) var(--ease);
   }
-  .in-pano .sheet { opacity: 0; pointer-events: none; }
+  :is(.in-pano, .in-photo) .sheet { opacity: 0; pointer-events: none; }
   .handle { display: none; }
   .sheet-head { cursor: default; padding: 18px 22px 16px; touch-action: pan-x pan-y; user-select: text; -webkit-user-select: text; }
   .sheet h1 { font-size: 30px; }

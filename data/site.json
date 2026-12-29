@@ -2038,16 +2038,16 @@
   },
   {
    "file": "models/2F.glb",
-   "bytes": 6492280,
-   "v": "3ada73647b",
+   "bytes": 6516148,
+   "v": "b12216a5fd",
    "modes": [
     "2F"
    ],
    "lit": true,
    "shape": {
     "file": "models/2F.walk.glb",
-    "bytes": 1165180,
-    "v": "8cd8b571e3"
+    "bytes": 1165108,
+    "v": "0ecba1fd9c"
    }
   },
   {
@@ -3517,7 +3517,7 @@
     "dir": "pano/2F/Cam_DK-202_a",
     "cols": 4,
     "rows": 2,
-    "v": "e6a48441b2",
+    "v": "bc9580b00c",
     "phone": {
      "cols": 2,
      "rows": 1,
@@ -3534,7 +3534,7 @@
      8.56
     ],
     "img": "pano/2F/ways/Cam_DK-202_a.webp",
-    "v": "321e086927"
+    "v": "8d8a58f473"
    }
   },
   {

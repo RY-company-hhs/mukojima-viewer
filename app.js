@@ -2100,9 +2100,9 @@ function draw() {
 }
 
 // ---- motion. Views of one place turn about it (3D / Top: the plan tilts up into the floor and back); from floor to
-// floor the building moves, not the camera (goFloor); the stack moves its sheets; into a room and from room to room one
-// goes on foot (diveTo, walkTo). Nothing else flies through the building: other changes dissolve, the old frame leaving
-// the way the new place lies (in, out, up a storey, down a storey)
+// floor the building moves, not the camera (goFloor); the stack moves its sheets; into a room, from room to room and to
+// where a photograph of the outside was taken one goes oneself (diveTo, walkTo, goPhoto). Nothing else flies through the
+// building: other changes dissolve, the old frame leaving the way the new place lies (in, out, up a storey, down a storey)
 const anims = new Set();
 function animate(ms, step, done, delay = 0) {
   const a = { t0: performance.now() + delay, ms: reduceMotion ? 0 : ms, step, done };

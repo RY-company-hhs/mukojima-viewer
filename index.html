@@ -25,7 +25,7 @@ const take = (url) => {  // a file read as it comes: got, its bytes so far, told
   });
   return file;
 };
-const early = { data: take("data/site.json?v=93d9c1bb8d"), model: take("models/exterior.glb?v=eee40f4bc2") };
+const early = { data: take("data/site.json?v=8a26dfd3fa"), model: take("models/exterior.glb?v=eee40f4bc2") };
 for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/${f}`);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">

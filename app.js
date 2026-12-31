@@ -102,6 +102,7 @@ for (const p of data.proposals || []) {
 }
 const AS_PLANNED = data.as_planned || '現計画';
 const storeyOf = (mode) => floors.get(mode)?.storey ?? mode;
+const editable = (storey) => (data.edit || []).some((n) => storeyOf(n) === storey);  // build.py: site.json "edit"
 const layoutsOf = (storey) => [...floors.values()].filter((f) => storeyOf(f.name) === storey);  // as planned, then the proposals
 const layoutName = (f) => (f.storey ? f.label : AS_PLANNED);
 const hasProposals = !!data.proposals?.length;
@@ -3038,6 +3039,22 @@ function pickCam(f, v) {
 
 // ---- two layouts of a storey over each other, a line between them to draw across: left of it the one, right the other
 const pair = { storey: null, sides: [null, null], layers: new Map(), x: 0.5 };
+// the layouts visitors saved (C案, D案 ...), after the building's own: each opens in the editor, to look at and go on from
+async function savedLayouts(storey) {
+  const ul = $('p-cards'), store = await import('edit-save'), got = await store.list(storey).catch(() => store.last(storey));
+  if (ul.dataset.storey !== storey) return;  // another storey by now
+  for (const p of got) {
+    const b = html('button', { type: 'button', className: 'card' }, html('li', {}, ul));
+    const pic = html('span', { className: 'card-plan' }, b), t = html('span', { className: 'card-text' }, b);
+    html('b', { textContent: p.label }, t);
+    html('strong', { textContent: p.name || '保存した案' }, t);
+    if (p.note) html('span', { textContent: p.note }, t);
+    html('small', { textContent: `${store.day(p.t)} に保存・開いて編集できます` }, t);
+    store.drawing(p.floor, p.changes).then((s) => pic.append(s)).catch(() => {});  // of a floor no longer shown: without its plan
+    b.addEventListener('click', () => { location.href = store.link(storey, p); });
+  }
+}
+
 function openPair() {
   const storey = storeyOf(state.mode), list = layoutsOf(storey);
   if (pair.storey !== storey) {
@@ -3248,11 +3265,12 @@ function renderUi() {
   const ext = m === EXTERIOR, st = m === STACK;
   const app = $('app');
   const layouts = f ? layoutsOf(storeyOf(m)) : [], choice = layouts.length > 1;
+  const mine = !!f && editable(storeyOf(m));  // the visitor may change this storey himself (edit.html)
   app.dataset.mode = ext || st ? m : 'floor';
   app.classList.toggle('in-pano', inPano);
   app.classList.toggle('in-photo', !!photo.on);
   $('photo-ui').hidden = !photo.on;
-  app.classList.toggle('bare', !!f && !choice);
+  app.classList.toggle('bare', !!f && !choice && !mine);
 
   $('go-exterior').setAttribute('aria-pressed', ext);
   $('go-stack').setAttribute('aria-pressed', !ext);
@@ -3329,13 +3347,15 @@ function renderUi() {
   }
 
   // a storey with proposals: their keys in the head, always in sight; what each is about in the body
-  $('p-layouts').hidden = $('sec-layouts').hidden = !choice;
-  if (choice && $('p-layouts').dataset.storey !== storeyOf(m)) {
-    $('p-layouts').dataset.storey = storeyOf(m);
-    layoutKeys($('p-layouts'), storeyOf(m), (x) => goFloor(x.name));
+  $('p-layouts').hidden = $('pair-open').hidden = !choice; $('try-open').hidden = !(data.edit || []).includes(m);
+  $('sec-layouts').hidden = !choice && !mine;
+  if ((choice || mine) && $('p-cards').dataset.storey !== storeyOf(m)) {
+    $('p-cards').dataset.storey = storeyOf(m);
+    if (choice) layoutKeys($('p-layouts'), storeyOf(m), (x) => goFloor(x.name));
     const ul = $('p-cards');
     ul.replaceChildren();
-    for (const x of layouts) {
+    if (mine) savedLayouts(storeyOf(m)).catch((e) => console.warn('saved layouts', e));
+    for (const x of choice ? layouts : []) {
       const b = html('button', { type: 'button', className: 'card' }, html('li', {}, ul));
       b.dataset.layout = x.name;
       thumbImg(x.plan.img, html('span', { className: 'card-plan' }, b));
@@ -3384,6 +3404,8 @@ $('photo-model').addEventListener('click', () => showPhoto(false));
 $('pano-back').addEventListener('click', panoBack);
 $('minimap').addEventListener('click', openPlan);
 $('pair-open').addEventListener('click', openPair);
+$('try-open').addEventListener('click', () => { location.href = `edit.html?floor=${encodeURIComponent(state.mode)}`; });
+
 $('pair-close').addEventListener('click', closePair);
 $('ps-close').addEventListener('click', closePlan);
 $('plan-scrim').addEventListener('click', closePlan);

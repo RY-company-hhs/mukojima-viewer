@@ -25,19 +25,21 @@ const take = (url) => {  // a file read as it comes: got, its bytes so far, told
   });
   return file;
 };
-const early = { data: take("data/site.json?v=8a26dfd3fa"), model: take("models/exterior.glb?v=eee40f4bc2") };
+const early = { data: take("data/site.json?v=0641be8e51"), model: take("models/exterior.glb?v=eee40f4bc2") };
 for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/${f}`);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- the script waits for a stylesheet: the words take their font when it is there -->
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=4085b4e4c3">
+<link rel="stylesheet" href="style.css?v=42ef02e03b">
 <script type="importmap">
 {"imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-  "walk": "./walk.js?v=5c17f4663a"
+  "walk": "./walk.js?v=5c17f4663a",
+  "edit-save": "./edit-save.js?v=f23d089544",
+  "edit-plan": "./edit-plan.js?v=10c441bb92"
 }}
 </script>
 <!-- the modules app.js imports and what those import, asked for at once, not one after the other as each is found to be needed -->
@@ -197,7 +199,7 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
     <div class="sheet-body" id="panel-in">
       <p class="note" id="p-note"></p>
       <section class="sec" id="sec-layouts" hidden>
-        <div class="sec-head"><h2>プラン</h2><button type="button" class="line-button" id="pair-open">プラン比較</button></div>
+        <div class="sec-head"><h2>プラン</h2><span class="sec-keys"><button type="button" class="line-button" id="try-open" hidden>自分で試す</button><button type="button" class="line-button" id="pair-open">プラン比較</button></span></div>
         <ul class="cards" id="p-cards"></ul>
       </section>
       <section class="sec" id="sec-floors">
@@ -208,6 +210,6 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
   </section>
 </div>
 
-<script type="module" src="app.js?v=ef2d41bddf"></script>
+<script type="module" src="app.js?v=5456cb2a54"></script>
 </body>
 </html>

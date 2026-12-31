@@ -242,7 +242,7 @@ button {
 
 /* outside, 間取り, a floor. Its three groups: what is shown (the layout, the drawing over it), how one looks, where one is */
 .keys.view { display: flex; flex-direction: column; justify-content: space-between; height: calc(var(--dock) - 2 * var(--pad)); }
-.shelf { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: var(--tap); padding: 0 4px 0 2px; }
+.shelf { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; height: var(--tap); padding: 0 4px 0 2px; }
 .shelf > .t:first-of-type { padding-left: 8px; }
 .shelf #totals { flex: none; }
 .pick {  /* the layout shown; opens all of them */
@@ -310,6 +310,7 @@ button {
 .both { display: flex; flex-direction: column-reverse; }
 /* each key keeps its column: where one does not apply its place stays empty and the others do not move */
 .how { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
+#see-all { grid-column: 1; }
 #see-top { grid-column: 2; }
 #labels-toggle { grid-column: 3; }
 #compass { grid-column: 4; }
@@ -532,6 +533,7 @@ button {
 #view { transition: opacity 0.9s var(--ease-io), transform 1.2s var(--ease); }
 .booting #view { opacity: 0; transform: scale(1.015); }
 .booting .dock { opacity: 0; translate: 0 24px; pointer-events: none; }
+.veil { position: fixed; inset: 0; z-index: 99; background: var(--paper); }  /* over the page as it is left (motion.js) */
 .bar { height: 1px; background: var(--line-2); overflow: hidden; }
 .bar span { display: block; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); transition: transform 0.2s; }
 

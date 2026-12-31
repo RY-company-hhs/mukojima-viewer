@@ -13,6 +13,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { makeWalk } from 'walk';
+import { EASE, DOWN, FADED, still, isUp, come, goes, endMoves, appear, slideInk, leave } from 'motion';
 
 // Every material is two-sided (Blender renders both sides) and models have faces turned away from where they are seen.
 // The lighting turns such a face round, the sun's shadow lookup does not: its offset along the normal (normalBias)
@@ -2648,6 +2649,7 @@ function html(tag, props, parent) {
   return e;
 }
 function hint(text, again = false) {
+  if ($('hint').textContent !== text) appear($('hint'), 260);
   $('hint').textContent = text;
   if (again) $('hint').classList.remove('gone');
 }
@@ -2820,56 +2822,11 @@ function showKeys() {
   skin.motion = skin.animate([lies(from), lies(to)], { duration: 260, delay: to.top > from.top ? 60 : 0, easing: EASE, fill: 'backwards' });
 }
 
-// ---- how what is on the page comes and goes. Everything lies where it belongs at once, so a press never waits and never
-// misses; what is seen is only moved or faded, which a phone does without laying out or painting anything anew. Pressed
-// again on the way, a thing turns round from where it is by then. away: how it looks when it is not there
-const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)', EASE_OFF = 'cubic-bezier(0.4, 0, 0.6, 1)';  // style.css --ease
-const still = () => reduceMotion || document.hidden || $('app').classList.contains('booting');
-const isUp = (e) => !e.hidden && !e.going;
-const seenAs = (e) => { const s = getComputedStyle(e); return { transform: s.transform, opacity: s.opacity }; };
-const onTheWay = new Set();
-function halt(e) {
-  e.motion?.cancel();
-  e.motion = null;
-  onTheWay.delete(e);
-}
-function come(e, away, ms = 300, delay = 0) {
-  if (isUp(e)) return;
-  const from = e.going ? seenAs(e) : { transform: 'none', opacity: 1, ...away };
-  if (e.going) gone(e);
-  e.hidden = false;
-  if (still()) return;
-  e.motion = e.animate([from, { transform: 'none', opacity: 1 }], { duration: ms, delay, easing: EASE, fill: 'backwards' });
-  onTheWay.add(e);
-  e.motion.onfinish = () => halt(e);
-}
-function goes(e, away, ms = 220) {
-  if (!isUp(e)) return;
-  const from = seenAs(e);
-  halt(e);
-  if (still() || from.opacity < 0.02) { e.hidden = true; return; }
-  e.going = e.inert = true;
-  e.classList.add('going');
-  e.motion = e.animate([from, { transform: 'none', opacity: 1, ...away }], { duration: ms, easing: EASE_OFF, fill: 'forwards' });
-  onTheWay.add(e);
-  e.motion.onfinish = () => gone(e);
-}
-function gone(e) {
-  halt(e);
-  e.going = e.inert = false;
-  e.classList.remove('going');
-  e.removeAttribute('style');
-  e.hidden = true;
-}
-function endMoves() {  // the screen has another shape: whatever is on its way is there
-  for (const e of [...onTheWay]) if (e.going) gone(e); else halt(e);
-  $('skin').motion?.cancel();
-}
 function setParts() {  // what is opened, in the drawer behind the keys; on a wide screen the floors are a slip over their key
   if (opened === 'plans') layoutCards();
   if (opened === 'floors') markFloors();
   for (const k of PARTS) {
-    const e = $(`part-${k}`), away = wide() && k === 'floors' ? { opacity: 0, transform: 'translateY(10px) scale(0.97)' } : { transform: 'translateY(100%)' };
+    const e = $(`part-${k}`), away = wide() && k === 'floors' ? { opacity: 0, transform: 'translateY(10px) scale(0.97)' } : DOWN;
     if (k === opened) come(e, away); else goes(e, away);
   }
   if (opened === 'floors') {
@@ -2878,20 +2835,9 @@ function setParts() {  // what is opened, in the drawer behind the keys; on a wi
   }
   $('above').style.translate = `0 ${opened && !(wide() && opened === 'floors') ? 18 - $(`part-${opened}`).offsetHeight : 0}px`;  // .drawer --tuck
 }
-function slideInk(box, on, at_once) {  // the ink under the key that is on slides to it; where none is, it goes out where it lies
-  const ink = box.querySelector('.ink');
-  if (!box.offsetWidth) return;
-  if (!on?.offsetWidth) { ink.style.opacity = '0'; return; }
-  const jump = at_once || ink.style.opacity !== '1' || still();
-  let x = 0, y = 0;
-  for (let e = on; e !== box; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
-  if (jump) ink.style.transition = 'none';
-  Object.assign(ink.style, { transform: `translate(${x}px, ${y}px)`, width: `${on.offsetWidth}px`, height: `${on.offsetHeight}px`, opacity: '1' });
-  if (jump) { void ink.offsetWidth; ink.style.transition = ''; }
-}
 function inks(at_once = false) {
   slideInk($('where'), $('where').querySelector('.w[aria-pressed="true"], .step:not(.none) .now'), at_once);
-  slideInk($('how'), $('how').querySelector('#see-all[aria-pressed="true"]:not([hidden]), #see-top[aria-pressed="true"]:not([hidden])'), at_once);
+  slideInk($('how'), $('how').querySelector('#see-all[aria-pressed="true"]:not([hidden], .going), #see-top[aria-pressed="true"]:not([hidden], .going)'), at_once);
   slideInk($('keys-photo'), $('keys-photo').querySelector('[aria-pressed="true"]'), at_once);
 }
 // other words on a key. Between floors they roll like the marks on a rule: the new ones in from where the floor lies
@@ -2966,6 +2912,7 @@ function layoutCards() {
     ul.dataset.for = key;
     ul.replaceChildren();
     ul.scrollLeft = 0;
+    appear(ul);
     for (const x of list) {
       const b = html('button', { type: 'button', className: 'card' }, html('li', { className: x.title || x.note ? '' : 'short' }, ul));
       b.dataset.layout = x.name;
@@ -2986,18 +2933,22 @@ function layoutCards() {
   }
 }
 function markPlace() {  // the floor and the layout one is on, or on the way to: named the moment they are picked
+  layShelf();
   const f = floors.get(swap.to ?? state.mode), storey = f && storeyOf(f.name), n = f ? layoutsOf(storey).length : 0;
   setStep($('step'), ALL, storey ?? null);
   const key = $('plans-key'), pick = n > 1 || (f && editable(storey));  // the visitor may change this storey himself (edit.html)
-  key.hidden = !pick;
-  $('place').hidden = !!pick;
+  const there = isUp($('place'));
+  offer(key, pick);
+  offer($('place'), !pick);
   if (pick) {
     say(key.querySelector('b'), layoutName(f));
     key.querySelector('small').textContent = !f.staged && !f.storey ? '躯体のみ' : n > 1 ? `全 ${n} 案` : '';
   } else {
     const s = f && floorStats(f);
+    const words = $('place').textContent;
     $('place').children[0].textContent = f ? storey : state.mode === STACK ? '間取り' : data.title;
     $('place').children[1].textContent = f ? `${f.staged ? '' : '躯体のみ　'}部屋 ${s.rooms}　CG画像 ${s.shots}` : state.mode === STACK ? `全 ${ALL.length} 階` : '';
+    if (there && words !== $('place').textContent) appear($('place'));
   }
   if (opened === 'floors') markFloors();
   if (opened === 'plans' && f) layoutCards();
@@ -3204,7 +3155,8 @@ async function savedLayouts(storey, key) {
     if (p.note) html('span', { textContent: p.note }, t);
     html('small', { textContent: `${store.day(p.t)} に保存・開いて編集できます` }, t);
     store.drawing(p.floor, p.changes).then((s) => pic.append(s)).catch(() => {});  // of a floor no longer shown: without its plan
-    b.addEventListener('click', () => { location.href = store.link(storey, p); });
+    b.addEventListener('click', () => leave(store.link(storey, p)));
+    appear(b.parentNode);
   }
 }
 
@@ -3356,7 +3308,17 @@ function floorStats(f) {
   return { rooms: (f.rooms || []).length, shots };
 }
 
+function offer(e, on) {  // a key or a word that one place has and another has not: out first, then in, nothing else moved by it
+  if (on) { come(e, FADED, 200, 80); return; }
+  if (!isUp(e)) return;
+  goes(e, FADED, 90);
+  if (e.going && e.lay) Object.assign(e.style, { position: 'absolute', margin: 0, left: `${e.lay[0]}px`, top: `${e.lay[1]}px`, width: `${e.lay[2]}px`, height: `${e.lay[3]}px` });
+}
+function layShelf() {  // where each thing on the upper row lies, before any of them gives way: it goes out there, not where the new ones push it
+  for (const e of document.querySelectorAll('.shelf > *')) if (isUp(e) && e.offsetWidth) e.lay = [e.offsetLeft, e.offsetTop, e.offsetWidth + 1, e.offsetHeight];
+}
 function renderUi() {
+  layShelf();
   const m = state.mode, f = floors.get(m), list = viewsFor(m);
   const inPano = !!pano.view, ext = m === EXTERIOR, st = m === STACK;
   $('app').dataset.mode = ext || st ? m : 'floor';
@@ -3368,20 +3330,20 @@ function renderUi() {
   $('go-exterior').setAttribute('aria-pressed', ext);
   $('go-stack').setAttribute('aria-pressed', st);
   markPlace();
-  $('totals').hidden = !ext;
+  offer($('totals'), ext);
 
   // how one looks: the view (the whole or 3D, and Top), the rooms' names on a floor, the drawing over it
   [$('see-all'), $('see-top')].forEach((b, i) => {
-    b.hidden = st;
+    offer(b, !st);
     if (st) return;
     b.lastElementChild.textContent = list[i].label;
     b.setAttribute('aria-pressed', state.view?.id === list[i].id);
   });
-  $('labels-toggle').hidden = !f;
+  offer($('labels-toggle'), !!f);
   $('labels-toggle').setAttribute('aria-pressed', state.labels);
-  $('guide').hidden = !st;
+  offer($('guide'), st);
   inks();
-  $('row-drawing').hidden = !(st || (f && f.drawing));
+  offer($('row-drawing'), !!(st || f?.drawing));
   fetchStatus();
 
   // a panorama: the way back, its name, its render, the key plan
@@ -3447,7 +3409,7 @@ $('photo-model').addEventListener('click', () => showPhoto(false));
 $('pano-back').addEventListener('click', panoBack);
 $('minimap').addEventListener('click', openPlan);
 $('pair-open').addEventListener('click', openPair);
-$('try-open').addEventListener('click', () => { location.href = `edit.html?floor=${encodeURIComponent(state.mode)}`; });
+$('try-open').addEventListener('click', () => leave(`edit.html?floor=${encodeURIComponent(state.mode)}`));
 
 $('pair-close').addEventListener('click', closePair);
 $('ps-close').addEventListener('click', closePlan);
@@ -3465,12 +3427,14 @@ addEventListener('keydown', (e) => {
 });
 
 new ResizeObserver(placeDock).observe($('dock'));
-document.addEventListener('touchstart', () => {}, { passive: true });  // without one Safari shows no :active on a phone
 new ResizeObserver(() => {
   measure();
   const w0 = W;
   [W, H] = size();
-  if (W !== w0) endMoves();
+  if (W !== w0) {
+    endMoves();
+    $('skin').motion?.cancel();
+  }
   renderer.setSize(W, H, false);
   composer.setSize(W, H);
   gtao.setSize(W, H);

@@ -32,18 +32,20 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- the script waits for a stylesheet: the words take their font when it is there -->
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=f4efd276d0">
+<link rel="stylesheet" href="style.css?v=8a0e66b48d">
 <script type="importmap">
 {"imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
   "walk": "./walk.js?v=5c17f4663a",
+  "motion": "./motion.js?v=23ecd40660",
   "edit-save": "./edit-save.js?v=f23d089544",
   "edit-plan": "./edit-plan.js?v=10c441bb92"
 }}
 </script>
 <!-- the modules app.js imports and what those import, asked for at once, not one after the other as each is found to be needed -->
 <link rel="modulepreload" href="./walk.js?v=5c17f4663a">
+<link rel="modulepreload" href="./motion.js?v=23ecd40660">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js">
@@ -193,6 +195,6 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
   </div>
 </div>
 
-<script type="module" src="app.js?v=bc7c1c9776"></script>
+<script type="module" src="app.js?v=57f8cb7301"></script>
 </body>
 </html>

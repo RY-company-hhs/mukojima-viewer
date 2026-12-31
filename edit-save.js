@@ -9,6 +9,9 @@ import { plan, kitThings, corners, quad, bounds, flat } from 'edit-plan';
 // No address: what is saved stays in the visitor's browser and goes to others by the link.
 const DRIVE = { url: 'https://script.google.com/macros/s/AKfycbxQMq4p2O3y8_-EuuxfwOWMaavS3bxOp9IV2EWSO2ZNz_6Gdll_x0-SCHyh_ZZ2iDNR/exec' };
 
+// A page that is not on https is one looked at on somebody's own computer: what is saved there stays in that browser and takes none of a storey's places
+const TO = DRIVE.url.startsWith('https:') && location.protocol !== 'https:' ? '' : DRIVE.url;
+
 export const SITE = location.pathname.replace(/[^/]*$/, '');  // one browser store serves every site of a github.io account
 const HERE = `edit:plans:${SITE}`, KEY = `edit:key:${SITE}`, LAST = `edit:last:${SITE}`, LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];  // in this browser: layouts saved in it, the keys to those in the Drive, the list seen last
 const read = (k, none, from = localStorage) => { try { return JSON.parse(from.getItem(k)) ?? none; } catch { return none; } };
@@ -20,7 +23,7 @@ const json = async (f, how) => { const r = await fetch(f, how); if (!r.ok) throw
 const once = new Map(), keep = (k, f) => { if (!once.has(k)) once.set(k, f()); return once.get(k); };
 
 const index = () => keep('index', () => json('edit/index.json', { cache: 'no-cache' }));  // build.py: {project, kit, floors: [{floor, storey, layout, v}]}
-export const shared = !!DRIVE.url;  // what is saved can be opened elsewhere
+export const shared = !!TO;  // what is saved can be opened elsewhere
 export const kit = () => keep('kit', async () => json(`edit-kit.json?v=${(await index()).kit}`));
 export const file = async (floor, end) => `edit/${encodeURIComponent(floor)}${end}?v=${(await index()).floors.find((b) => b.floor === floor).v}`;
 export const floorOf = (f) => keep(f, async () => { const [D, k] = await Promise.all([file(f, '.json').then(json), kit()]); return { D, P: plan(D, kitThings(k)) }; });
@@ -30,7 +33,7 @@ const letters = async (storey) => (await index()).letters?.[storey] || [];  // o
 
 async function ask(what) {  // as plain text: with any other type the browser asks first, which a Google script does not answer
   let j; const { project } = await index(); if (!project) throw new Error('公開前のため、まだ保存先がありません');
-  try { j = await (await fetch(DRIVE.url, { method: 'POST', body: JSON.stringify({ project, ...what }), signal: AbortSignal.timeout(30000) })).json(); } catch { throw new Error('保存先につながりませんでした。変更はこの端末に残っています'); }
+  try { j = await (await fetch(TO, { method: 'POST', body: JSON.stringify({ project, ...what }), signal: AbortSignal.timeout(30000) })).json(); } catch { throw new Error('保存先につながりませんでした。変更はこの端末に残っています'); }
   if (j.error) throw new Error(j.error); return j;
 }
 async function sorted(storey, got) {  // both kinds in one list; one kept in this browser only gives way when its letter is taken. label: the building may have got a layout of that letter since

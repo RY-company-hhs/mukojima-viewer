@@ -59,6 +59,35 @@ export function slideInk(box, on, at_once) {  // the ink (.ink) under the key th
   if (jump) { void ink.offsetWidth; ink.style.transition = ''; }
 }
 
+// The wheel turns by notches, and a view that jumps at each looks as if it stuck, however many pictures there are a second: it goes
+// there by and by. on(): whether the view takes the wheel just now; turn(px, e): a part of the way, e the hand's last event
+export function easeWheel(el, on, turn) {
+  let left = 0, at = null, last = 0, runs = false;
+  const step = (now) => {
+    if (!on()) left = 0;
+    runs = !!left;
+    if (!runs) return;
+    const part = Math.abs(left) < 0.1 ? left : left * (1 - Math.exp(-Math.min(50, last ? now - last : 16.7) / 70));
+    last = now;
+    left -= part;
+    turn(part, at);
+    requestAnimationFrame(step);
+  };
+  el.addEventListener('wheel', (e) => {
+    if (e.part || !on()) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const px = e.deltaY * [1, 16, 100][e.deltaMode];
+    at = e;
+    if (still()) { turn(px, e); return; }
+    left = Math.max(-900, Math.min(900, left * px < 0 ? px : left + px));
+    if (!runs) { runs = true; last = 0; requestAnimationFrame(step); }
+  }, { capture: true, passive: false });
+  for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { left = 0; }, true);  // whatever is pressed, the view stops there
+}
+// the same handed on to three's OrbitControls, as if the wheel turned that little
+export const wheelPart = (el, px, e) => el.dispatchEvent(Object.assign(new WheelEvent('wheel', { deltaY: px, clientX: e.clientX, clientY: e.clientY, ctrlKey: e.ctrlKey, cancelable: true }), { part: true }));
+
 // from one page to the other: this one goes out into the paper the next one begins on
 export function leave(url) {
   if (still()) { location.href = url; return; }

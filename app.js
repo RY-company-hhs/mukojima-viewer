@@ -13,7 +13,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { makeWalk } from 'walk';
-import { EASE, DOWN, FADED, still, isUp, come, goes, endMoves, appear, slideInk, leave } from 'motion';
+import { EASE, DOWN, FADED, still, isUp, come, goes, endMoves, appear, slideInk, leave, easeWheel, wheelPart } from 'motion';
 
 // Every material is two-sided (Blender renders both sides) and models have faces turned away from where they are seen.
 // The lighting turns such a face round, the sun's shadow lookup does not: its offset along the normal (normalBias)
@@ -1902,12 +1902,11 @@ canvas.addEventListener('pointerleave', () => {
   else setHot(null);
   setRing(null);
 });
-canvas.addEventListener('wheel', (e) => {
-  if (!pano.view) return;
-  e.preventDefault();
+easeWheel(canvas, () => pano.view || controls.enabled, (px, e) => {
+  if (!pano.view) { wheelPart(canvas, px, e); return; }
   freeFrame();
-  zoomPano(state.fov * Math.exp(e.deltaY * 0.0012));
-}, { passive: false });
+  zoomPano(state.fov * Math.exp(px * 0.0012));
+});
 // the graphics card's memory was taken away (a phone's page in the background) and is given back
 canvas.addEventListener('webglcontextrestored', () => {
   const room = roomTex;

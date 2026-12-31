@@ -10,7 +10,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { kitGeometry } from 'edit-kit';
 import * as store from 'edit-save';
-import { DOWN, still, isUp, come, goes, appear, slideInk, leave, plainClick } from 'motion';
+import { DOWN, still, isUp, come, goes, appear, slideInk, leave, plainClick, easeWheel, wheelPart } from 'motion';
 import { clone, clamp, deg, RAD, CLEAR, T_NEW, DOORS, span, along, at, angle, middle, quad, inPoly, bounds, four, corners, overlap, flat, isDoor } from 'edit-plan';
 
 const $ = (id) => document.getElementById(id);
@@ -34,6 +34,7 @@ if (!FLOOR) {  // never another layout in its place
 const { D, P } = await store.floorOf(FLOOR), { W0, T0, BOX, len } = P, H = D.h, LOW = D.low || 400;  // mm: a wall that would hide the rooms is shown LOW
 
 // ---- what was changed. It is kept in this browser as one goes; 保存 makes a layout of it (edit-save.js)
+let place = null, spot = null, peek = false;  // a door or window in the hand, not in a wall yet: {kind, before, M, at}; where on a wall one pressed last; the floor as it was is shown
 let S = P.EMPTY(), past = [], next = [], arrived = '', other = '';  // other: why 保存 makes a new layout though this one is one's own: 'link' it came by a link, 'old' it was begun on a version that has been saved over since
 // What is not saved yet is kept for the window it is done in: two windows on one layout do not write over each other's. A window that is open
 // holds a lock of its name; what a closed one left is taken up by the next that opens the same layout
@@ -54,8 +55,8 @@ const from = () => (own() && cur.name) || `${bareNow() ? 'ゼロ' : cur && !own(
 const url = (p, f = FLOOR) => (p ? store.link(STOREY, p) : `edit.html?floor=${encodeURIComponent(f)}`);
 const pack = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unpack = (t) => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/')))));
-const bare = (o) => JSON.stringify({ ...o, n: 0, note: '' }), saved = () => (cur ? P.fit(cur.changes) : P.EMPTY()), dirty = () => bare(S) !== bare(saved());
-const keep = () => { try { if (dirty()) localStorage.setItem(KEY(), JSON.stringify({ rev: basis, t: Date.now(), making, from: from(), S })); else localStorage.removeItem(KEY()); } catch { /* private window: the plan lives as long as the page */ } };
+const bare = (o) => JSON.stringify({ ...o, n: 0, note: '' }), saved = () => (cur ? P.fit(cur.changes) : P.EMPTY()), laid = () => (place ? place.before : S), dirty = () => bare(laid()) !== bare(saved());  // laid: without what is only in the hand
+const keep = () => { try { if (dirty() && bare(laid()) !== bare(BARE())) localStorage.setItem(KEY(), JSON.stringify({ rev: basis, t: Date.now(), making, from: from(), S: laid() })); else localStorage.removeItem(KEY()); } catch { /* private window: the plan lives as long as the page */ } };
 let basis = 0, open_ = await alive();  // the version one's changes were begun on; the windows that were open when this one looked last
 function load() {
   past = []; next = []; S = saved(); other = !cur && linked() ? 'link' : ''; basis = cur?.rev || 0; making = null;
@@ -74,8 +75,8 @@ const lefts = () => Object.keys(localStorage).filter((k) => k.startsWith(DRAFT) 
 const BEGIN = `edit:begin:${store.SITE}`;
 function putAway() { const v = localStorage.getItem(KEY()); if (v) { localStorage.setItem(`${DRAFT}${FLOOR}|${some()}`, v); localStorage.removeItem(KEY()); } return !!v; }
 function beginAs(how, k) {  // how: 'as it is', 'bare', or 'left' (k: where it was kept). What was under way stays and can be taken up again; where the browser keeps nothing it is one step back
-  const was = !own() && dirty() && clone(S); let kept = false, d = null;
-  try { if (how === 'left') { d = JSON.parse(localStorage.getItem(k)); if (d) localStorage.removeItem(k); } if (!own()) kept = putAway(); cur = null; other = ''; putAway(); } catch { cur = null; other = ''; }
+  const was = dirty() && clone(laid()); let kept = false, d = null;
+  try { if (how === 'left') { d = JSON.parse(localStorage.getItem(k)); if (d) localStorage.removeItem(k); } kept = own() ? !!localStorage.getItem(KEY()) : putAway(); cur = null; other = ''; putAway(); } catch { cur = null; other = ''; }
   history.replaceState(null, '', url(null)); S = d ? P.fit(d.S) : how === 'bare' ? BARE() : P.EMPTY(); making = d?.making || null; basis = 0; past = was && !kept ? [was] : []; next = []; keep();
 }
 load();
@@ -100,6 +101,7 @@ const scene = new T.Scene(); scene.background = new T.Color('#f2f2ee');
 scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .86;
 const camera = new T.PerspectiveCamera(35, 1, .5, 400), controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = .16; controls.maxPolarAngle = 1.35; controls.minDistance = 3; controls.zoomToCursor = true;
+easeWheel(renderer.domElement, () => controls.enabled, (px, e) => wheelPart(renderer.domElement, px, e));
 const MID = new T.Vector3((BOX[0] + BOX[2]) / 2000, 0, (BOX[1] + BOX[3]) / 2000), WIDE = Math.hypot(BOX[2] - BOX[0], BOX[3] - BOX[1]) / 2000 + 3.2;  // m: the building's middle; as far as the sun has to light, the place beside it (TRAY) too
 const sun = new T.DirectionalLight('#fff1de', 2.25); sun.position.copy(MID).add(new T.Vector3(-5.2, 11, -4.6).setLength(8 + WIDE)); sun.target.position.copy(MID); sun.castShadow = true;
 sun.shadow.mapSize.setScalar(touch ? 2048 : 4096); Object.assign(sun.shadow.camera, { left: -WIDE, right: WIDE, top: WIDE, bottom: -WIDE, near: 1, far: 16 + 2 * WIDE }); sun.shadow.normalBias = .02; sun.shadow.radius = 4;
@@ -418,7 +420,7 @@ function look(m) {
   $('low').disabled = top();
   controls.enableRotate = !top(); controls.maxDistance = top() ? 260 : 60;
   controls.mouseButtons = { LEFT: top() ? T.MOUSE.PAN : T.MOUSE.ROTATE, MIDDLE: T.MOUSE.DOLLY, RIGHT: top() ? T.MOUSE.PAN : T.MOUSE.PAN };
-  controls.touches = { ONE: top() ? T.TOUCH.PAN : T.TOUCH.ROTATE, TWO: top() ? T.TOUCH.DOLLY_PAN : T.TOUCH.DOLLY_ROTATE };
+  controls.touches = { ONE: top() ? T.TOUCH.PAN : T.TOUCH.ROTATE, TWO: T.TOUCH.DOLLY_PAN };
   fit(whole(), FROM());
 }
 function showTray() {  // seen where one stands, or one steps back until it is
@@ -499,7 +501,6 @@ function outlined(d, grips_, bare_) {  // an opening from the floor to its head,
 }
 
 // ==== the hand
-let place = null, spot = null, peek = false;  // a door or window in the hand, not in a wall yet: {kind, before, M, at}; where on a wall one pressed last; the floor as it was is shown
 let sel = null, drag = null, draft = null, tool = null, dot3 = null;
 const ray = new T.Raycaster();
 const aim = (e) => { ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera); return ray.ray; };
@@ -545,9 +546,16 @@ const choose = (s) => { sel = s && { type: s.type, id: s.id }; dims = []; lines 
 
 const cv = renderer.domElement;
 for (const e of [cv, over]) e.addEventListener('touchstart', (t) => { if (t.cancelable) t.preventDefault(); }, { passive: false });  // a finger that leaves the picture in a sweep is no swipe: else the browser may keep the next tap, on a key, to itself
-let down = null;
+let down = null, lead = null, giving = false;  // lead: the first finger on the picture, as it was seen last
 cv.addEventListener('pointerdown', (e) => {
-  if (!e.isPrimary) { if (drag) cancel(); draft = null; if (place) { place.down = false; offer(null); } return; }
+  if (giving) return;
+  if (!e.isPrimary) {  // a second finger: the two move the view, whatever the first had begun. The controls did not hear of that one: they are told now
+    if (drag?.type === 'grip') return;
+    const untold = !controls.enabled; if (drag) cancel(); draft = null; down = null; lines = []; if (place) { place.down = false; offer(null); }
+    if (untold && lead) { controls.enabled = giving = true; cv.dispatchEvent(new PointerEvent('pointerdown', lead)); giving = false; }
+    return need();
+  }
+  lead = e.pointerType === 'touch' ? e : null; if (document.activeElement?.matches('input')) document.activeElement.blur();  // what was typed is for what is chosen still
   if (opened && !ASIDE.includes(opened)) open(null);
   if (e.button || opened === 'changes') return;
   if (place) { bringTo(e); place.down = !!place.at; if (place.down) { controls.enabled = false; cv.setPointerCapture(e.pointerId); } return; }
@@ -565,9 +573,10 @@ cv.addEventListener('pointerdown', (e) => {
 }, true);
 function begin(h, e, extra = {}) { const z = h.z ?? 0; drag = { type: h.type, id: h.id, was: clone(picked()), M, z, p: onPlane(e, z), before: clone(S), go: false, x: e.clientX, y: e.clientY, ...extra }; }
 cv.addEventListener('pointermove', (e) => {
+  if (lead && e.isPrimary) lead = e;
   if (opened === 'changes') return;
   if (place) { if (place.down || (e.pointerType !== 'touch' && !e.buttons)) bringTo(e); return; }
-  if (tool === 'wall') { if (draft) stretch(e); else { const p = onPlane(e); const s = P.startWall(M, p, CATCH * perPx(...p)); dot3 = s; } cv.style.cursor = 'crosshair'; return need(); }
+  if (tool === 'wall') { if (draft) stretch(e); else if (e.pointerType !== 'touch') { const p = onPlane(e); const s = P.startWall(M, p, CATCH * perPx(...p)); dot3 = s; } cv.style.cursor = 'crosshair'; return need(); }
   if (drag?.type === 'grip') return;
   if (!drag) { if (e.pointerType !== 'touch' && !e.buttons) { const h = pick(e); cv.style.cursor = !h || h.type === 'fixed' ? '' : h.type === 'wall' && M.wall.get(h.id).lock ? '' : h.type === 'step' ? 'pointer' : 'move'; } return; }
   if (!drag.go && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < (e.pointerType === 'touch' ? 8 : 4)) return;
@@ -612,7 +621,7 @@ cv.addEventListener('pointercancel', () => { if (place) { place.down = false; of
 cv.addEventListener('pointerleave', () => { if (place && !place.down) offer(null); if (dot3) { dot3 = null; need(); } });
 
 function pullSide(k, e) {  // one side of a door or window: the other stays
-  if (k === 'move') { const z = top() ? H : (picked().z[0] + picked().z[1]) / 2; cv.setPointerCapture(e.pointerId); controls.enabled = false; down = null; return begin({ type: 'door', id: sel.id, z }, e); }
+  if (k === 'move') { lead = e.pointerType === 'touch' ? e : null; const z = top() ? H : (picked().z[0] + picked().z[1]) / 2; cv.setPointerCapture(e.pointerId); controls.enabled = false; down = null; return begin({ type: 'door', id: sel.id, z }, e); }
   const g = grips[k], d = clone(picked()), before = clone(S), w = M.wall.get(d.wall), u = along(w), [lo, hi] = P.roomBeside(M, d), z = top() ? H : (d.z[0] + d.z[1]) / 2, p0 = onPlane(e, z), i = k === 'a' ? 0 : 1;
   drag = { type: 'grip', was: d, before, go: true }; controls.enabled = false; g.classList.add('held');
   const move = (v) => { if (v.pointerId !== e.pointerId) return; const p = onPlane(v, z), by = Math.round(((p[0] - p0[0]) * u[0] + (p[1] - p0[1]) * u[1]) / 10) * 10, s = [...d.s]; s[i] = i ? clamp(s[1] + by, s[0] + 500, hi - 25) : clamp(s[0] + by, lo + 25, s[1] - 500); S = clone(before); S.nd.find((x) => x.id === d.id).s = s; build(); MESS = judge(); tools(); need(); };
@@ -717,7 +726,7 @@ function tools() {  // what can be done with what is chosen
   }
   if (sel.type === 'door') {
     who(DOORS[s.kind]?.[0] || 'ドア', !s.isNew && `幅${cm(s.s[1] - s.s[0])}cm`);
-    if (s.isNew) num('幅', 'cm', () => cm(it().s[1] - it().s[0]), (v) => edit(() => { const n = S.nd.find((d) => d.id === s.id), m = (n.s[0] + n.s[1]) / 2, l = clamp(v * 10, 500, span(M.wall.get(n.wall)) - 40); n.s = [m - l / 2, m + l / 2]; }));
+    if (s.isNew) num('幅', 'cm', () => cm(it().s[1] - it().s[0]), (v) => edit(() => { const n = S.nd.find((d) => d.id === s.id), [lo, hi] = P.roomBeside(M, picked()), l = clamp(v * 10, 500, hi - lo - 50), m = clamp((n.s[0] + n.s[1]) / 2, lo + 25 + l / 2, hi - 25 - l / 2); n.s = [m - l / 2, m + l / 2]; }));
     if (s.isNew && /^door/.test(s.kind)) b('flip', '向き', () => edit(() => { const n = S.nd.find((d) => d.id === s.id); n.flip = (n.flip + 1) % 4; }), '', '開く向きを変える');
     b('del', 'なくす', () => removeDoor(s), 'red', 'ドアをなくす（Delete）'); if (!M.wall.get(s.wall).lock) b('del', '壁ごと', () => removeWall(M.wall.get(picked().wall)), 'red', 'この壁ごとなくす');
   }
@@ -761,7 +770,7 @@ addEventListener('keydown', (e) => {
   if (k === 'r' && s && sel.type === 'thing' && !s.mount) edit(() => P.setThing(S, s.id, { ...s, r: deg(s.r + (e.shiftKey ? 15 : 90)) }));
   if (k === 'r' && s && sel.type === 'wall') edit(() => put(M, P.turnWall(M, s, deg(angle(s) + (e.shiftKey ? 15 : 90)))));
   const go = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k];
-  if (go && s && sel.type !== 'step') { e.preventDefault(); const by = go.map((v) => v * (e.shiftKey ? 100 : 10)); edit(() => { if (sel.type === 'thing') P.setThing(S, s.id, { ...s, x: s.x + by[0], y: s.y + by[1] }); if (sel.type === 'wall') put(M, P.moveWall(M, s.id, by, 0, true)); if (sel.type === 'door') { const u = along(M.wall.get(s.wall)), d = by[0] * u[0] + by[1] * u[1], L = span(M.wall.get(s.wall)); if (s.s[0] + d >= 20 && s.s[1] + d <= L - 20) P.setDoor(S, s.id, { wall: s.wall, s: s.s.map((v) => v + d) }); } }); }
+  if (go && s && sel.type !== 'step') { e.preventDefault(); const by = go.map((v) => v * (e.shiftKey ? 100 : 10)); edit(() => { if (sel.type === 'thing') P.setThing(S, s.id, { ...s, x: s.x + by[0], y: s.y + by[1] }); if (sel.type === 'wall') put(M, P.moveWall(M, s.id, by, 0, true)); if (sel.type === 'door') { const u = along(M.wall.get(s.wall)), d = by[0] * u[0] + by[1] * u[1], [lo, hi] = P.roomBeside(M, s); if (s.s[0] + d >= lo + 20 && s.s[1] + d <= hi - 20) P.setDoor(S, s.id, { wall: s.wall, s: s.s.map((v) => v + d) }); } }); }
 });
 
 // ---- 設備: what one can put down. The plain white pieces every project has (edit-kit.json), and what this one uses
@@ -816,11 +825,14 @@ async function go(floor, p) {  // what was changed and not saved stays where it 
   open_ = await alive(); cur = p; arrived = ''; history.replaceState(null, '', url(p)); soft(() => { load(); sel = null; if (opened) open(null); refresh(); }); if (arrived) hint(arrived, 6000);
 }
 async function renew() {  // the list as it is now: others save too. What is shown stays until it is there
-  const was = JSON.stringify(plans), said_ = trouble; $('plans-state').textContent = store.shared ? '最新の案を確認中…' : '';
+  const was = JSON.stringify(plans), said_ = trouble, n = lefts().length; $('plans-state').textContent = store.shared ? '最新の案を確認中…' : '';
   open_ = await alive(); try { plans = await store.list(STOREY); trouble = ''; } catch (e) { trouble = '保存した案の一覧を読み込めませんでした'; }
   $('plans-state').textContent = trouble; const now = cur && plans.find((p) => p.id === cur.id);
-  if (now && now.rev > cur.rev) { if (dirty()) { cur = { ...now }; other = 'old'; hint(`${now.label}は別の画面で保存し直されました。保存すると新しい案になります`, 6000); } else { cur = now; load(); } refresh(); }
-  if (opened === 'plans' && (was !== JSON.stringify(plans) || said_ !== trouble)) fillPlans();
+  if (!busy && !trouble && !now && own() && store.shared && !cur.here) {  // taken away from another window: what is here can only become a new one
+    const { label } = cur; localStorage.removeItem(KEY()); cur = null; other = ''; try { putAway(); } catch { /* it stays where it is */ } basis = 0; making = null; history.replaceState(null, '', url(null)); keep(); refresh(); hint(`${label}は削除されています。保存すると新しい案になります`, 6000);
+  }
+  if (!busy && now && now.rev > cur.rev) { if (dirty()) { cur = { ...now }; other = 'old'; hint(`${now.label}は別の画面で保存し直されました。保存すると新しい案になります`, 6000); } else { cur = now; load(); } refresh(); }
+  if (opened === 'plans' && (was !== JSON.stringify(plans) || said_ !== trouble || n !== lefts().length)) fillPlans();
 }
 async function anew(floor, how, k) {  // a new one: from a layout as it is, from nothing, or one that was left
   if (floor !== FLOOR) { sessionStorage.setItem(BEGIN, JSON.stringify({ floor, how, k })); leave(url(null, floor)); return; }
@@ -860,19 +872,23 @@ function lift(c) {  // a copy of the card comes off it and goes to the key that 
 // ---- 保存: a new layout (C案, D案 ...) the first time and for whoever did not save it; after that the same one again
 let busy = false;
 async function doSave(asNew = false, more = {}) {
-  if (busy) return false; busy = true; const over_ = own() && !asNew, at_ = cur, was = other, key = KEY(), draft = making, sent = { ...clone(S), note: '' };  // one can go on changing it meanwhile: only what was sent counts as saved
+  if (busy) return false; busy = true; const over_ = own() && !asNew, key = KEY(), draft = making, sent = { ...clone(laid()), note: '' };  // one can go on changing it meanwhile: only what was sent counts as saved
   if (!over_) { making = { key: draft?.key && !asNew ? draft.key : store.newKey(), times: asNew ? 1 : (draft?.times || 0) + 1 }; keep(); }
+  const mark = making?.key;
   $('save').classList.add('busy'); $('save').lastChild.textContent = '保存中…';
   try {
     const p = await store.save({ ...(over_ ? { id: cur.id, rev: basis, here: cur.here } : making), storey: STOREY, floor: FLOOR, name: over_ ? cur.name : '', note: over_ ? cur.note : '', changes: sent, ...more });
     plans = await store.last(STOREY);
-    if (cur !== at_ || other !== was) { hint(`${p.label}を保存しました`, 2500); return true; }  // another layout was opened meanwhile
+    if (over_ ? cur?.id !== p.id || other : making?.key !== mark) {  // another layout was taken up meanwhile: what was kept of this one is saved now, or is a change of it
+      for (const k of Object.keys(localStorage).filter((x) => x.startsWith(DRAFT))) try { const d = JSON.parse(localStorage.getItem(k)); if (over_ ? k !== key : d.making?.key !== mark) continue; localStorage.removeItem(k); if (bare(d.S) !== bare(sent)) localStorage.setItem(`${DRAFT}${p.id}|${WIN}`, JSON.stringify({ ...d, rev: p.rev, making: null })); } catch { /* not one of these */ }
+      if (opened === 'plans') fillPlans(); hint(`${p.label}を保存しました`, 2500); return true;
+    }
     localStorage.removeItem(key); cur = { ...p, changes: sent }; other = ''; basis = p.rev; making = null; keep(); history.replaceState(null, '', url(p)); refresh();
     if (over_) hint(`${p.label}を保存しました`, 2500);
     else { const row = $('save-row'); row.replaceChildren(); for (const [f, c, t] of [...BASES.map((b) => [b.floor, null, b.layout]), [FLOOR, sent, p.label]]) { const k = html('div', { className: `card${c ? ' on' : ''}` }, row); html('b', { textContent: t }, k); store.drawing(f, c).then((s) => k.prepend(s)); if (c) appear(k, 520, { transform: 'translateY(-26px) scale(1.12)' }); }
       $('save-title').textContent = `${p.label}として保存しました`; $('save-where').textContent = p.unsure ? 'このブラウザの空き容量が足りず、上書き用の鍵を残せませんでした。このページを閉じると、この案は上書きも削除もできなくなります。' : p.here ? 'このブラウザに保存しました。ほかの人に見せるときは「リンクをコピー」を使ってください。' : 'リンクを開いた人はだれでも見られます。上書きと削除ができるのは、保存したこのブラウザだけです。'; $('save-name').value = p.name; $('save-note').value = p.note; if (opened !== 'save') open('save'); }
     return true;
-  } catch (e) { hint(e.message, 6000); return false; } finally { busy = false; $('save').classList.remove('busy'); $('save').lastChild.textContent = '保存'; }
+  } catch (e) { hint(e.message, 6000); if (store.shared) setTimeout(renew); return false; } finally { busy = false; $('save').classList.remove('busy'); $('save').lastChild.textContent = '保存'; }
 }
 $('save').onclick = () => { choose(null); doSave(); };
 $('save-as').onclick = () => doSave(true);

@@ -32,7 +32,7 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- the script waits for a stylesheet: the words take their font when it is there -->
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=b66674dd8f">
+<link rel="stylesheet" href="style.css?v=f4efd276d0">
 <script type="importmap">
 {"imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
@@ -94,10 +94,12 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
 
   <!-- everything one presses is in this one place: what was opened, then the keys of the screen one is on (app.js, showKeys) -->
   <div class="dock" id="dock" data-keys="view">
-    <div class="above">
+    <i class="skin" id="skin" aria-hidden="true"></i>
+    <div class="above" id="above">
       <p class="hint" id="hint"></p>
       <p class="fetch" id="fetch" role="status" hidden><span class="bar"><span id="fetch-bar"></span></span><span id="fetch-text"></span></p>
     </div>
+    <div class="drawer">
     <ul class="list" id="part-floors" aria-label="階" hidden></ul>
     <section class="panel" id="part-plans" aria-label="プラン" hidden>
       <header><h2 id="plans-title"></h2><button type="button" class="line-button" id="try-open">自分で試す</button><button type="button" class="line-button" id="pair-open">プラン比較</button><button type="button" class="x" aria-label="閉じる"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button></header>
@@ -111,6 +113,7 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
         <div id="credit" hidden><dt>地図の出典</dt><dd><a id="credit-link" target="_blank" rel="noopener"></a></dd></div>
       </dl>
     </section>
+    </div>
 
     <div class="keys view" id="keys-view">
       <div class="shelf">
@@ -124,7 +127,8 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
         </div>
       </div>
       <div class="both">
-        <nav class="where" aria-label="表示">
+        <nav class="where" id="where" aria-label="表示">
+          <i class="ink" aria-hidden="true"></i>
           <button type="button" class="w" id="go-exterior">外観</button>
           <button type="button" class="w" id="go-stack">間取り</button>
           <div class="step none" id="step" role="group" aria-label="階">
@@ -133,7 +137,8 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
             <button type="button" class="st"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5.5 8.5 10 4l4.5 4.5"/></svg><span></span></button>
           </div>
         </nav>
-        <div class="how" role="group" aria-label="視点">
+        <div class="how" id="how" role="group" aria-label="視点">
+          <i class="ink soft" aria-hidden="true"></i>
           <button type="button" class="k" id="see-all"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6.5 3.7v7.6L10 17.5l-6.5-3.7V6.2zM3.5 6.2 10 9.9l6.5-3.7M10 9.9v7.6"/></svg><span>3D</span></button>
           <button type="button" class="k" id="see-top"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 11h5.5M8.5 3v4.5M8.5 14v3M13 11h4"/></svg><span>Top</span></button>
           <button type="button" class="k" id="labels-toggle" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14v9H3zM6 10h8"/></svg><span>部屋名</span></button>
@@ -158,6 +163,7 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
     </div>
 
     <div class="keys one" id="keys-photo" hidden>
+      <i class="ink soft" aria-hidden="true"></i>
       <button type="button" class="k" id="photo-back" aria-label="外観に戻る"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg><span>外観</span></button>
       <p class="t" id="photo-title"></p>
       <button type="button" class="k" id="photo-show"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v10.5H3zM3 13l4-4 3.5 3.5L13 10l4 4"/></svg><span>写真</span></button>
@@ -187,6 +193,6 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
   </div>
 </div>
 
-<script type="module" src="app.js?v=38e5515a16"></script>
+<script type="module" src="app.js?v=bc7c1c9776"></script>
 </body>
 </html>

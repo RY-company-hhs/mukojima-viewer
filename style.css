@@ -106,6 +106,7 @@ button {
 .label .name.off, .pin .name.off { opacity: 0; }
 .place { transition: opacity 0.35s; }
 .place.off { opacity: 0; }
+.unnamed .name { opacity: 0 !important; }  /* 部屋名 going out or coming in */
 /* a camera: its mark is small, a press within reach of it counts (app.js), so the marks take no pointer */
 .pin { width: var(--tap); height: var(--tap); display: grid; place-items: center; pointer-events: none; }
 .pin i, .ps-pin i {
@@ -196,13 +197,26 @@ button {
   bottom: 0;
   padding: var(--pad) var(--pad) calc(var(--pad) + var(--sab));
   border-radius: 18px 18px 0 0;
-  background: var(--solid);
-  box-shadow: var(--shadow);
+  transition: opacity 0.45s var(--ease), translate 0.45s var(--ease);
 }
+/* the paper under the keys. It reaches past the screen's edge on a phone, so that it can go up and down as it is (app.js, showKeys) */
+.skin { position: absolute; z-index: -1; inset: 0 0 -140px; border-radius: inherit; background: var(--solid); box-shadow: var(--shadow); }
+/* what is opened comes up from behind the keys and goes down there again: a drawer, cut off where the keys' paper covers it */
+.drawer { --tuck: 18px; position: absolute; z-index: -2; left: 0; right: 0; bottom: calc(100% - var(--tuck)); height: 0; clip-path: inset(-100vh -60px 0); }
+.drawer > * { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; background: var(--solid); border-radius: 18px 18px 0 0; box-shadow: var(--shadow); }
+.dock .going { z-index: 0; pointer-events: none; }
+.keys.going { position: absolute; margin: 0; bottom: calc(var(--pad) + var(--sab)); }
+/* a key gives under the finger; its colour changes while the ink slides under it */
+.dock button { transition: transform 0.22s var(--ease), background var(--t-fast), color var(--t-fast), opacity 0.2s, box-shadow var(--t-fast); }
+.dock button:active:not(:disabled) { transform: scale(0.95); transition-duration: 0.06s; }
+.dock :is(.floor-row, .card):active { transform: scale(0.985); }
+/* the ink under the key that is on slides to the next one (app.js, slideInk) */
+.ink { position: absolute; z-index: 0; left: 0; top: 0; border-radius: 11px; background: var(--ink); opacity: 0; pointer-events: none; transition: transform 0.26s var(--ease), width 0.26s var(--ease), opacity 0.2s; }
+.ink.soft { background: var(--tint); }
 .dock svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .dock p { margin: 0; }
 .dock button:disabled { opacity: 0.3; cursor: default; }
-.keys, .panel { max-width: 620px; margin-inline: auto; }
+.keys, .panel > *, .list > li { max-width: 620px; margin-inline: auto; }
 .t { min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .t b, .keys > .t { font-weight: 600; }
 .t small { font-size: 11.5px; font-weight: 400; color: var(--ink-3); font-feature-settings: "palt", "tnum"; }
@@ -221,9 +235,10 @@ button {
   font-size: 11px;
   line-height: 1.2;
   white-space: nowrap;
-  transition: background var(--t-fast);
 }
 .k[aria-pressed="true"], .k[aria-expanded="true"] { background: var(--tint); }
+:is(#see-all, #see-top, #photo-show, #photo-model)[aria-pressed="true"] { background: none; }  /* the ink's */
+.how > :not(.ink), .where > :not(.ink), .one > :not(.ink) { position: relative; z-index: 1; }
 
 /* outside, 間取り, a floor. Its three groups: what is shown (the layout, the drawing over it), how one looks, where one is */
 .keys.view { display: flex; flex-direction: column; justify-content: space-between; height: calc(var(--dock) - 2 * var(--pad)); }
@@ -247,12 +262,12 @@ button {
 .pick b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .pick small { font-size: 11px; color: var(--ink-3); }
 .dock .pick svg { width: 15px; height: 15px; margin-left: auto; color: var(--ink-3); }
-.pick svg, .now svg { transition: transform var(--t-fast); }
+.pick svg, .now svg { transition: transform var(--t) var(--ease); }
 [aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
 .k[aria-expanded="true"] > svg { transform: none; }
 
 .draw { flex: 0 1 200px; min-width: 0; margin-left: auto; display: flex; align-items: center; gap: 6px; }
-.draw button { flex: none; height: var(--tap); padding: 0 9px; border-radius: 11px; font-size: 13px; color: var(--ink-2); transition: background var(--t-fast); }
+.draw button { flex: none; height: var(--tap); padding: 0 9px; border-radius: 11px; font-size: 13px; color: var(--ink-2); }
 .draw button[aria-pressed="true"] { background: var(--tint); font-weight: 600; color: var(--ink); }
 .draw input {
   -webkit-appearance: none;
@@ -289,11 +304,12 @@ button {
 .draw input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--accent); outline-offset: 3px; }
 .draw output { flex: none; width: 34px; text-align: right; font-size: 12px; font-feature-settings: "tnum"; color: var(--ink-2); }
 .draw output::after { content: "%"; }
+.draw input, .draw output { transition: opacity var(--t); }
 .draw.off input, .draw.off output { opacity: 0.45; }
 
 .both { display: flex; flex-direction: column-reverse; }
 /* each key keeps its column: where one does not apply its place stays empty and the others do not move */
-.how { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
+.how { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
 #see-top { grid-column: 2; }
 #labels-toggle { grid-column: 3; }
 #compass { grid-column: 4; }
@@ -306,33 +322,35 @@ button {
 #needle { transform-origin: 10px 10px; }
 #needle .n { fill: currentColor; }
 
-.where { display: grid; grid-template-columns: 64px 64px minmax(0, 1fr); gap: 2px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
-.w { height: 46px; border-radius: 11px; font-size: 14.5px; font-weight: 500; letter-spacing: 0.02em; white-space: nowrap; transition: background var(--t-fast), color var(--t-fast); }
-.w[aria-pressed="true"], .step:not(.none) .now { background: var(--ink); color: #fff; }
+.where { position: relative; display: grid; grid-template-columns: 64px 64px minmax(0, 1fr); gap: 2px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+.w { height: 46px; border-radius: 11px; font-size: 14.5px; font-weight: 500; letter-spacing: 0.02em; white-space: nowrap; }
+.w[aria-pressed="true"], .step:not(.none) .now { color: #fff; }
 /* the floors: the one shown on a key that opens all of them, the ones below and above it at its sides */
 .step { display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px; gap: 2px; min-width: 0; margin-left: 4px; font-feature-settings: "palt", "tnum"; }
 .st { display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; height: 46px; border-radius: 11px; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
 .dock .st svg { width: 14px; height: 14px; }
-.now { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; height: 46px; border-radius: 11px; background: var(--tint); font-size: 14px; white-space: nowrap; transition: background var(--t-fast), color var(--t-fast); }
+.now { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; height: 46px; border-radius: 11px; background: var(--tint); font-size: 14px; white-space: nowrap; }
+.step:not(.none) .now { background: none; }
+.one .step:not(.none) .now { background: var(--ink); }  /* the only one there: nothing slides */
 .now b { font-weight: 500; }
 .now small { font-size: 10.5px; color: var(--ink-2); }
 .dock .now svg { width: 15px; height: 15px; }
 .step:not(.none) .now b { font-size: 15px; font-weight: 600; }
 .step.none .st { display: none; }
+.now, .st, .pick { position: relative; overflow: hidden; }
+.old { position: absolute; font-style: normal; white-space: nowrap; pointer-events: none; }  /* the words before, going out (app.js, say) */
 .step.none .now { grid-column: 1 / 4; }
 
 /* ---- what was opened, on top of the keys */
 .list {
-  position: relative;
-  max-height: min(299px, 46dvh);  /* half a row shows where there are more */
-  margin: 0 0 4px;
-  padding: 0;
+  max-height: min(327px, 50dvh);  /* half a row shows where there are more */
+  margin: 0;
+  padding: 6px 6px calc(var(--tuck) + 4px);
   list-style: none;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--line-2) transparent;
-  border-bottom: 1px solid var(--line);
 }
 .floor-row { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; width: 100%; height: 46px; padding: 0 12px; border-radius: 10px; text-align: left; font-feature-settings: "palt", "tnum"; }
 .floor-row b { font-size: 17px; font-weight: 500; }
@@ -345,12 +363,12 @@ button {
 .floor-row[aria-current="true"] small { color: rgb(255 255 255 / 0.75); }
 .floor-row[aria-current="true"] i { background: rgb(255 255 255 / 0.18); }
 
-.panel { margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.panel { padding: 6px 6px var(--tuck); }
 .panel header { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 0 0 10px; }
 .panel h2 { flex: 1; min-width: 0; margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .x { flex: none; width: var(--tap); height: var(--tap); display: grid; place-items: center; border-radius: 11px; }
 .dock .x svg { width: 17px; height: 17px; }
-.line-button { flex: none; height: var(--tap); padding: 0 12px; border-radius: 11px; font-size: 13px; font-weight: 500; white-space: nowrap; box-shadow: inset 0 0 0 1px var(--line-2); transition: background var(--t-fast); }
+.line-button { flex: none; height: var(--tap); padding: 0 12px; border-radius: 11px; font-size: 13px; font-weight: 500; white-space: nowrap; box-shadow: inset 0 0 0 1px var(--line-2); }
 .info { margin: 0; padding: 2px 10px 14px; font-size: 13px; line-height: 1.6; font-feature-settings: "palt", "tnum"; }
 .info > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); padding: 2px 0; }
 .info dt { color: var(--ink-3); }
@@ -385,19 +403,19 @@ button {
 }
 
 /* how to move, and a floor's own model on its way (its plan lies there meanwhile): said just above the dock */
-.above { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: calc(100vw - 2 * var(--gap)); pointer-events: none; }
+.above { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: calc(100vw - 2 * var(--gap)); pointer-events: none; transition: translate 0.3s var(--ease), opacity 0.2s 0.12s; }
 .hint, .fetch { max-width: 100%; border-radius: 8px; background: rgb(251 251 248 / 0.86); font-size: 12px; color: var(--ink-2); }
 .hint { padding: 6px 11px; letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity 0.6s; }
 .hint.gone { opacity: 0; }
-.opened .hint { opacity: 0; transition-duration: 0.12s; }
-.dock:not([data-keys="view"], [data-keys="pano"]) .above { display: none; }  /* nothing there is turned */
-.fetch { display: flex; align-items: center; gap: 10px; padding: 8px 12px; line-height: 1.45; font-feature-settings: "palt", "tnum"; animation: show 0.3s var(--ease) 0.4s both; }  /* a model that is there at once says nothing */
+.opened .hint { opacity: 0; transition-duration: 0.1s; }
+.dock:not([data-keys="view"], [data-keys="pano"]) .above { opacity: 0; transition: none; }  /* nothing there is turned */
+.fetch { display: flex; align-items: center; gap: 10px; padding: 8px 12px; line-height: 1.45; font-feature-settings: "palt", "tnum"; }
 .fetch .bar { width: 56px; flex: none; }
 .fetch.failed { color: var(--accent); }
 .fetch.failed .bar { display: none; }
 
 /* ---- the screens one goes into: the way back is always the first key at the left */
-.keys.one { display: flex; align-items: center; gap: 2px; height: calc(var(--one) - 2 * var(--pad)); }
+.keys.one { position: relative; display: flex; align-items: center; gap: 2px; height: calc(var(--one) - 2 * var(--pad)); }
 .one > .k { flex: none; width: 60px; }
 .one > .t { flex: 1; padding: 0 8px; }
 .one > .step { flex: 1 1 152px; min-width: 152px; grid-template-columns: minmax(44px, 54px) minmax(56px, 1fr) minmax(44px, 54px); }
@@ -449,10 +467,10 @@ button {
   border-radius: 22px 22px 0 0;
   box-shadow: 0 -18px 50px -16px rgb(12 14 30 / 0.55);
   transform: translateY(103%);
-  transition: transform 0.46s var(--ease);
+  transition: transform 0.24s var(--ease-io);
   pointer-events: auto;
 }
-.plan-open .plan-sheet { transform: none; }
+.plan-open .plan-sheet { transform: none; transition: transform 0.38s var(--ease); }
 .plan-open .plan-scrim { opacity: 1; pointer-events: auto; }
 .ps-body { position: relative; padding: 18px 18px 22px; }
 /* plans laid in one frame, one over the other: the frame's size never changes with the floor */
@@ -482,15 +500,16 @@ button {
 }
 
 /* two layouts of a storey over each other, a line between them */
-.pair { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: calc(var(--sat) + 22px) 16px calc(var(--sab) + var(--off) + var(--one) + 22px); background: var(--paper); animation: show 0.3s var(--ease) both; }
+.pair { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: calc(var(--sat) + 22px) 16px calc(var(--sab) + var(--off) + var(--one) + 22px); background: var(--paper); }
 .pair .plan-stage { --h: calc(100dvh - var(--sat) - var(--sab) - var(--off) - var(--one) - 44px); cursor: ew-resize; touch-action: none; }
 .pair-line { position: absolute; z-index: 1; top: -10px; bottom: -10px; width: 2px; margin-left: -1px; background: var(--accent); touch-action: none; outline: none; }
 .pair-line svg { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 11px; border-radius: 50%; background: var(--accent); fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; box-shadow: 0 3px 12px rgb(14 17 38 / 0.35); }
 .pair-line:focus-visible svg { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* the Blender render of a camera, over everything but the dock */
-.render-view { position: absolute; inset: 0; z-index: 7; padding: calc(var(--sat) + var(--gap)) var(--gap) calc(var(--sab) + var(--off) + var(--one) + var(--gap)); background: rgb(242 242 238 / 0.98); animation: show 0.35s var(--ease) both; }
-.render-view img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.render-view { position: absolute; inset: 0; z-index: 7; padding: calc(var(--sat) + var(--gap)) var(--gap) calc(var(--sab) + var(--off) + var(--one) + var(--gap)); background: rgb(242 242 238 / 0.98); }
+.render-view img { display: block; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.3s, transform 0.5s var(--ease); }
+.render-view img[data-wait] { opacity: 0; transform: scale(0.985); }
 
 /* ---- while the first model comes in: one quiet line in the middle; the controls come with the model */
 .boot {
@@ -512,20 +531,19 @@ button {
 .app:not(.booting) .boot { opacity: 0; }
 #view { transition: opacity 0.9s var(--ease-io), transform 1.2s var(--ease); }
 .booting #view { opacity: 0; transform: scale(1.015); }
-.booting .dock { opacity: 0; pointer-events: none; }
-.dock { transition: opacity var(--t) var(--ease); }
+.booting .dock { opacity: 0; translate: 0 24px; pointer-events: none; }
 .bar { height: 1px; background: var(--line-2); overflow: hidden; }
 .bar span { display: block; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); transition: transform 0.2s; }
 
-@keyframes show { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---- where there is width for it (a phone on its side too): the dock floats in the middle, where one is and how one looks
    side by side, the list of floors over its key */
 @media (min-width: 780px), (min-width: 640px) and (max-height: 480px) {
   :root { --gap: 16px; --wide: 1; --off: 14px; --pad: 5px; --dock: 113px; --one: 60px; }
   .dock { left: 50%; right: auto; bottom: calc(var(--off) + var(--sab)); width: max-content; max-width: calc(100vw - 2 * var(--gap)); padding: var(--pad); border-radius: 16px; transform: translateX(-50%); }
-  .keys, .panel { max-width: none; }
-  .panel, .list { width: 0; min-width: 100%; }  /* never wider than the keys */
+  .skin { inset: 0; }
+  .keys, .panel > * { max-width: none; }
+  .panel { border-radius: 16px 16px 0 0; }
   .keys.view { width: min(740px, 100vw - 2 * var(--gap) - 2 * var(--pad)); }
   .shelf { height: calc(var(--tap) + 4px); padding-bottom: 3px; border-bottom: 1px solid var(--line); }
   .draw { flex-basis: 280px; }
@@ -533,7 +551,7 @@ button {
   .where { flex: 372 1 0; grid-template-columns: minmax(0, 66fr) minmax(0, 66fr) minmax(0, 222fr); margin: 0 6px 0 0; padding: 0 6px 0 0; border-top: 0; border-right: 1px solid var(--line); }
   .how { flex: 352 1 0; }
   .w, .st, .now, .side select { height: 50px; }
-  .list { position: absolute; right: auto; left: 148px; bottom: calc(100% + 8px); width: 300px; min-width: 0; max-height: min(401px, 100dvh - var(--dock) - var(--off) - 24px); margin: 0; padding: 5px; border: 0; border-radius: 14px; background: var(--solid); box-shadow: var(--shadow); }
+  .list { right: auto; left: 148px; bottom: calc(var(--tuck) + 8px); width: 300px; max-height: min(401px, 100dvh - var(--dock) - var(--off) - 24px); padding: 5px; border-radius: 14px; }
   [data-keys="plan"] .list { left: auto; right: 0; }
   .keys.pano { grid-template-columns: repeat(4, 72px) 96px; }
   #keys-photo > .t { min-width: 220px; }

@@ -32,7 +32,7 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- the script waits for a stylesheet: the words take their font when it is there -->
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=42ef02e03b">
+<link rel="stylesheet" href="style.css?v=b66674dd8f">
 <script type="importmap">
 {"imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
@@ -66,150 +66,127 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/math/SimplexNoise.js">
 </head>
 <body>
-<div class="app booting" id="app" data-mode="exterior" data-sheet="peek">
+<div class="app booting" id="app" data-mode="exterior">
   <canvas id="view"></canvas>
   <canvas id="fade" class="fade" aria-hidden="true"></canvas>
   <div class="boot" id="boot" role="status">
+    <p class="boot-name" id="boot-name"></p>
     <p class="boot-date" id="boot-date"></p>
     <p id="boot-text">モデルを読み込んでいます</p>
     <span class="bar"><span id="boot-bar"></span></span>
   </div>
   <span class="probe" id="probe" aria-hidden="true"></span>
 
-  <header class="top">
-    <div class="top-left">
-      <nav class="tabs glass" aria-label="表示">
-        <span class="tab-thumb" aria-hidden="true"></span>
-        <button type="button" id="go-exterior">外観</button>
-        <button type="button" id="go-stack">間取り</button>
-      </nav>
-      <button type="button" class="chip glass toggle" id="labels-toggle" aria-pressed="true" hidden>部屋名</button>
-    </div>
-    <div class="tools glass" role="group" aria-label="視点">
-      <button type="button" class="tool compass" id="compass" aria-label="北を上にする" title="北を上にする">
-        <svg viewBox="0 0 40 40" aria-hidden="true">
-          <g id="needle">
-            <text x="20" y="7" class="nl">N</text>
-            <path d="M20 12.5 L24.2 22 L15.8 22 Z" class="n"/>
-            <path d="M20 31.5 L24.2 22 L15.8 22 Z" class="s"/>
-          </g>
-        </svg>
-      </button>
-      <button type="button" class="tool" id="home" aria-label="最初の視点に戻す" title="最初の視点に戻す">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.2v3.5H8"/></svg>
-      </button>
-    </div>
-  </header>
-  <p class="fetch glass" id="fetch" role="status" hidden><span class="bar"><span id="fetch-bar"></span></span><span id="fetch-text"></span></p>
-
-  <nav class="rail glass" id="storeys" aria-label="階"></nav>
-
-  <div class="dock" id="dock">
-    <div class="seg glass" id="views-basic" role="group" aria-label="視点"><span class="seg-thumb" aria-hidden="true"></span></div>
-    <div class="drawing glass" id="row-drawing">
-      <button type="button" class="draw-toggle" id="blend-toggle" aria-pressed="false" aria-label="図面を重ねる">図面</button>
-      <input type="range" id="blend-range" min="0" max="100" step="1" value="0" aria-label="図面の重なり" title="0%：3D だけ　100%：図面だけ">
-      <output id="blend-out" for="blend-range">0</output>
-    </div>
-  </div>
-
   <i class="ring" id="ring" aria-hidden="true"></i>
   <div class="peek" id="peek" aria-hidden="true"><img id="peek-img" alt=""><span id="peek-cap"></span></div>
-  <p class="hint" id="hint"></p>
-  <div class="credit" id="credit" hidden>
-    <a id="credit-link" target="_blank" rel="noopener"></a>
-    <button type="button" class="credit-i" id="credit-i" aria-label="地図の出典" aria-expanded="false">i</button>
-  </div>
 
   <div class="pano-ui" id="pano-ui" hidden>
-    <div class="pano-top">
-      <button type="button" class="chip glass back" id="pano-back"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span id="pano-back-text"></span></button>
-      <p class="chip glass pano-title" id="pano-title"></p>
-      <button type="button" class="chip glass" id="render-toggle" aria-label="同じ視点のCG画像を開く">CG画像</button>
-    </div>
-    <button type="button" class="chip glass go-on" id="go-left" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
-    <button type="button" class="chip glass go-on" id="go-right" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-    <button type="button" class="keyplan glass" id="minimap" aria-label="間取りを開く" hidden>
-      <span class="mm-frame">
-        <img id="mm-img" alt="">
-        <svg id="mm-marks"></svg>
-      </span>
-      <span class="mm-cap"><span id="mm-floor"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"/></svg></span>
-    </button>
     <div class="plan-scrim" id="plan-scrim"></div>
-    <section class="plan-sheet" aria-label="間取り">
-      <div class="ps-head">
-        <div class="ps-levels" id="ps-levels" role="group" aria-label="階"><span class="seg-thumb" aria-hidden="true"></span></div>
-        <button type="button" class="ps-close" id="ps-close" aria-label="閉じる"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
-      </div>
-      <div class="layouts ps-layouts" id="ps-layouts" role="group" aria-label="プラン"><span class="seg-thumb" aria-hidden="true"></span></div>
-      <div class="ps-body"><div class="plan-stage" id="ps-stage"></div><div class="ps-track" id="ps-track"></div></div>
-    </section>
+    <section class="plan-sheet" aria-label="間取り"><div class="ps-body"><div class="plan-stage" id="ps-stage"></div><div class="ps-track" id="ps-track"></div></div></section>
   </div>
-
-  <div class="photo-ui" id="photo-ui" hidden>
-    <img id="photo-img" alt="">
-    <div class="pano-top">
-      <button type="button" class="chip glass back" id="photo-back" aria-label="外観に戻る"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>外観</button>
-      <p class="chip glass pano-title" id="photo-title"></p>
-      <div class="seg glass" id="photo-seg" role="group" aria-label="写真と 3D">
-        <span class="seg-thumb" aria-hidden="true"></span>
-        <button type="button" id="photo-show">写真</button>
-        <button type="button" id="photo-model">3D</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="render-view" id="render-view" hidden>
-    <img id="render-img" alt="">
-    <div class="render-bar">
-      <p id="render-caption"></p>
-      <button type="button" class="chip glass" id="render-close">閉じる</button>
-    </div>
-  </div>
-
+  <div class="photo-ui" id="photo-ui" hidden><img id="photo-img" alt=""></div>
   <section class="pair" id="pair" aria-label="プラン比較" hidden>
-    <div class="pair-head">
-      <h2 id="pair-title"></h2>
-      <button type="button" class="ps-close" id="pair-close" aria-label="閉じる"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
-    </div>
-    <div class="pair-sides">
-      <select id="pair-a" aria-label="左のプラン"></select>
-      <select id="pair-b" aria-label="右のプラン"></select>
-    </div>
-    <div class="pair-body">
-      <div class="plan-stage" id="pair-stage">
-        <div class="pair-line" id="pair-line" role="slider" tabindex="0" aria-label="境目" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div>
-      </div>
+    <div class="plan-stage" id="pair-stage">
+      <div class="pair-line" id="pair-line" role="slider" tabindex="0" aria-label="境目" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div>
     </div>
   </section>
+  <div class="render-view" id="render-view" hidden><img id="render-img" alt=""></div>
 
-  <section class="sheet" id="panel" aria-label="情報">
-    <div class="sheet-head" id="sheet-head" tabindex="0">
-      <span class="handle" aria-hidden="true"></span>
-      <div class="head-row">
-        <div class="head-text">
-          <p class="eyebrow" id="name"></p>
-          <h1><span id="p-title"></span><span class="badge" id="p-status"></span></h1>
+  <!-- everything one presses is in this one place: what was opened, then the keys of the screen one is on (app.js, showKeys) -->
+  <div class="dock" id="dock" data-keys="view">
+    <div class="above">
+      <p class="hint" id="hint"></p>
+      <p class="fetch" id="fetch" role="status" hidden><span class="bar"><span id="fetch-bar"></span></span><span id="fetch-text"></span></p>
+    </div>
+    <ul class="list" id="part-floors" aria-label="階" hidden></ul>
+    <section class="panel" id="part-plans" aria-label="プラン" hidden>
+      <header><h2 id="plans-title"></h2><button type="button" class="line-button" id="try-open">自分で試す</button><button type="button" class="line-button" id="pair-open">プラン比較</button><button type="button" class="x" aria-label="閉じる"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button></header>
+      <ul class="cards" id="p-cards"></ul>
+    </section>
+    <section class="panel" id="part-info" aria-label="情報" hidden>
+      <header><h2 id="name"></h2><button type="button" class="x" aria-label="閉じる"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button></header>
+      <dl class="info">
+        <div><dt>規模</dt><dd id="i-size"></dd></div>
+        <div id="i-date"><dt>最終更新</dt><dd></dd></div>
+        <div id="credit" hidden><dt>地図の出典</dt><dd><a id="credit-link" target="_blank" rel="noopener"></a></dd></div>
+      </dl>
+    </section>
+
+    <div class="keys view" id="keys-view">
+      <div class="shelf">
+        <button type="button" class="pick" id="plans-key" data-opens="plans" aria-expanded="false" hidden><b></b><small></small><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 12l4-4 4 4"/></svg></button>
+        <p class="t" id="place"><b></b><small></small></p>
+        <p class="t" id="totals"><small></small></p>
+        <div class="draw" id="row-drawing">
+          <button type="button" id="blend-toggle" aria-pressed="false" aria-label="図面を重ねる">図面</button>
+          <input type="range" id="blend-range" min="0" max="100" step="1" value="0" aria-label="図面の重なり" title="0%：3D だけ　100%：図面だけ">
+          <output id="blend-out" for="blend-range">0</output>
         </div>
-        <dl class="cells" id="p-stats"></dl>
-        <div class="layouts" id="p-layouts" role="group" aria-label="プラン" hidden><span class="seg-thumb" aria-hidden="true"></span></div>
+      </div>
+      <div class="both">
+        <nav class="where" aria-label="表示">
+          <button type="button" class="w" id="go-exterior">外観</button>
+          <button type="button" class="w" id="go-stack">間取り</button>
+          <div class="step none" id="step" role="group" aria-label="階">
+            <button type="button" class="st"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M5.5 11.5 10 16l4.5-4.5"/></svg><span></span></button>
+            <button type="button" class="now" data-opens="floors" aria-expanded="false"><b></b><small></small><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 12l4-4 4 4"/></svg></button>
+            <button type="button" class="st"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5.5 8.5 10 4l4.5 4.5"/></svg><span></span></button>
+          </div>
+        </nav>
+        <div class="how" role="group" aria-label="視点">
+          <button type="button" class="k" id="see-all"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6.5 3.7v7.6L10 17.5l-6.5-3.7V6.2zM3.5 6.2 10 9.9l6.5-3.7M10 9.9v7.6"/></svg><span>3D</span></button>
+          <button type="button" class="k" id="see-top"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 11h5.5M8.5 3v4.5M8.5 14v3M13 11h4"/></svg><span>Top</span></button>
+          <button type="button" class="k" id="labels-toggle" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14v9H3zM6 10h8"/></svg><span>部屋名</span></button>
+          <p class="guide" id="guide" hidden></p>
+          <button type="button" class="k" id="compass" title="北を上にする"><svg viewBox="0 0 20 20" aria-hidden="true"><g id="needle"><path class="n" d="M10 1.8 13.2 10H6.8z"/><path d="M10 18.2 13.2 10H6.8z"/></g></svg><span>北を上</span></button>
+          <button type="button" class="k" id="home" title="最初の視点に戻す"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.8-4.3M4 3.6v3h3"/></svg><span>リセット</span></button>
+          <button type="button" class="k" id="info-key" data-opens="info" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 1 0 .01 0M10 9v4.5M10 6.5h.01"/></svg><span>情報</span></button>
+        </div>
       </div>
     </div>
-    <div class="sheet-body" id="panel-in">
-      <p class="note" id="p-note"></p>
-      <section class="sec" id="sec-layouts" hidden>
-        <div class="sec-head"><h2>プラン</h2><span class="sec-keys"><button type="button" class="line-button" id="try-open" hidden>自分で試す</button><button type="button" class="line-button" id="pair-open">プラン比較</button></span></div>
-        <ul class="cards" id="p-cards"></ul>
-      </section>
-      <section class="sec" id="sec-floors">
-        <h2>各階</h2>
-        <ul class="floor-list" id="p-floors"></ul>
-      </section>
+
+    <div class="keys pano" id="keys-pano" hidden>
+      <p class="t" id="pano-title"></p>
+      <button type="button" class="k" id="pano-back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg><span id="pano-back-text"></span></button>
+      <button type="button" class="k" id="go-left" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4M8.5 5.5 4 10l4.5 4.5"/></svg><span>左へ</span></button>
+      <button type="button" class="k" id="go-right" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5"/></svg><span>右へ</span></button>
+      <button type="button" class="k" id="render-toggle" aria-label="同じ視点のCG画像を開く"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v10.5H3zM3 13l4-4 3.5 3.5L13 10l4 4"/></svg><span>CG画像</span></button>
+      <button type="button" class="mini" id="minimap" aria-label="間取りを開く" hidden>
+        <span class="mm-frame"><img id="mm-img" alt=""><svg id="mm-marks"></svg></span>
+        <svg class="mm-open" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4h4v4M16 4l-5 5M8 16H4v-4M4 16l5-5"/></svg>
+      </button>
     </div>
-  </section>
+
+    <div class="keys one" id="keys-photo" hidden>
+      <button type="button" class="k" id="photo-back" aria-label="外観に戻る"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg><span>外観</span></button>
+      <p class="t" id="photo-title"></p>
+      <button type="button" class="k" id="photo-show"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v10.5H3zM3 13l4-4 3.5 3.5L13 10l4 4"/></svg><span>写真</span></button>
+      <button type="button" class="k" id="photo-model"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6.5 3.7v7.6L10 17.5l-6.5-3.7V6.2zM3.5 6.2 10 9.9l6.5-3.7M10 9.9v7.6"/></svg><span>3D</span></button>
+    </div>
+
+    <div class="keys one" id="keys-render" hidden>
+      <button type="button" class="k" id="render-close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg><span id="render-back-text"></span></button>
+      <p class="t" id="render-caption"></p>
+    </div>
+
+    <div class="keys one" id="keys-plan" hidden>
+      <button type="button" class="k" id="ps-close" aria-label="360°に戻る"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg><span>360°</span></button>
+      <button type="button" class="pick" id="ps-pick" data-opens="plans" aria-expanded="false"><b></b><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 12l4-4 4 4"/></svg></button>
+      <div class="step none" id="ps-step" role="group" aria-label="階">
+            <button type="button" class="st"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M5.5 11.5 10 16l4.5-4.5"/></svg><span></span></button>
+            <button type="button" class="now" data-opens="floors" aria-expanded="false"><b></b><small></small><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 12l4-4 4 4"/></svg></button>
+            <button type="button" class="st"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5.5 8.5 10 4l4.5 4.5"/></svg><span></span></button>
+          </div>
+    </div>
+
+    <div class="keys one" id="keys-pair" hidden>
+      <button type="button" class="k" id="pair-close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg><span id="pair-back-text"></span></button>
+      <label class="side"><small>左</small><select id="pair-a" aria-label="左のプラン"></select></label>
+      <label class="side"><small>右</small><select id="pair-b" aria-label="右のプラン"></select></label>
+    </div>
+  </div>
 </div>
 
-<script type="module" src="app.js?v=5456cb2a54"></script>
+<script type="module" src="app.js?v=38e5515a16"></script>
 </body>
 </html>

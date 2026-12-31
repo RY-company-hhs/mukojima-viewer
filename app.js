@@ -68,26 +68,25 @@ const mapTiles = data.geo && data.map ? Promise.allSettled(data.map.tiles.map(([
 document.title = data.title;
 // the day the site last changed (build.py); data published before build.py wrote it has none
 const [upY, upM, upD] = (data.updated || '').split('-').map(Number);
-const UPDATED = data.updated ? `最終更新　${upY}年${upM}月${upD}日` : '';
-$('boot-date').textContent = UPDATED;
+const UPDATED = data.updated ? `${upY}年${upM}月${upD}日` : '';
+$('boot-date').textContent = UPDATED && `最終更新　${UPDATED}`;
 // m above a floor: a floor seen from above is cut there, like the plugin's plan renders. A floor's own model comes cut
 // and closed (build.py); the rest (the skin, the white models) is clipped just above that, so the two never meet
 const PLAN_CUT = data.cut;
 const CLIP_AT = PLAN_CUT + 0.01;
 // a floor whose model came with its walls and doors whole (build.py "cutaway") is cut just under its ceiling instead
 const cutOf = (f) => f.cutaway?.cut ?? PLAN_CUT;
-$('name').textContent = data.title;  // the sheet's head is there while the model loads
+$('boot-name').textContent = $('name').textContent = data.title;
 
-// the screen's insets (a phone's notch and home bar) and what the floating controls take (style.css :root)
-const wideQ = matchMedia('(min-width: 900px)');
-const wide = () => wideQ.matches;
-const insets = { t: 0, b: 0, peek: 0, gap: 12, tap: 44, card: 360 };
+// the screen's insets (a phone's notch and home bar) and what the dock takes of it (style.css :root)
+const insets = { t: 0, b: 0, gap: 12, off: 0, dock: 164, one: 62, wide: 0 };
+const wide = () => !!insets.wide;
 function measure() {
   const p = getComputedStyle($('probe'));
   const root = getComputedStyle(document.documentElement);
-  const px = (k) => parseFloat(root.getPropertyValue(k)) || 0;
-  Object.assign(insets, { t: parseFloat(p.paddingTop) || 0, b: parseFloat(p.paddingBottom) || 0, peek: px('--peek'),
-    gap: px('--gap'), tap: px('--tap'), card: px('--card'), rail: $('storeys').offsetWidth || 56 });
+  insets.t = parseFloat(p.paddingTop) || 0;
+  insets.b = parseFloat(p.paddingBottom) || 0;
+  for (const k of ['gap', 'off', 'dock', 'one', 'wide']) insets[k] = parseFloat(root.getPropertyValue(`--${k}`)) || 0;
 }
 measure();
 const floors = new Map(data.floors.map((f) => [f.name, f]));
@@ -1306,7 +1305,7 @@ function stackPose() {
 const BLEND = 0.6;  // a floor opens with its drawing over the model: whoever comes sees at once that there are both
 const state = { mode: EXTERIOR, view: null, frame: null, fov: FOV, dirty: true, labels: true, ready: false, busy: false,
   hover: null, blend: 0, blendLast: BLEND,
-  free: null };  // the free part of the screen while a sheet goes between the stack and a floor, whose free parts differ
+  free: null };  // the free part of the screen on the way down into a room, whose picture has all of it
 const between = (a, b, e) => ({ l: lerp(a.l, b.l, e), r: lerp(a.r, b.r, e), t: lerp(a.t, b.t, e), b: lerp(a.b, b.b, e) });
 
 function viewsFor(mode) {
@@ -1338,27 +1337,26 @@ function modeBox(mode) {
   return b;
 }
 
-// the part of the screen the floating controls leave free (the tabs above, the floors at the right, the dock and the
-// sheet's head below; on a wide screen the card at the left): a view is fitted into it and centred on it
+// the part of the screen the dock leaves free: a view is fitted into it and centred on it. The dock is as high on every
+// screen with a model one turns, so none moves when another is opened
+// (outside the line that says what the marks on the street are for lies over the lowest of them: it is left free too)
+const HINT_LINE = 32;
 function safe(mode = state.mode) {
-  const { t, b, peek, gap, tap, card, rail } = insets;
-  const r = mode === STACK ? gap : rail + gap + (wide() ? gap : 6);  // the stack names its sheets itself: no floors
-  return wide() ? { l: card + 2 * gap + 8, r, t: gap + tap + 16, b: 2 * gap + tap }
-    : { l: gap, r, t: t + gap + tap + 10, b: b + peek + 2 * gap + tap };
+  const { t, b, gap, off, dock } = insets;
+  return { l: gap, r: gap, t: t + gap, b: b + off + dock + gap + (mode === EXTERIOR ? HINT_LINE : 0) };
 }
-function fitAngle(fov, mode = state.mode) {  // the half angle that fits into the free part
-  const s = safe(mode);
+function fitAngle(fov) {  // the half angle that fits into the free part
+  const s = safe();
   return Math.atan(Math.tan(rad(fov / 2)) * Math.min(H - s.t - s.b, W - s.l - s.r) / H);
 }
 
 function overview(view, mode = state.mode) {
   if (view.kind === STACK) return stackPose();
-  // the box of what is shown fills the free part (a floor like the plugin's oblique plan; the whole building keeps
-  // some air round it)
+  // the box of what is shown fills the free part (a floor like the plugin's oblique plan)
   const ext = mode === EXTERIOR, top = view.kind === 'top';
   const pts = cornersOf(modeBox(mode));
   if (ext) pts.push(...(marks.get(EXTERIOR) ?? []).map((k) => k.o.position));  // its photographs' marks in the picture too
-  return fitPoints(pts, top ? TOP_DIR : ext ? EXT_DIR : PLAN_DIR, top ? TOP_FOV : FOV, mode, ext ? 1.08 : 1.02);
+  return fitPoints(pts, top ? TOP_DIR : ext ? EXT_DIR : PLAN_DIR, top ? TOP_FOV : FOV, mode, ext ? 1.03 : 1.02);
 }
 
 const farSpan = new V3();
@@ -1700,20 +1698,27 @@ function ringAt(e) {
   const box = stage.getBoundingClientRect(), list = way.rings.filter((r) => at3.copy(r.position).project(camera).z < 1);
   return nearest(list.map((r) => [onScreen(r), r]), e.clientX - box.left, e.clientY - box.top, touch ? 48 : 36);
 }
-function pointOut() {  // a ring out of the picture: an arrow at that side leads there
+let dockAt = { left: 0, right: 0, top: Infinity };  // where the dock lies on the stage
+function placeDock() {
+  const d = $('dock').getBoundingClientRect(), s = stage.getBoundingClientRect();
+  dockAt = { left: d.left - s.left, right: d.right - s.left, top: d.top - s.top };
+  state.dirty = true;
+}
+const underDock = (x, y) => y > dockAt.top - 8 && x > dockAt.left - 8 && x < dockAt.right + 8;
+function pointOut() {  // a ring out of the picture or under the dock: the arrow of that side leads there
   const best = { left: Infinity, right: Infinity }, aside = { left: null, right: null };
   for (const r of way.to ? [] : way.rings) {
     const { x, z } = at3.copy(r.position).applyMatrix4(camera.matrixWorldInverse), yaw = Math.abs(Math.atan2(x, -z)), side = x < 0 ? 'left' : 'right';
     at3.applyMatrix4(camera.projectionMatrix);
-    if ((z < 0 && Math.max(Math.abs(at3.x), Math.abs(at3.y)) < 0.95) || yaw > best[side]) continue;
+    if ((z < 0 && Math.max(Math.abs(at3.x), Math.abs(at3.y)) < 0.95 && !underDock(((at3.x + 1) / 2) * W, ((1 - at3.y) / 2) * H)) || yaw > best[side]) continue;
     best[side] = yaw;
     aside[side] = r.userData.view;
   }
   for (const side of ['left', 'right']) {
     if (way.aside[side] === aside[side]) continue;
     way.aside[side] = aside[side];
-    $(`go-${side}`).hidden = !aside[side];
-    $(`go-${side}`).setAttribute('aria-label', `${aside[side]?.label}へ移動`);
+    $(`go-${side}`).disabled = !aside[side];
+    $(`go-${side}`).title = aside[side] ? `${aside[side].label}へ移動` : '';
   }
 }
 for (const side of ['left', 'right']) $(`go-${side}`).addEventListener('click', () => walkTo(way.aside[side]));
@@ -1995,9 +2000,9 @@ function enterMark(k) {
 // one into the other. It can be taken off and put back, to hold the two against each other
 const photo = { on: null, k: 0, from: null, job: 0 };  // k: how far the way there is gone; from: the view one goes back to
 const turned = new THREE.Matrix4();
-function photoRect() {  // where the photograph lies on the screen: the whole of it, under the bar
-  const { t, b, gap, tap } = insets, top = t + 2 * gap + tap, v = photo.on;
-  const w0 = W - 2 * gap, h0 = H - top - b - gap;
+function photoRect() {  // where the photograph lies on the screen: the whole of it, above the dock
+  const { t, b, gap, off, one } = insets, top = t + gap, v = photo.on;
+  const w0 = W - 2 * gap, h0 = H - top - b - off - one - gap;
   const h = Math.min(h0, w0 * v.th / v.tw), w = h * v.tw / v.th;
   return { x: (W - w) / 2, y: top + (h0 - h) / 2, w, h };
 }
@@ -2018,7 +2023,6 @@ function showPhoto(on) {
   $('photo-ui').classList.toggle('shown', on);
   $('photo-show').setAttribute('aria-pressed', on);
   $('photo-model').setAttribute('aria-pressed', !on);
-  thumb($('photo-seg'), true);
 }
 function goPhoto(to, done) {
   const { on: v, from, k } = photo, eye = V(v.pos);
@@ -2039,9 +2043,8 @@ function openPhoto(v) {
   img.src = v.img;
   img.alt = `${v.label}の写真`;
   const here = img.decode().catch((e) => console.warn('photo', e));
-  $('photo-title').textContent = `${wide() ? '現地写真　' : ''}${v.label}`;
+  $('photo-title').textContent = v.label;
   $('hint').classList.add('gone');
-  setSheet('peek');
   show();
   renderUi();
   layPhoto();
@@ -2209,7 +2212,6 @@ function goTo(view, kind = 'plain', mode = null, set = undefined) {
   state.moved = false;
   keepLayout(mode);
   if (view.kind === 'oblique' || view.kind === 'top') state.backId = view.id;  // where a panorama goes back to
-  if (view.pano) setSheet('peek');
   $('render-view').hidden = true;
   closePano();
   if (!view.pano) way.walk?.rest();
@@ -2289,7 +2291,7 @@ function goFloor(name, at = {}) {  // at.once: no motion between the floors (the
   if (name === (swap.to ?? state.mode) && !pano.view) return;
   const f = floors.get(name), was = floors.get(state.mode);
   keepLayout(name);
-  setSheet('peek');
+  if (storeyOf(name) !== storeyOf(state.mode)) openPart(null);  // from one layout to the next they stay on hand
   setHot(null);
   if (at.once || reduceMotion || pano.view || !stands(was) || !stands(f) || !flatOf(was).there) {
     needModel(name);
@@ -2297,7 +2299,6 @@ function goFloor(name, at = {}) {  // at.once: no motion between the floors (the
     goTo(viewsFor(name)[0], at.once ? 'cut' : was ? (f.elev > was.elev ? 'up' : 'down') : 'in', name);
     setBlend(BLEND);
     setOverlay(f);
-    panelEnter();
     standUp();
     return;
   }
@@ -2347,7 +2348,6 @@ function land() {  // the place shown becomes the floor on its way, seen from th
   show();
   hint(floorHint(), true);
   renderUi();
-  panelEnter();
 }
 function lieDown(done) {
   stop(rise.job);
@@ -2386,13 +2386,12 @@ function toExterior() {
   if (state.busy || state.mode === EXTERIOR) return;
   finishSwap();
   setHover(null);
-  setSheet('peek');
+  openPart(null);
   const ext = viewsFor(EXTERIOR)[0];
   const done = (kind) => {
     limits(EXTERIOR);
     goTo(ext, kind, EXTERIOR);
     setOverlay(null);
-    panelEnter();
   };
   if (state.mode !== STACK || reduceMotion) { done('out'); return; }
   // from the stack, the way in run backwards: the floors close back into the building's height and fade while the
@@ -2422,7 +2421,6 @@ function toExterior() {
   show();
   $('go-exterior').setAttribute('aria-pressed', true);
   $('go-stack').setAttribute('aria-pressed', false);
-  thumb(document.querySelector('.tabs'), true, '.tab-thumb');
   for (const s of sheets.values()) {
     const y0 = s.g.position.y;
     animate(640, (k) => {
@@ -2453,7 +2451,7 @@ function toStack() {
   if (state.busy || rise.closing || state.mode === STACK) return;
   const held = endWay();
   finishSwap();
-  setSheet('peek');
+  openPart(null);
   setHot(null);
   const from = state.mode;
   const f = floors.get(from);
@@ -2502,11 +2500,8 @@ function toStack() {
     s.g.quaternion.copy(q0);
     setSheetFade(s, 1);
     s.tag.element.style.opacity = 0;
-    const free0 = safe(from), free1 = safe(STACK);
-    state.free = free0;
     animate(780, (k) => {
       const e = easeIO(k);
-      state.free = k < 1 ? between(free0, free1, e) : null;
       s.g.position.lerpVectors(p0, s.home, e);
       s.g.quaternion.slerpQuaternions(q0, new THREE.Quaternion(), e);
       s.tag.element.style.opacity = Math.max(0, k * 2 - 1);
@@ -2535,7 +2530,6 @@ function toStack() {
   release(s ? 'plain' : 'out');
   hint(HINT_STACK, true);
   renderUi();
-  panelEnter();
 }
 
 function enterFloor(storey) {
@@ -2543,7 +2537,7 @@ function enterFloor(storey) {
   const name = layoutFor(storey);
   const s = sheets.get(storey), f = floors.get(name);
   if (!s || reduceMotion || state.mode !== STACK) { goFloor(name); return; }
-  setSheet('peek');
+  openPart(null);
   state.busy = true;
   needModel(name);
   setOverlay(null);
@@ -2572,10 +2566,8 @@ function enterFloor(storey) {
       setSheetFade(o, 1 - e);
     }, null, Math.abs(o.i - s.i) * 40);
   }
-  const free0 = safe(STACK), free1 = safe(name);
   animate(820, (k) => {
     const e = easeIO(k);
-    state.free = between(free0, free1, e);
     s.g.position.lerpVectors(p0, p1, e);
     s.g.quaternion.slerpQuaternions(q0, q1, e);
   }, () => {
@@ -2587,7 +2579,6 @@ function enterFloor(storey) {
 
 function goFloorFromSheet(name) {
   hold();
-  state.free = null;
   state.mode = name;
   settleRise();
   if (stands(floors.get(name))) setRise(0);  // from the stack a floor always stands up out of its sheet
@@ -2610,11 +2601,10 @@ function goFloorFromSheet(name) {
   release('plain');
   hint(floorHint(), true);
   renderUi();
-  panelEnter();
   setTimeout(standUp, 320);  // once the sheet's card has gone
 }
 
-// hovering a floor anywhere (a sheet, its name, the storeys, the panel's list) shows it everywhere; in the stack
+// hovering a floor anywhere (a sheet, its name, the dock's list) shows it everywhere; in the stack
 // its sheet rises a little, and its model starts on its way
 let prefetch = 0;
 function setHover(name) {
@@ -2666,16 +2656,10 @@ function thumbImg(src, parent) {  // a picture that comes in rather than pops
   }
   return img;
 }
-function chevron(parent) {
-  const c = svg('svg', { class: 'chev', viewBox: '0 0 16 16', 'aria-hidden': 'true' }, parent);
-  svg('path', { d: 'M6 3.5 10.5 8 6 12.5' }, c);
-}
-
 function setMode(mode) {  // for the checks (?debug) and any caller: no waiting on the stack's motion
   if (mode === STACK) toStack();
   else if (mode === EXTERIOR) toExterior();
   else goFloor(mode, { once: true });
-  $('panel-in').scrollTop = 0;
 }
 
 function pickFloor(storey) {
@@ -2797,53 +2781,139 @@ function fetchStatus() {
   }
 }
 
-function buildStoreys() {  // the floors at the right, from the top down as on a section
-  const el = $('storeys');
-  el.replaceChildren();
-  html('span', { className: 'rail-thumb' }, el).setAttribute('aria-hidden', 'true');
-  for (const f of [...data.floors].reverse()) {
-    const alts = layoutsOf(f.name).length - 1;
-    const b = html('button', { type: 'button', className: `storey ${f.staged ? 'staged' : 'white'}`, textContent: f.name }, el);
-    b.dataset.floor = f.name;
-    if (alts) {
-      b.classList.add('several');
-      html('small', { textContent: '提案' }, b);
-    }
-    if (!f.staged) b.title = '躯体のみ（内装前）';
-    b.setAttribute('aria-label', f.staged ? `${f.name}${alts ? `（提案 ${alts}案）` : ''}` : `${f.name}（内装前）`);
-    b.addEventListener('click', () => pickFloor(f.name));
-    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setHover(f.name); });
-    b.addEventListener('pointerleave', () => setHover(null));
+// ---- the dock (index.html, style.css): the one place for every key. What the data makes many (the floors, a floor's
+// layouts) has one key there, of one size, that names what is shown and opens the list of them; only keys whose number is
+// fixed stand in the dock themselves. A building of thirty floors has the same dock as one of five
+const PARTS = ['floors', 'plans', 'info'];
+let opened = null;  // the one of them that is open
+function openPart(name) {
+  opened = opened === name ? null : name;
+  for (const k of PARTS) $(`part-${k}`).hidden = k !== opened;
+  for (const b of document.querySelectorAll('[data-opens]')) b.setAttribute('aria-expanded', b.dataset.opens === opened);
+  $('dock').classList.toggle('opened', !!opened);
+  if (opened === 'floors') {
+    markFloors();
+    const list = $('part-floors'), on = list.querySelector('[aria-current="true"]')?.parentNode;
+    list.scrollTop = on ? on.offsetTop - (list.clientHeight - on.offsetHeight) / 2 : 0;  // where one is, in the middle
+  }
+  if (opened === 'plans') layoutCards();
+}
+// the screen one is on: its keys, and nothing left open from the one before
+const SCREENS = ['view', 'pano', 'photo', 'render', 'plan', 'pair'];
+const planOpen = () => $('app').classList.contains('plan-open');
+const screenNow = () => (!$('pair').hidden ? 'pair' : !$('render-view').hidden ? 'render' : planOpen() ? 'plan' : photo.on ? 'photo' : pano.view ? 'pano' : 'view');
+function showKeys() {
+  const now = screenNow(), dock = $('dock');
+  if (dock.dataset.keys === now) return;
+  dock.dataset.keys = now;
+  for (const k of SCREENS) $(`keys-${k}`).hidden = k !== now;
+  openPart(null);
+}
+
+const ALL = data.floors.map((f) => f.name);  // from the bottom up
+function setStep(el, names, now) {  // the key of the floor shown (now: null where none is), those next to it at its sides
+  const [down, key, up] = el.children, i = names.indexOf(now);
+  el.classList.toggle('none', !now);
+  key.firstElementChild.textContent = now ?? '階を選ぶ';
+  key.children[1].textContent = now || names.length < 2 ? '' : `${names[0]}〜${names.at(-1)}`;
+  for (const [b, to] of [[down, names[i - 1]], [up, now ? names[i + 1] : undefined]]) {
+    b.disabled = !to;
+    b.dataset.to = to ?? '';
+    b.lastElementChild.textContent = to ?? '';
   }
 }
-function markPlace() {  // the floor and the layout one is on, or on the way to: shown the moment they are picked
-  const m = swap.to ?? state.mode, rail = $('storeys'), t = rail.querySelector('.rail-thumb');
-  for (const b of rail.querySelectorAll('.storey')) b.setAttribute('aria-current', b.dataset.floor === storeyOf(m));
-  const b = rail.querySelector('[aria-current="true"]');
-  if (b) {
-    const first = t.style.opacity !== '1' || !state.ready;
-    if (first) t.style.transition = 'none';
-    t.style.transform = `translateY(${b.offsetTop}px)`;
-    t.style.opacity = '1';
-    if (first) { void t.offsetWidth; t.style.transition = ''; }
-  } else t.style.opacity = '0';
-  for (const x of document.querySelectorAll('#panel [data-layout]')) x.setAttribute('aria-pressed', x.dataset.layout === m);
-  thumb($('p-layouts'), state.ready);
+function toFloor(storey) {
+  openPart(null);
+  if (planOpen()) planTo(planNav.storeys.indexOf(storey));
+  else pickFloor(storey);
+}
+function buildFloors() {  // the list of them, from the top down as on a section
+  const ul = $('part-floors');
+  for (const f of [...data.floors].reverse()) {
+    const s = floorStats(f), alts = layoutsOf(f.name).length - 1;
+    const b = html('button', { type: 'button', className: `floor-row ${f.staged ? 'staged' : 'white'}` }, html('li', {}, ul));
+    b.dataset.floor = f.name;
+    html('b', { textContent: f.name }, b);
+    html('small', { textContent: `${f.staged ? '' : '躯体のみ（内装前）　'}部屋 ${s.rooms}　CG画像 ${s.shots}` }, b);
+    if (alts) html('i', { textContent: `提案 ${alts}案` }, b);
+    b.addEventListener('click', () => toFloor(f.name));
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setHover(f.name); });
+    b.addEventListener('pointerleave', () => setHover(null));
+    b.addEventListener('focus', () => setHover(f.name));
+    b.addEventListener('blur', () => setHover(null));
+  }
+  for (const el of [$('step'), $('ps-step')]) for (const b of [el.children[0], el.children[2]]) b.addEventListener('click', () => toFloor(b.dataset.to));
+}
+function markFloors() {  // on the plan over a panorama: the floor whose plan shows, and the one the panorama is on
+  const plan = planOpen(), here = storeyOf(swap.to ?? state.mode), on = plan ? planNav.storeys[planNav.key] : here;
+  for (const b of $('part-floors').querySelectorAll('button')) {
+    const n = b.dataset.floor;
+    b.setAttribute('aria-current', n === on);
+    b.classList.toggle('here', plan && n === here);
+    b.parentNode.hidden = plan && !planNav.storeys.includes(n);
+  }
+}
+// what each layout of the floor looked at is about; pressed, it is shown. From a floor also what the visitor can do with them
+function layoutCards() {
+  const plan = planOpen(), storey = plan ? planNav.storeys[planNav.key] : storeyOf(state.mode), ul = $('p-cards'), key = `${plan} ${storey}`;
+  const list = layoutsOf(storey);
+  $('plans-title').textContent = `${storey} のプラン`;
+  $('pair-open').hidden = plan || list.length < 2;
+  $('try-open').hidden = plan || !(data.edit || []).includes(swap.to ?? state.mode);
+  if (ul.dataset.for !== key) {
+    ul.dataset.for = key;
+    ul.replaceChildren();
+    ul.scrollLeft = 0;
+    for (const x of list) {
+      const b = html('button', { type: 'button', className: 'card' }, html('li', { className: x.title || x.note ? '' : 'short' }, ul));
+      b.dataset.layout = x.name;
+      if (x.plan) thumbImg(x.plan.img, html('span', { className: 'card-plan' }, b));
+      const t = html('span', { className: 'card-text' }, b);
+      html('b', { textContent: [layoutName(x), x.title].filter(Boolean).join('　') }, t);
+      if (x.note) html('span', { textContent: x.note }, t);
+      const has = planCams(x).some((v) => v.pano) ? '' : own(x.name) ? '360°はまだありません' : '3Dはまだありません';
+      if (has) html('small', { textContent: has }, t);
+      b.addEventListener('click', () => { if (planOpen()) planLayout(x.name); else goFloor(x.name); });
+    }
+    if (!plan && editable(storey)) savedLayouts(storey, key).catch((e) => console.warn('saved layouts', e));
+  }
+  const now = plan ? planNav.shown.get(storey) : swap.to ?? state.mode;
+  for (const b of ul.querySelectorAll('[data-layout]')) {
+    b.setAttribute('aria-pressed', b.dataset.layout === now);
+    b.parentNode.classList.toggle('on', b.dataset.layout === now);
+  }
+}
+function markPlace() {  // the floor and the layout one is on, or on the way to: named the moment they are picked
+  const f = floors.get(swap.to ?? state.mode), storey = f && storeyOf(f.name), n = f ? layoutsOf(storey).length : 0;
+  setStep($('step'), ALL, storey ?? null);
+  const key = $('plans-key'), pick = n > 1 || (f && editable(storey));  // the visitor may change this storey himself (edit.html)
+  key.hidden = !pick;
+  $('place').hidden = !!pick;
+  if (pick) {
+    key.children[0].textContent = layoutName(f);
+    key.children[1].textContent = !f.staged && !f.storey ? '躯体のみ' : n > 1 ? `全 ${n} 案` : '';
+  } else {
+    const s = f && floorStats(f);
+    $('place').children[0].textContent = f ? storey : state.mode === STACK ? '間取り' : data.title;
+    $('place').children[1].textContent = f ? `${f.staged ? '' : '躯体のみ　'}部屋 ${s.rooms}　CG画像 ${s.shots}` : state.mode === STACK ? `全 ${ALL.length} 階` : '';
+  }
+  if (opened === 'floors') markFloors();
+  if (opened === 'plans' && f) layoutCards();
 }
 
 // the key plan in a panorama: where the camera stands and where it looks; pressed, it opens the whole plan
+const MINI = 98;  // px, its height (style.css .mm-frame img)
 function buildMinimap() {
   const f = floors.get(state.mode);
   if (!(f && f.plan)) return;
   const p = f.plan;
   $('mm-img').src = p.img;
-  $('mm-floor').textContent = `${storeyOf(f.name)}　${f.storey ? f.label : '間取り'}`;
   const marks = $('mm-marks');
   marks.setAttribute('viewBox', `0 0 ${p.size[0]} ${p.size[1]}`);
   marks.replaceChildren();
-  const k = (wide() ? 168 : 148) / p.size[1];  // the image's height on screen (style.css .mm-frame img)
+  const k = MINI / p.size[1];
   svg('path', { id: 'mm-fov', class: 'mm-fov' }, marks);
-  svg('circle', { id: 'mm-cam', r: 6 / k, class: 'mm-cam' }, marks);
+  svg('circle', { id: 'mm-cam', r: 5 / k, class: 'mm-cam' }, marks);
 }
 
 // ---- plans on the page. Every floor's plan is laid in one frame, the building's, so from one floor to the next the
@@ -2893,8 +2963,8 @@ function planLayer(f, parent, pins) {  // a floor's plan with its rooms' names a
 
 // the whole plan over a panorama: every floor's cameras where they stand, a press on one goes there. A finger drawn
 // across the plan leads from floor to floor, the plans passing over into one another as it goes (a row of empty pages
-// slides over them: the browser's own scrolling, with its run-on and its snap); the keys along the head go straight to
-// a floor. The floor looked at here becomes the floor shown (state.mode) only when one of its cameras is picked:
+// slides over them: the browser's own scrolling, with its run-on and its snap); the dock's floor key goes straight to a
+// floor. The floor looked at here becomes the floor shown (state.mode) only when one of its cameras is picked:
 // looking at a plan fetches no model
 const planNav = { storeys: data.floors.filter((x) => x.plan && layoutsOf(x.name).some((l) => planCams(l).length)).map((f) => f.name),
   at: 0, shown: new Map(), layers: new Map(), glide: null };  // at: where in the row; shown: storey -> its layout shown
@@ -2917,44 +2987,30 @@ function passPlans(a, b, t, way) {  // from plan a to plan b, t of the way; way:
     l.over.style.opacity = THREE.MathUtils.smoothstep(u, 0.55, 1);
   }
 }
-function planKeys(i, j = i, t = 0) {  // the ink under the floors' keys, between key i and key j
-  const keys = $('ps-levels').querySelectorAll('button'), ink = $('ps-levels').querySelector('.seg-thumb');
-  const a = keys[i], b = keys[j];
-  ink.style.width = `${lerp(a.offsetWidth, b.offsetWidth, t)}px`;
-  ink.style.transform = `translateX(${lerp(a.offsetLeft, b.offsetLeft, t)}px)`;
+function planKeys(i, j = i, t = 0) {  // the plan nearer to the eye, between floor i and floor j, names the keys
   const on = t < 0.5 ? i : j;
   if (planNav.key === on) return;
   planNav.key = on;
-  keys.forEach((k, n) => k.setAttribute('aria-pressed', n === on));
-  const row = $('ps-levels');  // more floors than fit: the row brings the one shown to its middle
-  if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: keys[on].offsetLeft - (row.clientWidth - keys[on].offsetWidth) / 2, behavior: 'smooth' });
-  planLayouts();
+  planPlace();
 }
-function planLayouts() {  // the layouts of the storey shown
-  if (!hasProposals) return;
-  const el = $('ps-layouts'), storey = planNav.storeys[planNav.key], m = planNav.shown.get(storey);
-  if (el.dataset.storey !== storey) {
-    el.dataset.storey = storey;
-    layoutKeys(el, storey, (f) => {
-      const was = planNav.shown.get(storey);
-      if (f.name === was) return;
-      planNav.shown.set(storey, f.name);
-      planLayouts();
-      glidePlans(was, f.name, 0);
-    });
-  }
-  for (const b of el.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.layout === m);
-  thumb(el, $('app').classList.contains('plan-open'));
+function planPlace() {
+  const storey = planNav.storeys[planNav.key], key = $('ps-pick');
+  setStep($('ps-step'), planNav.storeys, storey);
+  key.hidden = !hasProposals;  // its place stays where a floor has one layout only
+  key.disabled = layoutsOf(storey).length < 2;
+  key.firstElementChild.textContent = layoutName(floors.get(planNav.shown.get(storey)));
+  if (opened === 'floors') markFloors();
+  if (opened === 'plans') layoutCards();
 }
-function layoutKeys(el, storey, pick) {  // a key for each layout of a storey; its row stays where there is only one
-  el.querySelectorAll('button').forEach((b) => b.remove());
-  const list = layoutsOf(storey);
-  el.classList.toggle('single', list.length < 2);
-  for (const f of list.length < 2 ? [] : list) {
-    const b = html('button', { type: 'button', textContent: layoutName(f) }, el);
-    b.dataset.layout = f.name;
-    b.addEventListener('click', () => pick(f));
-  }
+function planLayout(name) {
+  const storey = storeyOf(name), was = planNav.shown.get(storey);
+  if (name === was) return;
+  planNav.shown.set(storey, name);
+  planPlace();
+  glidePlans(was, name, 0);
+}
+function planTo(j) {
+  if (j >= 0 && j !== planNav.at) glidePlans(planMode(planNav.at), planMode(j), Math.sign(j - planNav.at), planNav.at, j);
 }
 function glidePlans(a, b, way, i = planNav.at, j = i) {
   stop(planNav.glide);
@@ -2970,15 +3026,9 @@ function glidePlans(a, b, way, i = planNav.at, j = i) {
     passPlans(b, b, 0, 0);
   });
 }
-function buildPlans() {  // once: the keys, the frame, the row of pages
-  const levels = $('ps-levels');
-  planNav.storeys.forEach((n, j) => {
-    const b = html('button', { type: 'button', textContent: n }, levels);
-    b.addEventListener('click', () => { if (j !== planNav.at) glidePlans(planMode(planNav.at), planMode(j), Math.sign(j - planNav.at), planNav.at, j); });
-    html('div', {}, $('ps-track'));
-  });
+function buildPlans() {  // once: the frame, the row of pages
+  for (const n of planNav.storeys) html('div', {}, $('ps-track')).dataset.plan = n;
   $('ps-stage').style.setProperty('--ratio', frame.w / frame.d);
-  $('ps-layouts').hidden = !hasProposals;
   const track = $('ps-track');
   let down = null;  // the camera under the thumb answers before it lifts
   const camNear = (e) => {
@@ -3012,7 +3062,6 @@ function openPlan() {
   for (const n of planNav.storeys) planNav.shown.set(n, n === here ? state.mode : layoutFor(n));
   planNav.at = Math.max(0, planNav.storeys.indexOf(here));
   planNav.key = null;
-  $('ps-layouts').dataset.storey = '';
   for (const n of planNav.storeys) for (const f of layoutsOf(n)) planLayerOf(f.name);  // all on hand before they are asked for
   for (const [mode, l] of planNav.layers) {
     l.place();
@@ -3024,13 +3073,16 @@ function openPlan() {
       b.style.setProperty('--a', `${Math.atan2(look.z, look.x)}rad`);
     }
   }
-  $('ps-levels').querySelectorAll('button').forEach((b, i) => b.classList.toggle('here', planNav.storeys[i] === here));
   track.scrollLeft = planNav.at * track.clientWidth;
   passPlans(state.mode, state.mode, 0, 0);
-  planKeys(planNav.at);
   $('app').classList.add('plan-open');
+  planKeys(planNav.at);
+  showKeys();
 }
-function closePlan() { $('app').classList.remove('plan-open'); }
+function closePlan() {
+  $('app').classList.remove('plan-open');
+  showKeys();
+}
 function pickCam(f, v) {
   closePlan();
   if (!v.pano) openRender(v);
@@ -3040,14 +3092,13 @@ function pickCam(f, v) {
 // ---- two layouts of a storey over each other, a line between them to draw across: left of it the one, right the other
 const pair = { storey: null, sides: [null, null], layers: new Map(), x: 0.5 };
 // the layouts visitors saved (C案, D案 ...), after the building's own: each opens in the editor, to look at and go on from
-async function savedLayouts(storey) {
+async function savedLayouts(storey, key) {
   const ul = $('p-cards'), store = await import('edit-save'), got = await store.list(storey).catch(() => store.last(storey));
-  if (ul.dataset.storey !== storey) return;  // another storey by now
+  if (ul.dataset.for !== key) return;  // another storey by now
   for (const p of got) {
     const b = html('button', { type: 'button', className: 'card' }, html('li', {}, ul));
     const pic = html('span', { className: 'card-plan' }, b), t = html('span', { className: 'card-text' }, b);
-    html('b', { textContent: p.label }, t);
-    html('strong', { textContent: p.name || '保存した案' }, t);
+    html('b', { textContent: `${p.label}　${p.name || '保存した案'}` }, t);
     if (p.note) html('span', { textContent: p.note }, t);
     html('small', { textContent: `${store.day(p.t)} に保存・開いて編集できます` }, t);
     store.drawing(p.floor, p.changes).then((s) => pic.append(s)).catch(() => {});  // of a floor no longer shown: without its plan
@@ -3067,8 +3118,9 @@ function openPair() {
       sel.onchange = () => { setPair(i, sel.value); };
     }
   }
-  $('pair-title').textContent = `${storey}　プラン比較`;
+  $('pair-back-text').textContent = storey;
   $('pair').hidden = false;
+  showKeys();
   $('pair-stage').style.setProperty('--ratio', frame.w / frame.d);
   const now = floors.get(state.mode);
   pair.sides = [storey, now.storey ? now.name : list[1].name];
@@ -3101,7 +3153,10 @@ function drawLine(x) {
   $('pair-line').style.left = p;
   $('pair-line').setAttribute('aria-valuenow', Math.round(pair.x * 100));
 }
-function closePair() { $('pair').hidden = true; }
+function closePair() {
+  $('pair').hidden = true;
+  showKeys();
+}
 {
   const box = $('pair-stage');
   const to = (e) => { const r = box.getBoundingClientRect(); drawLine((e.clientX - r.left) / r.width); };
@@ -3142,10 +3197,15 @@ function openRender(v) {
   $('render-img').src = v.img;
   const f = floors.get(v.mode);
   $('render-caption').textContent = `${f?.storey ? `${f.label}　` : ''}${v.label}　CG画像`;
+  $('render-back-text').textContent = pano.view ? '360°' : f ? storeyOf(v.mode) : '外観';
   $('render-view').hidden = false;
+  showKeys();
   $('render-close').focus({ preventScroll: true });
 }
-function closeRender() { $('render-view').hidden = true; }
+function closeRender() {
+  $('render-view').hidden = true;
+  showKeys();
+}
 
 function panoBack() {  // out of a panorama, to the view it was opened from, on the floor the panorama is on
   if (!pano.view) return;
@@ -3154,18 +3214,6 @@ function panoBack() {  // out of a panorama, to the view it was opened from, on 
   setOverlay(floors.get(state.mode));
   const list = viewsFor(state.mode);
   goTo(list.find((v) => v.id === state.backId) || list[0], 'leave');
-}
-
-function thumb(el, on, sel = '.seg-thumb') {  // the ink under the pressed button slides to it
-  const t = el.querySelector(sel);
-  const b = el.querySelector('button[aria-pressed="true"]');
-  if (!b || !b.offsetWidth) { t.style.opacity = '0'; return; }
-  const first = !t.style.width || t.style.opacity === '0' || !on;
-  if (first) t.style.transition = 'none';
-  t.style.opacity = '1';
-  t.style.width = `${b.offsetWidth}px`;
-  t.style.transform = `translateX(${b.offsetLeft}px)`;
-  if (first) { void t.offsetWidth; t.style.transition = ''; }
 }
 
 function setBlend(v, smooth = false) {
@@ -3194,191 +3242,63 @@ function floorStats(f) {
   return { rooms: (f.rooms || []).length, shots };
 }
 
-let panelMode = null;
-function panelEnter() {
-  const el = $('panel-in');
-  el.classList.remove('enter');
-  void el.offsetWidth;
-  el.classList.add('enter');
-}
-
-// ---- the sheet. On a phone it lies along the bottom, its head (where you are, what it holds) always in sight; a tap
-// on the head or a drag takes it up to half the screen or nearly all of it, and going somewhere lays it down again. On
-// a wide screen it is a card at the left, always open
-const bare = () => $('app').classList.contains('bare');  // a floor with nothing under its head: the sheet stays down
-function setSheet(s) {
-  $('app').dataset.sheet = s;
-  $('panel').style.transform = '';
-}
-{
-  const sheet = $('panel'), head = $('sheet-head');
-  const stops = () => {
-    const h = sheet.offsetHeight;
-    return { peek: h - insets.peek - insets.b, half: h - innerHeight * 0.54, full: 0 };
-  };
-  let drag = null;
-  head.addEventListener('pointerdown', (e) => {
-    if (wide() || e.button > 0 || bare() || e.target.closest('button')) return;
-    const at = stops()[$('app').dataset.sheet];
-    drag = { id: e.pointerId, y: e.clientY, at, cur: at, last: e.clientY, t: performance.now(), v: 0, moved: false };
-    head.setPointerCapture(e.pointerId);
-  });
-  head.addEventListener('pointermove', (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const dy = e.clientY - drag.y;
-    if (!drag.moved && Math.abs(dy) < 6) return;
-    drag.moved = true;
-    sheet.classList.add('dragging');
-    const s = stops();
-    drag.cur = THREE.MathUtils.clamp(drag.at + dy, 0, s.peek + 16);
-    sheet.style.transform = `translateY(${drag.cur}px)`;
-    const now = performance.now();
-    drag.v = lerp(drag.v, (e.clientY - drag.last) / Math.max(1, now - drag.t), 0.6);
-    drag.last = e.clientY;
-    drag.t = now;
-  });
-  const end = (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const d = drag;
-    drag = null;
-    sheet.classList.remove('dragging');
-    if (!d.moved) {  // a tap: up to half, or back down
-      setSheet($('app').dataset.sheet === 'peek' ? 'half' : 'peek');
-      return;
-    }
-    const s = stops();
-    const aim = d.cur + d.v * 200;  // a flick carries on
-    setSheet(Object.keys(s).reduce((a, b) => (Math.abs(s[b] - aim) < Math.abs(s[a] - aim) ? b : a)));
-  };
-  head.addEventListener('pointerup', end);
-  head.addEventListener('pointercancel', end);
-  head.addEventListener('keydown', (e) => {
-    if (e.target === head && !bare() && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setSheet($('app').dataset.sheet === 'peek' ? 'half' : 'peek'); }
-  });
-}
-
 function renderUi() {
-  const m = state.mode;
-  const f = floors.get(m);
-  const list = viewsFor(m);
-  const inPano = !!pano.view;
-  const ext = m === EXTERIOR, st = m === STACK;
-  const app = $('app');
-  const layouts = f ? layoutsOf(storeyOf(m)) : [], choice = layouts.length > 1;
-  const mine = !!f && editable(storeyOf(m));  // the visitor may change this storey himself (edit.html)
-  app.dataset.mode = ext || st ? m : 'floor';
-  app.classList.toggle('in-pano', inPano);
-  app.classList.toggle('in-photo', !!photo.on);
+  const m = state.mode, f = floors.get(m), list = viewsFor(m);
+  const inPano = !!pano.view, ext = m === EXTERIOR, st = m === STACK;
+  $('app').dataset.mode = ext || st ? m : 'floor';
   $('photo-ui').hidden = !photo.on;
-  app.classList.toggle('bare', !!f && !choice && !mine);
+  $('pano-ui').hidden = !inPano;
+  if (!inPano) closePlan();
 
+  // where one is
   $('go-exterior').setAttribute('aria-pressed', ext);
-  $('go-stack').setAttribute('aria-pressed', !ext);
-  thumb(document.querySelector('.tabs'), state.ready, '.tab-thumb');
+  $('go-stack').setAttribute('aria-pressed', st);
+  markPlace();
+  $('totals').hidden = !ext;
 
-  // the floors at the right: where you are (the stack names its sheets itself)
-  $('storeys').classList.toggle('away', inPano || st);
-  for (const b of $('storeys').querySelectorAll('.storey')) b.tabIndex = inPano || st || photo.on ? -1 : 0;
-
-  // the dock: the view (the whole or 3D, and Top) and the drawing over it
-  const seg = $('views-basic');
-  seg.hidden = st;
-  for (const b of seg.querySelectorAll('button')) b.remove();
-  if (!st) {
-    for (const v of list.slice(0, 2)) {
-      const b = html('button', { type: 'button', textContent: v.label }, seg);
-      b.setAttribute('aria-pressed', !!(state.view && state.view.id === v.id));
-      b.addEventListener('click', () => { if (state.view?.id !== v.id) goTo(v, 'morph'); });
-    }
-    thumb(seg, state.ready);
-  }
+  // how one looks: the view (the whole or 3D, and Top), the rooms' names on a floor, the drawing over it
+  [$('see-all'), $('see-top')].forEach((b, i) => {
+    b.hidden = st;
+    if (st) return;
+    b.lastElementChild.textContent = list[i].label;
+    b.setAttribute('aria-pressed', state.view?.id === list[i].id);
+  });
+  $('labels-toggle').hidden = !f;
+  $('labels-toggle').setAttribute('aria-pressed', state.labels);
+  $('guide').hidden = !st;
   $('row-drawing').hidden = !(st || (f && f.drawing));
   fetchStatus();
 
   // a panorama: the way back, its name, its render, the key plan
-  $('pano-ui').hidden = !inPano;
-  if (!inPano) closePlan();
   $('minimap').hidden = !(inPano && f && f.plan);
   if (inPano) {
     $('pano-back-text').textContent = f ? storeyOf(m) : '戻る';
     $('pano-back').setAttribute('aria-label', f ? `${storeyOf(m)} の 3D に戻る` : '戻る');
     $('pano-title').textContent = `${f?.storey ? `${f.label}　` : ''}${state.view.label}`;
-    $('render-toggle').hidden = !state.view.img;
+    $('render-toggle').disabled = !state.view.img;
   }
-
-  // the sheet's head: the place shown and what it holds
-  $('p-title').textContent = ext ? '外観' : st ? '間取り' : storeyOf(m);
-  $('p-status').textContent = f && !f.staged ? '躯体のみ' : '';
-  $('p-note').textContent = st ? (data.floors.some((x) => x.cutaway) ? '階を選ぶと、天井を外した 3D が開きます。手前の外壁は低く表示します。'
-    : `階を選ぶと、床から ${PLAN_CUT} m の高さで切った 3D が開きます。`) : ext ? UPDATED : '';
-  const totals = data.floors.map(floorStats);
-  const stats = ext || st
-    ? [[data.floors.length, '階'], [totals.reduce((s, t) => s + t.rooms, 0), '部屋'], [totals.reduce((s, t) => s + t.shots, 0), 'CG画像']]
-    : [[floorStats(f).rooms, '部屋'], [floorStats(f).shots, 'CG画像']];
-  const dl = $('p-stats');
-  dl.hidden = choice;  // the layouts' keys take its place
-  dl.replaceChildren();
-  for (const [n, t] of stats) {
-    const d = html('div', {}, dl);
-    html('dt', { textContent: t }, d);
-    html('dd', { textContent: n }, d);
-  }
-
-  // the sheet's body: the floors (outside, 間取り), or a storey's layouts
-  $('sec-floors').hidden = !(ext || st);
-  if (panelMode !== m && (ext || st)) {
-    const ul = $('p-floors');
-    ul.replaceChildren();
-    for (const fl of [...data.floors].reverse()) {
-      const s = floorStats(fl);
-      const b = html('button', { type: 'button', className: `floor-row ${fl.staged ? 'staged' : 'white'}` }, html('li', {}, ul));
-      b.dataset.floor = fl.name;
-      html('span', { className: 'fr-num', textContent: fl.name }, b);
-      const meta = html('span', { className: 'fr-meta' }, b);
-      if (!fl.staged) html('span', { className: 'fr-status', textContent: '躯体のみ（内装前）' }, meta);
-      html('span', { className: 'fr-count', textContent: `部屋 ${s.rooms}　CG画像 ${s.shots}` }, meta);
-      chevron(b);
-      b.addEventListener('click', () => pickFloor(fl.name));
-      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setHover(fl.name); });
-      b.addEventListener('pointerleave', () => setHover(null));
-      b.addEventListener('focus', () => setHover(fl.name));
-      b.addEventListener('blur', () => setHover(null));
-    }
-  }
-
-  // a storey with proposals: their keys in the head, always in sight; what each is about in the body
-  $('p-layouts').hidden = $('pair-open').hidden = !choice; $('try-open').hidden = !(data.edit || []).includes(m);
-  $('sec-layouts').hidden = !choice && !mine;
-  if ((choice || mine) && $('p-cards').dataset.storey !== storeyOf(m)) {
-    $('p-cards').dataset.storey = storeyOf(m);
-    if (choice) layoutKeys($('p-layouts'), storeyOf(m), (x) => goFloor(x.name));
-    const ul = $('p-cards');
-    ul.replaceChildren();
-    if (mine) savedLayouts(storeyOf(m)).catch((e) => console.warn('saved layouts', e));
-    for (const x of choice ? layouts : []) {
-      const b = html('button', { type: 'button', className: 'card' }, html('li', {}, ul));
-      b.dataset.layout = x.name;
-      thumbImg(x.plan.img, html('span', { className: 'card-plan' }, b));
-      const t = html('span', { className: 'card-text' }, b);
-      html('b', { textContent: layoutName(x) }, t);
-      if (x.title) html('strong', { textContent: x.title }, t);
-      if (x.note) html('span', { textContent: x.note }, t);
-      const has = planCams(x).some((v) => v.pano) ? '' : own(x.name) ? '360°はまだありません' : '3Dはまだありません';
-      if (has) html('small', { textContent: has }, t);
-      b.addEventListener('click', () => { setSheet('peek'); goFloor(x.name); });
-    }
-  }
-  markPlace();
-  $('labels-toggle').hidden = !f || inPano;  // the room names are on a floor's cut only
-  $('labels-toggle').setAttribute('aria-pressed', state.labels);
-  panelMode = m;
   if ($('minimap').dataset.mode !== m) {
     $('minimap').dataset.mode = m;
     buildMinimap();
   }
-  for (const el of document.querySelectorAll('[data-floor]')) el.classList.toggle('hot', el.dataset.floor === state.hover);
+  showKeys();
 }
 
+{  // what stays the same: the building's size, the day of the site, what 間取り is for
+  const all = data.floors.map(floorStats), sum = (k) => all.reduce((s, x) => s + x[k], 0);
+  $('i-size').textContent = $('totals').firstElementChild.textContent = `階 ${ALL.length}　部屋 ${sum('rooms')}　CG画像 ${sum('shots')}`;
+  $('i-date').hidden = !UPDATED;
+  $('i-date').lastElementChild.textContent = UPDATED;
+  $('guide').textContent = data.floors.some((x) => x.cutaway) ? '階を選ぶと、天井を外した\n3D が開きます' : `階を選ぶと、床から ${PLAN_CUT} m で\n切った 3D が開きます`;
+}
+for (const b of document.querySelectorAll('[data-opens]')) b.addEventListener('click', () => openPart(b.dataset.opens));
+for (const b of document.querySelectorAll('.panel .x')) b.addEventListener('click', () => openPart(null));
+// the list of floors is there to pick one: a press anywhere else shuts it
+document.addEventListener('pointerdown', (e) => { if (opened === 'floors' && !e.target.closest('#dock')) openPart(null); }, true);
+[$('see-all'), $('see-top')].forEach((b, i) => b.addEventListener('click', () => {
+  const v = viewsFor(state.mode)[i];
+  if (state.view?.id !== v.id) goTo(v, 'morph');
+}));
 $('go-exterior').addEventListener('click', () => toExterior());
 $('go-stack').addEventListener('click', () => toStack());
 $('home').addEventListener('click', () => {  // back to where this place is seen from
@@ -3395,7 +3315,6 @@ $('compass').addEventListener('click', () => {  // north to the top of the scree
   state.moved = true;
 });
 $('labels-toggle').addEventListener('click', () => { state.labels = !state.labels; show(); renderUi(); });
-$('credit-i').addEventListener('click', () => $('credit-i').setAttribute('aria-expanded', $('credit').classList.toggle('open')));
 $('render-toggle').addEventListener('click', () => { if (state.view && state.view.img) openRender(state.view); });
 $('render-close').addEventListener('click', closeRender);
 $('photo-back').addEventListener('click', closePhoto);
@@ -3413,15 +3332,15 @@ $('blend-range').addEventListener('input', (e) => setBlend(e.target.value / 100)
 $('blend-toggle').addEventListener('click', () => setBlend(state.blend > 0 ? 0 : state.blendLast, true));
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (!$('render-view').hidden) closeRender();
+  if (opened) openPart(null);
+  else if (!$('render-view').hidden) closeRender();
   else if (!$('pair').hidden) closePair();
   else if ($('app').classList.contains('plan-open')) closePlan();
   else if (photo.on) closePhoto();
   else if (pano.view) panoBack();
-  else if (!wide()) setSheet('peek');
 });
 
-let wasWide = wide();
+new ResizeObserver(placeDock).observe($('dock'));
 new ResizeObserver(() => {
   measure();
   const w0 = W;
@@ -3441,32 +3360,26 @@ new ResizeObserver(() => {
     controls.update();
   }
   applyProjection();
-  if (wasWide !== wide()) {
-    wasWide = wide();
-    $('minimap').dataset.mode = '';  // its dots are sized for the image's height there
-    setSheet('peek');
-  }
+  placeDock();
   if (photo.on) layPhoto();
   renderUi();
   state.dirty = true;
 }).observe(stage);
 
-buildStoreys();
+buildFloors();
 limits(EXTERIOR);
 goTo(viewsFor(EXTERIOR)[0]);
 setBlend(BLEND);
 state.ready = true;
 renderUi();
-document.fonts?.ready.then(() => renderUi());  // the sliding marks measure the buttons in their own font
 if (new URLSearchParams(location.search).has('debug')) {  // for checking against the renders, not used by the page
   window.viewer = { photo, openPhoto, closePhoto, way, walkTo, diveTo, lookRound, THREE, scene, stackScene, renderer, composer, camera, controls, state, wb, gtao, pano, models, sheets,
-    setMode, goTo, viewsFor, draw, setBlend, toStack, enterFloor, goFloor, setSheet, marks, rise,
+    setMode, goTo, viewsFor, draw, setBlend, toStack, enterFloor, goFloor, marks, rise,
     still: () => !anims.size && !swap.to && !near.moving && (!stands(floors.get(state.mode)) || rise.k === 1),
     capture: () => { draw(); return new Promise((ok) => renderer.domElement.toBlob(ok, 'image/png')); } };
 }
 // the model is in: it comes up out of the paper (a fade, nothing else to draw) and the controls come with it
 $('app').classList.remove('booting');
-panelEnter();
 if (mapTiles && north) loadMap().catch((e) => console.warn('map', e));
 for (const m of models.filter((m) => m.modes.includes(LANDMARK))) {
   fetchModel(m, () => {}).then((root) => addModel(m, root)).then(show).catch((e) => console.warn('landmark', e));
@@ -3482,7 +3395,7 @@ const REST = 700;
 let settle = 0;
 let decluttered = 0;
 const corner = new V3();
-const CONTROLS = ['.tabs', '.tools', '#storeys', '#dock', '#hint', '#panel', '#credit'];
+const CONTROLS = ['#dock', '#hint', '#part-floors'];  // the list floats over the dock on a wide screen
 const boxAt = (x, y, w, h) => ({ left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2 });
 function declutter(at_once = false) {
   const now = performance.now(), kept = [];

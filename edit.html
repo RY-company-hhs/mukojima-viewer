@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>レイアウトを試す</title>
-<link rel="stylesheet" href="./edit.css?v=aa1f2624bf">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","edit-plan":"./edit-plan.js?v=10c441bb92","edit-kit":"./edit-kit.js?v=55e9e52ebd","edit-save":"./edit-save.js?v=f23d089544","motion":"./motion.js?v=23ecd40660"}}</script>
+<link rel="stylesheet" href="./edit.css?v=987e6965e2">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","edit-plan":"./edit-plan.js?v=6481e4b543","edit-kit":"./edit-kit.js?v=55e9e52ebd","edit-save":"./edit-save.js?v=57686de6ba","motion":"./motion.js?v=23ecd40660"}}</script>
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -19,22 +19,28 @@
   <p id="hint" role="status"></p>
   <div class="drawer" id="panel">
     <section id="p-plans" hidden>
-      <header><h2>プラン</h2><button type="button" class="text" id="save-as">今の状態を新しい案として保存</button><span class="small" id="plans-state" role="status"></span><button type="button" class="x" aria-label="閉じる"></button></header>
-      <div class="cards" id="plans"></div>
+      <header><h2>どれから始めますか</h2><button type="button" class="text" id="save-as">今の状態を新しい案として保存</button><span class="small" id="plans-state" role="status"></span><button type="button" class="x" aria-label="閉じる"></button></header>
+      <div id="plans"></div>
     </section>
     <section id="p-things" hidden>
       <header><h2>設備</h2><div class="two" id="sources" role="group" aria-label="種類"></div><div id="groups" role="group" aria-label="分類"></div><button type="button" class="x" aria-label="閉じる"></button></header>
       <div id="pieces"></div>
     </section>
+    <section id="p-doors" hidden>
+      <header><h2>ドア・窓</h2><button type="button" class="x" aria-label="閉じる"></button></header>
+      <div id="kinds"></div>
+    </section>
     <section id="p-changes" hidden>
-      <header><h2>変更</h2><button type="button" class="text" id="reset"></button><button type="button" class="x" aria-label="閉じる"></button></header>
-      <div class="cols">
-        <div><h3>変更内容</h3><ul id="changes"></ul></div>
-        <div><div id="sec-warn"><h3 class="red">注意</h3><ul id="warns"></ul></div><div id="sec-wet"><h3>要確認</h3><ul id="wets"></ul></div><p class="small">構想・法規未確認。水まわりや壁の位置は、工事の可否を確認してから正式な案にします。</p></div>
+      <header><h2>くらべる</h2><button type="button" class="text" id="reset"></button><button type="button" class="x" aria-label="閉じる"></button></header>
+      <div id="pair">
+        <button type="button" class="side" id="cmp-was"><i class="pic"></i><b></b><small>もとのまま</small></button>
+        <button type="button" class="side" id="cmp-now"><i class="pic"></i><b></b><small id="cmp-n"></small></button>
+        <div class="said"><div id="sec-warn"><h3 class="red">注意</h3><ul id="warns"></ul></div><div id="sec-wet"><h3>要確認</h3><ul id="wets"></ul></div><ul id="changes"></ul></div>
       </div>
     </section>
     <section id="p-save" hidden>
       <header><h2 id="save-title"></h2><button type="button" class="x" aria-label="閉じる"></button></header>
+      <div class="cards" id="save-row"></div>
       <p class="small" id="save-where"></p>
       <div class="cols"><label>案の名前<input id="save-name" maxlength="20" placeholder="例：窓ぎわにソファ"></label><label>メモ<input id="save-note" maxlength="200" placeholder="例：外を眺めながらくつろぎたい"></label></div>
       <div class="row"><button type="button" class="main" id="save-done">完了</button><button type="button" class="line" id="do-link">リンクをコピー</button><button type="button" class="line" id="do-image">画像を保存</button></div>
@@ -45,11 +51,11 @@
     <i class="ink" aria-hidden="true"></i>
     <a class="k" id="back" href="./index.html" data-i="back">ビューアー</a>
     <button type="button" class="k wide" id="b-plans" data-p="plans"><span><b id="plan-name"></b><small id="plan-sub"></small></span><svg viewBox="0 0 20 20"><path d="M6 12l4-4 4 4"/></svg></button>
-    <button type="button" class="k" id="b-changes" data-p="changes" data-i="list">変更</button>
+    <button type="button" class="k" id="b-changes" data-p="changes" data-i="compare">くらべる</button>
     <i class="sep"></i>
     <button type="button" class="k" id="b-wall" data-i="wall">壁</button>
+    <button type="button" class="k" id="b-doors" data-p="doors" data-i="door">ドア・窓</button>
     <button type="button" class="k" id="b-things" data-p="things" data-i="item">設備</button>
-    <button type="button" class="k" id="b-strip" data-i="strip" title="間仕切り・設備をすべて外す">スケルトン</button>
     <i class="sep"></i>
     <button type="button" class="k" id="undo" data-i="undo" disabled>戻す</button>
     <button type="button" class="k" id="redo" data-i="redo" disabled>やり直す</button>
@@ -61,6 +67,6 @@
     <button type="button" class="k main" id="save" data-i="save" disabled>保存</button>
   </nav>
 </div>
-<script type="module" src="./edit.js?v=0673e2ce7b"></script>
+<script type="module" src="./edit.js?v=815bfa69c9"></script>
 </body>
 </html>

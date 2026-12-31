@@ -93,8 +93,7 @@ measure();
 const floors = new Map(data.floors.map((f) => [f.name, f]));
 // Proposals (案): other layouts of a storey. One is a floor of its own in everything but the storey it stands on: its
 // model, plan, drawing, rooms and cameras go by its name ("2F@A"), so it is opened, looked at and left like a floor.
-// data.proposals: {id, floor, label, title, note} and what a floor has (elev, plan, rooms, drawing, ...); the floor
-// as planned can carry title and note too.
+// data.proposals: {id, floor, label} and what a floor has (elev, plan, rooms, drawing, ...).
 // Every layout of a storey that has proposals comes with its plan (build.py)
 for (const p of data.proposals || []) {
   const name = `${p.floor}@${p.id}`;
@@ -2914,14 +2913,10 @@ function layoutCards() {
     ul.scrollLeft = 0;
     appear(ul);
     for (const x of list) {
-      const b = html('button', { type: 'button', className: 'card' }, html('li', { className: x.title || x.note ? '' : 'short' }, ul));
+      const b = html('button', { type: 'button', className: 'card' }, html('li', { className: 'short' }, ul));
       b.dataset.layout = x.name;
       if (x.plan) thumbImg(x.plan.img, html('span', { className: 'card-plan' }, b));
-      const t = html('span', { className: 'card-text' }, b);
-      html('b', { textContent: [layoutName(x), x.title].filter(Boolean).join('　') }, t);
-      if (x.note) html('span', { textContent: x.note }, t);
-      const has = planCams(x).some((v) => v.pano) ? '' : own(x.name) ? '360°はまだありません' : '3Dはまだありません';
-      if (has) html('small', { textContent: has }, t);
+      html('b', { textContent: layoutName(x) }, html('span', { className: 'card-text' }, b));  // its plan and its name, nothing to read
       b.addEventListener('click', () => { if (planOpen()) planLayout(x.name); else goFloor(x.name); });
     }
     if (!plan && editable(storey)) savedLayouts(storey, key).catch((e) => console.warn('saved layouts', e));

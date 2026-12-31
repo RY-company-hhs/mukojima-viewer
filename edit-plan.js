@@ -2,11 +2,11 @@
 // is wrong with it, and how the hand's movements are taken (what they catch on). Lengths in mm, plan axes (x right, y down the plan);
 // angles in degrees, clockwise as seen from above (0: to the right, 90: down the plan).
 //   wall   {id, a: [x, y], b: [x, y], t, lock?}: from a to b along its middle line, t thick, in any direction
-//   door   {id, wall, s: [s0, s1]}: how far from its wall's a it begins and ends
+//   door   {id, wall, s: [s0, s1]}: how far from its wall's a it begins and ends (a window in an inner wall is one of these too)
 //   thing  {x, y, r}: its middle, and how far it was turned from where it stood
 // What catches does so within a distance given by the caller: a few pixels on the screen, however far one has zoomed.
 export const CELL = 50, CLEAR = 600, DOOR_H = 2000, T_NEW = 70, GRID = 10, LEAST = 200;
-export const DOORS = { door: ['開き戸', 760], door_sliding: ['引き戸', 800], passage: ['開口', 900] };
+export const DOORS = { door: ['開き戸', 760], door_sliding: ['引き戸', 800], passage: ['開口', 900], window: ['室内窓', 1200, 900, 2000] };  // name, width; of a window also from and to what height
 export const RAD = Math.PI / 180;
 export const clone = (o) => JSON.parse(JSON.stringify(o));
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -83,8 +83,8 @@ export function plan(D, kit = []) {
       const L = span(w), len = Math.min(v.s[1] - v.s[0], L - 40);
       if (len < Math.min(450, v.s[1] - v.s[0])) return;  // a small window that is there stays
       const o = W0.get(v.wall), same = o && !w.changed && v === d, s0 = same ? v.s[0] : clamp(v.s[0], 20, L - 20 - len), s = [s0, s0 + len];
-      const up = isDoor(d) ? base(w, s, level) - (d.isNew ? 0 : d.b0) : 0;
-      doors.push({ ...d, wall: v.wall, s, up, z: d.isNew ? [up, up + DOOR_H] : [d.z[0] + up, d.z[1] + up] });
+      const up = isDoor(d) || d.isNew ? base(w, s, level) - (d.isNew ? 0 : d.b0) : 0, [, , z0 = 0, z1 = DOOR_H] = (d.isNew && DOORS[d.kind]) || [];
+      doors.push({ ...d, wall: v.wall, s, up, z: d.isNew ? [up + z0, up + z1] : [d.z[0] + up, d.z[1] + up] });
     };
     for (const d of doors0) if (S.doors[d.id] !== 0) put(d, S.doors[d.id] || d);
     for (const d of S.nd) put({ ...d, isNew: true, objs: [] }, d);
@@ -223,6 +223,20 @@ export function plan(D, kit = []) {
     return s < 19 || s > free - 19 ? null : { wall: w.id, s: [s, s + l] };
   }
 
+  function openingAt(M, kind, w, s) {  // where in this wall one of that kind can be, its middle as near to s as the others there let it; null: nowhere
+    const L = span(w), want = Math.min(DOORS[kind][1], L - 60); let from = 30, best = null;
+    for (const d of [...M.doors.filter((x) => x.wall === w.id).sort((a, b) => a.s[0] - b.s[0]), null]) {
+      const to = d ? d.s[0] - 40 : L - 30, l = Math.min(want, to - from);
+      if (l >= 500) { const m = clamp(Math.round(s / GRID) * GRID, from + l / 2, to - l / 2), off = Math.abs(m - s) + want - l; if (!best || off < best.off) best = { off, s: [m - l / 2, m + l / 2] }; }
+      if (d) from = d.s[1] + 40;
+    }
+    return best && { wall: w.id, s: best.s };
+  }
+  const roomBeside = (M, d) => {  // how far an opening can get wider or go, either way: to the next one or the wall's end
+    const on = M.doors.filter((x) => x.wall === d.wall && x.id !== d.id);
+    return [Math.max(0, ...on.filter((x) => x.s[1] <= d.s[0] + 1).map((x) => x.s[1])), Math.min(span(M.wall.get(d.wall)), ...on.filter((x) => x.s[0] >= d.s[1] - 1).map((x) => x.s[0]))];
+  };
+
   // ---- how far it is from a piece to what stands next, its own four ways
   function clearWays(M, t) {
     const out = [], stops = [...wallFaces(M), ...M.things.filter((u) => u.id !== t.id && !flat(u) && !u.mount && !u.out && !(seat(t) || seat(u))).flatMap((u) => edges(corners(u)))];
@@ -302,6 +316,7 @@ export function plan(D, kit = []) {
     const o = W0.get(w.id), m = span(o) / 2, [a, b] = [-1, 1].map((k) => at(o, m, k * (o.t / 2 + 150))).sort((p, q) => p[0] + p[1] - q[0] - q[1]).map((p) => zoneAt(...p)), u = unitOf((a || b)?.id || ''), n = [...new Set([a?.name, b?.name].filter(Boolean).map(short))];
     return `${u ? u + ' ' : ''}${n.length === 2 ? `${n[0]}と${n[1]}の間の壁` : `${n[0] || ''}の壁`}`;
   }
+  const opening = (d) => (/^window/.test(d.kind) ? '窓' : 'ドア');
   const len = (v) => (Math.abs(v) >= 1000 ? `${(Math.abs(v) / 1000).toFixed(2)}m` : `${Math.round(Math.abs(v) / 10)}cm`);
   const went = (dx, dy) => [Math.abs(dx) >= 5 && `${dx > 0 ? '右' : '左'}へ${len(dx)}`, Math.abs(dy) >= 5 && `${dy > 0 ? '下' : '上'}へ${len(dy)}`].filter(Boolean).join('・');
   function changes(S, M) {
@@ -316,8 +331,8 @@ export function plan(D, kit = []) {
     }
     if (gone.length) out.unshift(gone.length > 4 ? `間仕切り壁 ${gone.length}枚をなくす` : `なくす壁：${gone.join('、')}`);
     for (const w of S.nw) out.push(`壁を追加：長さ${len(span(w))}`);
-    for (const d of M.doors) { if (d.isNew) { out.push(`${DOORS[d.kind][0]}を追加：幅${Math.round((d.s[1] - d.s[0]) / 10)}cm`); continue; } const v = S.doors[d.id], o = D0.get(d.id); if (v) { const p = at(M.wall.get(d.wall), (d.s[0] + d.s[1]) / 2), q = at(W0.get(o.wall), (o.s[0] + o.s[1]) / 2); if (v.wall !== o.wall || Math.hypot(...sub(p, q)) > 30) out.push(`ドアを移動：${wallName(W0.get(o.wall))}`); } }
-    for (const [id, v] of Object.entries(S.doors)) if (!v && S.walls[D0.get(id).wall] !== 0) out.push(`ドアをなくす：${wallName(W0.get(D0.get(id).wall))}`);
+    for (const d of M.doors) { if (d.isNew) { out.push(`${DOORS[d.kind][0]}を追加：幅${Math.round((d.s[1] - d.s[0]) / 10)}cm`); continue; } const v = S.doors[d.id], o = D0.get(d.id); if (v) { const p = at(M.wall.get(d.wall), (d.s[0] + d.s[1]) / 2), q = at(W0.get(o.wall), (o.s[0] + o.s[1]) / 2); if (v.wall !== o.wall || Math.hypot(...sub(p, q)) > 30) out.push(`${opening(o)}を移動：${wallName(W0.get(o.wall))}`); } }
+    for (const [id, v] of Object.entries(S.doors)) if (!v && S.walls[D0.get(id).wall] !== 0) out.push(`${opening(D0.get(id))}をなくす：${wallName(W0.get(D0.get(id).wall))}`);
     for (const t of M.things) if (t.out) pend.push(plainName(t));
     for (const [id, v] of Object.entries(S.things)) { const o = T0.get(id), t = v && M.things.find((x) => x.id === id); if (!v) { away.push(name(place(o, id, null, M))); continue; } if (!t.out) out.push(`${name(t)}：${[went(v.x - (o.r[0] + o.r[2]) / 2, v.y - (o.r[1] + o.r[3]) / 2), Math.round(deg(v.r)) % 360 && `${Math.round(deg(v.r))}°回転`].filter(Boolean).join('・') || '移動'}`); }
     if (away.length) out.push(away.length > 6 ? `設備 ${away.length}点をなくす` : `なくす：${away.join('、')}`);
@@ -362,5 +377,5 @@ export function plan(D, kit = []) {
     if (Math.abs(by) < .5) return;
     for (const d of M.doors) if (d.wall === w.id) setDoor(S, d.id, { wall: w.id, s: [d.s[0] + by, d.s[1] + by] });
   }
-  return { W0, D0, T0, Z0, BOX, EMPTY, model, rooms, clashes, changes, wet, name, wallName, len, zoneAt, inside, level0, wallFaces, wallBehind, joined, held, stretch, snapThing, moveWall, pullEnd, turnWall, startWall, drawWall, slideDoor, clearWays, wallWays, doorQuad, setWall, setThing, setSize, setDoor, fit, keepDoors, STEPS };
+  return { W0, D0, T0, Z0, BOX, EMPTY, model, rooms, clashes, changes, wet, name, wallName, len, zoneAt, inside, level0, wallFaces, wallBehind, joined, held, stretch, snapThing, moveWall, pullEnd, turnWall, startWall, drawWall, slideDoor, openingAt, roomBeside, clearWays, wallWays, doorQuad, setWall, setThing, setSize, setDoor, fit, keepDoors, STEPS };
 }

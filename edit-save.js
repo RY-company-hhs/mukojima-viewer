@@ -69,7 +69,8 @@ export async function drawing(floor, changes) {
   for (const z of D.zones) add(z.p, '#fff');
   for (const t of M.things) if (!t.out && !flat(t)) add(corners(t), t.isNew || t.changed ? '#cfdcf0' : '#e4e4e0', t.isNew || t.changed ? '#2f6fc4' : '#b9bac4');
   for (const w of M.walls) add(quad(w), w.changed ? '#2f6fc4' : '#2b2e31');
-  for (const d of M.doors) if (/^door|^passage/.test(d.kind)) add(quad(M.wall.get(d.wall), 0, ...d.s), '#fff');
+  for (const d of M.doors) if (/^door|^passage/.test(d.kind) && !d.isNew) add(quad(M.wall.get(d.wall), 0, ...d.s), '#fff');
+  for (const d of M.doors) if (d.isNew) { const w = M.wall.get(d.wall); add(quad({ ...w, t: w.t + 150 }, 0, ...d.s), d.kind === 'window' ? '#a9cbea' : '#fff', '#2f6fc4'); }
   for (const x of M.high) add(x.p, '#2b2e31');
   return s;
 }

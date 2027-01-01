@@ -311,8 +311,8 @@ export function plan(D, kit = []) {
     return [best[1], best[2]];
   }
 
-  // ---- how things are called, and what was changed in words
-  const plainName = (t) => (t.kit ? t.label : t.label.replace(/\d+$/, '')), cm = (v) => Math.round(v / 10);
+  // ---- how things are called, and what a step did
+  const plainName = (t) => (t.kit ? t.label : t.label.replace(/\d+$/, ''));
   const unitOf = (id) => (id.match(/-(\d{2,4})$/) || [])[1] || '', short = (n) => n.replace(/\s*[\d.]+帖$/, '');
   function name(t) { const o = T0.get(t.src), z = o && zoneAt((o.r[0] + o.r[2]) / 2, (o.r[1] + o.r[3]) / 2), u = z && unitOf(z.id); return (u && !t.isNew ? `${u} ` : '') + t.label; }
   function wallName(w) {
@@ -320,33 +320,22 @@ export function plan(D, kit = []) {
     const o = W0.get(w.id), m = span(o) / 2, [a, b] = [-1, 1].map((k) => at(o, m, k * (o.t / 2 + 150))).sort((p, q) => p[0] + p[1] - q[0] - q[1]).map((p) => zoneAt(...p)), u = unitOf((a || b)?.id || ''), n = [...new Set([a?.name, b?.name].filter(Boolean).map(short))];
     return `${u ? u + ' ' : ''}${n.length === 2 ? `${n[0]}と${n[1]}の間の壁` : `${n[0] || ''}の壁`}`;
   }
-  const opening = (d) => (/^window/.test(d.kind) ? '窓' : 'ドア');
   const len = (v) => (Math.abs(v) >= 1000 ? `${(Math.abs(v) / 1000).toFixed(2)}m` : `${Math.round(Math.abs(v) / 10)}cm`);
-  const went = (dx, dy) => [Math.abs(dx) >= 5 && `${dx > 0 ? '右' : '左'}へ${len(dx)}`, Math.abs(dy) >= 5 && `${dy > 0 ? '下' : '上'}へ${len(dy)}`].filter(Boolean).join('・');
-  function changes(S, M) {
-    const out = [], gone = [], away = [], pend = [], shifts = [];
-    for (const [id, v] of Object.entries(S.walls)) if (v) { const o = W0.get(id), m = sub(middle({ ...o, ...v }), middle(o)); shifts.push(Math.abs(dot(m, beside(o)))); }
-    for (const [id, v] of Object.entries(S.walls)) {
-      const o = W0.get(id);
-      if (!v) { gone.push(wallName(o)); continue; }
-      const w = { ...o, ...v }, m = sub(middle(w), middle(o)), l = span(w) - span(o), turn = apart(angle(w), angle(o)), side = Math.abs(dot(m, beside(o))) > 5, slid = Math.abs(dot(m, along(o))) > Math.abs(l) / 2 + 5;
-      const t = [(side || slid) && went(...(slid || turn > .5 ? m : beside(o).map((n) => n * dot(m, beside(o))))), turn > .5 && `${Math.round(turn)}°回転`, Math.abs(l) >= 10 && !(shifts.some((x) => x > 5 && Math.abs(x - Math.abs(l)) < 2) && !side) && `長さ${l > 0 ? '＋' : '−'}${len(l)}`].filter(Boolean).join('、');
-      if (t) out.push(`${wallName(o)}：${t}`);
+  // What one step did, in two words: {i: its picture (edit.js ICON), name, did}; a, b: what was changed before it and after. null: much at once
+  function step(a, b) {
+    const diff = (k, as) => { const [p, q] = [a, b].map((S) => new Map(Array.isArray(S[k]) ? S[k].map((x) => [x.id || x, x]) : Object.entries(S[k]))); return [...new Set([...p.keys(), ...q.keys()])].filter((id) => JSON.stringify(p.get(id)) !== JSON.stringify(q.get(id))).map((id) => as(id, p.get(id), q.get(id))); };
+    const old = (o, was) => (id, p, q) => { const [v, w] = [p, q].map((x) => (x === 0 ? null : { ...was(o.get(id)), ...x })); return [o.get(id), v, w, !v || q === undefined]; }, more = (of) => (id, p, q) => [of(p || q), p, q];  // the last: there again, or as it was drawn again
+    const did = ([, p, q, back], how) => (!q ? 'なくす' : back ? 'もどす' : !p ? '追加' : how(p, q));
+    const walls = [...diff('walls', old(W0, (w) => w)), ...diff('nw', more((w) => w))], things = [...diff('things', old(T0, (t) => ({ x: (t.r[0] + t.r[2]) / 2, y: (t.r[1] + t.r[3]) / 2, r: 0 }))), ...diff('nt', more((t) => T0.get(t.src)))];
+    const doors = walls.length ? [] : [...diff('doors', old(D0, (d) => ({ wall: d.wall, s: d.s }))), ...diff('nd', more((d) => d))], flat_ = diff('flat', (id, p, q) => q);  // a wall takes its doors along
+    if ((walls.length > 0) + things.length + doors.length + flat_.length !== 1) return null;
+    if (walls.length) {
+      const all = walls.map((w) => did(w, (p, q) => (apart(angle(p), angle(q)) > .5 ? '回転' : Math.abs(dot(sub(middle(q), middle(p)), beside(p))) > 5 || Math.abs(span(p) - span(q)) < 5 ? '移動' : '長さ')));
+      return { i: 'wall', name: '壁', did: ['なくす', '追加', '回転', '移動', '長さ', 'もどす'].find((t) => all.includes(t)) };  // those that stand against it only get longer or shorter
     }
-    if (gone.length) out.unshift(gone.length > 4 ? `間仕切り壁 ${gone.length}枚をなくす` : `なくす壁：${gone.join('、')}`);
-    for (const w of S.nw) out.push(`壁を追加：長さ${len(span(w))}`);
-    for (const d of M.doors) { if (d.isNew) { out.push(`${DOORS[d.kind][0]}を追加：幅${Math.round((d.s[1] - d.s[0]) / 10)}cm`); continue; } const v = S.doors[d.id], o = D0.get(d.id); if (v) { const p = at(M.wall.get(d.wall), (d.s[0] + d.s[1]) / 2), q = at(W0.get(o.wall), (o.s[0] + o.s[1]) / 2); if (v.wall !== o.wall || Math.hypot(...sub(p, q)) > 30) out.push(`${opening(o)}を移動：${wallName(W0.get(o.wall))}`); } }
-    for (const [id, v] of Object.entries(S.doors)) if (!v && S.walls[D0.get(id).wall] !== 0) out.push(`${opening(D0.get(id))}をなくす：${wallName(W0.get(D0.get(id).wall))}`);
-    for (const t of M.things) if (t.out) pend.push(plainName(t));
-    for (const [id, v] of Object.entries(S.things)) { const o = T0.get(id), t = v && M.things.find((x) => x.id === id); if (!v) { away.push(name(place(o, id, null, M))); continue; } if (!t.out) out.push(`${name(t)}：${[went(v.x - (o.r[0] + o.r[2]) / 2, v.y - (o.r[1] + o.r[3]) / 2), Math.round(deg(v.r)) % 360 && `${Math.round(deg(v.r))}°回転`].filter(Boolean).join('・') || '移動'}`); }
-    if (away.length) out.push(away.length > 6 ? `設備 ${away.length}点をなくす` : `なくす：${away.join('、')}`);
-    for (const t of M.things) if (t.isNew && !t.out) out.push(`${plainName(t)}を追加${t.kit ? `：幅${cm(t.w)}×奥行${cm(t.d)}×高さ${cm(t.z[1] - t.z[0])}cm` : ''}`);
-    if (S.flat.length) out.push(`段差のある床 ${S.flat.length}か所を平らにする`);
-    return { list: out, pending: pend };
-  }
-  function wet(S, M) {
-    const l = Object.entries(S.things).filter(([id]) => T0.get(id).kind === 'wet').map(([id, v]) => `${name({ src: id, label: T0.get(id).label })}${v ? 'の移動' : 'の撤去'}：給排水の位置`).concat(M.things.filter((t) => t.isNew && !t.out && t.kind === 'wet').map((t) => `${t.label}の追加：給排水の位置`));
-    return l.length > 4 ? [`水まわりの設備 ${l.length}点：給排水の位置`] : l;
+    if (things.length) return { i: 'item', name: plainName(things[0][0]), did: did(things[0], (p, q) => (`${p.size}` !== `${q.size}` ? 'サイズ' : p.r !== q.r && Math.hypot(q.x - p.x, q.y - p.y) < 5 ? '回転' : '移動')) };
+    if (doors.length) return { i: 'door', name: DOORS[doors[0][0].kind]?.[0] || (/^window/.test(doors[0][0].kind) ? '窓' : 'ドア'), did: did(doors[0], (p, q) => (Math.abs(p.s[1] - p.s[0] - q.s[1] + q.s[0]) > 5 ? 'サイズ' : p.flip !== q.flip ? '向き' : '移動')) };
+    return { i: 'flat', name: '段差', did: flat_[0] ? '平らに' : 'もどす' };
   }
   // the changes put into S: only what differs from the floor as it is stays there
   const setWall = (S, id, v) => { const n = S.nw.find((w) => w.id === id), o = W0.get(id); if (n) { n.a = v.a; n.b = v.b; } else if (['a', 'b'].every((k) => Math.hypot(...sub(v[k], o[k])) < .6)) delete S.walls[id]; else S.walls[id] = { a: v.a, b: v.b }; };
@@ -381,5 +370,5 @@ export function plan(D, kit = []) {
     if (Math.abs(by) < .5) return;
     for (const d of M.doors) if (d.wall === w.id) setDoor(S, d.id, { wall: w.id, s: [d.s[0] + by, d.s[1] + by] });
   }
-  return { W0, D0, T0, BOX, EMPTY, model, rooms, clashes, changes, wet, name, wallName, len, zoneAt, inside, wallBehind, joined, held, stretch, snapThing, moveWall, pullEnd, turnWall, startWall, drawWall, slideDoor, openingAt, roomBeside, clearWays, wallWays, setWall, setThing, setSize, setDoor, fit, keepDoors, STEPS };
+  return { W0, D0, T0, BOX, EMPTY, model, rooms, clashes, step, name, wallName, len, zoneAt, inside, wallBehind, joined, held, stretch, snapThing, moveWall, pullEnd, turnWall, startWall, drawWall, slideDoor, openingAt, roomBeside, clearWays, wallWays, setWall, setThing, setSize, setDoor, fit, keepDoors, STEPS };
 }

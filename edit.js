@@ -48,7 +48,7 @@ modelsOf(FLOOR).catch(() => {});
 const { D, P } = await store.floorOf(FLOOR), { W0, T0, BOX, len } = P, H = D.h, LOW = D.low;  // mm: a wall that would hide the rooms is shown LOW
 
 // ---- what was changed. It is kept in this browser as one goes; 保存 makes a layout of it (edit-save.js)
-let place = null, spot = null, peek = false;  // a door or window in the hand, not in a wall yet: {kind, before, M, at}; where on a wall one pressed last; the floor as it was is shown
+let place = null, spot = null;  // a door or window in the hand, not in a wall yet: {kind, before, M, at}; where on a wall one pressed last
 let S = P.EMPTY(), past = [], next = [], arrived = '', other = '';  // other: why 保存 makes a new layout though this one is one's own: 'link' it came by a link, 'old' it was begun on a version that has been saved over since
 // What is not saved yet is kept for the window it is done in: two windows on one layout do not write over each other's. A window that is open
 // holds a lock of its name; what a closed one left is taken up by the next that opens the same layout
@@ -64,12 +64,13 @@ let making = null;  // {key, times} of the new layout being saved from this draf
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), some = () => Math.random().toString(36).slice(2, 9);
 const baseName = (f) => BASES.find((b) => b.floor === f)?.layout || '', own = () => !!cur?.mine && !other, target = () => (own() ? cur.label : '新しい案');
 const BARE = () => ({ ...P.EMPTY(), walls: Object.fromEntries([...W0.values()].filter((w) => !w.lock).map((w) => [w.id, 0])), things: Object.fromEntries(D.things.map((t) => [t.id, 0])), flat: [...P.STEPS] });  // nothing but what must stay
-const bareNow = () => [...W0.values()].every((w) => w.lock || S.walls[w.id] === 0) && D.things.every((t) => S.things[t.id] === 0);
-const from = () => (own() && cur.name) || `${bareNow() ? 'ゼロ' : cur && !own() ? cur.label : baseName(FLOOR)}から`;
+const isBare = (o) => [...W0.values()].every((w) => w.lock || o.walls[w.id] === 0) && D.things.every((t) => o.things[t.id] === 0);
+const from = () => (own() && cur.name) || `${isBare(S) ? 'ゼロ' : cur && !own() ? cur.label : baseName(FLOOR)}から`;
 const url = (p, f = FLOOR) => (p ? store.link(p) : `edit.html?floor=${encodeURIComponent(f)}`);
 const pack = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unpack = (t) => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/')))));
 const bare = (o) => JSON.stringify({ ...o, n: 0, note: '' }), saved = () => (cur ? P.fit(cur.changes) : P.EMPTY()), laid = () => (place ? place.before : S), dirty = () => bare(laid()) !== bare(saved());  // laid: without what is only in the hand
+const origin = () => (cur ? saved() : isBare(past[0] || S) ? BARE() : P.EMPTY());  // what this one began as: すべて元に戻す goes back there
 const keep = () => { try { if (dirty() && bare(laid()) !== bare(BARE())) localStorage.setItem(KEY(), JSON.stringify({ rev: basis, t: Date.now(), making, from: from(), S: laid() })); else localStorage.removeItem(KEY()); } catch { /* private window: the plan lives as long as the page */ } };
 let basis = 0, open_ = await alive();  // the version one's changes were begun on; the windows that were open when this one looked last
 function load() {
@@ -89,7 +90,7 @@ const lefts = () => Object.keys(localStorage).filter((k) => k.startsWith(DRAFT) 
 const BEGIN = `edit:begin:${store.SITE}`;
 function putAway() { const v = localStorage.getItem(KEY()); if (v) { localStorage.setItem(`${DRAFT}${FLOOR}|${some()}`, v); localStorage.removeItem(KEY()); } return !!v; }
 function beginAs(how, k) {  // how: 'as it is', 'bare', or 'left' (k: where it was kept). What was under way stays and can be taken up again; where the browser keeps nothing it is one step back
-  const was = dirty() && clone(laid()); let kept = false, d = null;
+  const was = dirty() && bare(laid()) !== bare(BARE()) && clone(laid()); let kept = false, d = null;
   try { if (how === 'left') { d = JSON.parse(localStorage.getItem(k)); if (d) localStorage.removeItem(k); } kept = own() ? !!localStorage.getItem(KEY()) : putAway(); cur = null; other = ''; putAway(); } catch { cur = null; other = ''; }
   history.replaceState(null, '', url(null)); S = d ? P.fit(d.S) : how === 'bare' ? BARE() : P.EMPTY(); making = d?.making || null; basis = 0; past = was && !kept ? [was] : []; next = []; keep();
 }
@@ -318,7 +319,7 @@ function sync(key, sign, make) {
 }
 const sg = (o) => JSON.stringify(o);
 function build() {
-  M = P.model(peek ? P.EMPTY() : S);
+  M = P.model(S);
   for (const v of drawn.values()) v.live = false;
   hides.length = 0;
   const of = new Map();
@@ -369,11 +370,11 @@ function build() {
   renderer.shadowMap.needsUpdate = true;
 }
 const judge = () => P.clashes(M).filter((c) => !BASE?.has(c.key));
-const lost = () => ROOMS.filter((r) => !r.reached && r.area > .9).map((r) => `${r.name}（${r.area.toFixed(1)}㎡）：出入口がありません`);
-function refresh(quick = false) { build(); MESS = judge(); if (!quick) { ROOMS = P.rooms(M); if (!peek) panel(); } tools(); need(); }
+const shutIn = (r) => !r.reached && r.area > .9, lost = () => ROOMS.filter(shutIn).map((r) => `${r.name}（${r.area.toFixed(1)}㎡）：出入口がありません`);
+function refresh(quick = false) { build(); MESS = judge(); if (!quick) { ROOMS = P.rooms(M); panel(); } tools(); need(); }
 
 // ---- pictures on demand
-const ASIDE = ['things', 'changes'];  // panels the picture makes room for
+const ASIDE = ['things', 'steps'];  // panels the picture makes room for
 let mode = '3d', down3 = false, opened = null;  // opened: which of the dock's panels
 const v3 = new T.Vector3(), top = () => mode === 'top', wallTop = () => (top() ? H : all);
 function frame() {
@@ -481,7 +482,7 @@ function overlay() {
   for (const g of Object.values(grips)) g.dataset.on = '';
   under.replaceChildren();
   if (trayOn()) { const r = TRAY(); poly(four(r).map((p) => at2(...p)), 'tray'); label((r[0] + r[2]) / 2, wide() ? r[1] - (top() ? 260 : 160) : r[1] + HEAD / 2, 0, '置き場', 'ここから部屋へドラッグ', 'quiet'); }
-  if (!peek) for (const w of W0.values()) { const v = S.walls[w.id]; if (v === 0 || (v && off(middle({ ...w, ...v }), middle(w)) > 40)) poly(quad(w).map((p) => at2(p[0], p[1], 5)), 'ghost'); }
+  for (const w of W0.values()) { const v = S.walls[w.id]; if (v === 0 || (v && off(middle({ ...w, ...v }), middle(w)) > 40)) poly(quad(w).map((p) => at2(p[0], p[1], 5)), 'ghost'); }
   if (drag?.type === 'thing' && drag.go) { const o = drag.was; if (!o.out) poly(corners(o).map((p) => at2(p[0], p[1], 5)), 'ghost'); }
   const bad = new Set(MESS.map((m) => m.id));
   for (const t of M.things) if (bad.has(t.id)) poly(corners(t).map((p) => at2(p[0], p[1], Math.max(0, t.z[0] + t.up))), 'bad');
@@ -499,12 +500,11 @@ function overlay() {
   }
   const held = place?.at ? M.doors.find((d) => d.id === 'd0') : sel?.type === 'door' && s;
   if (held) outlined(held, !place);
-  if (opened === 'changes' && !peek) { for (const t of M.things) if ((t.changed || t.isNew) && !t.out) poly(corners(t, 15).map((p) => at2(p[0], p[1], Math.max(0, t.z[0] + t.up))), 'sel'); for (const d of M.doors) if (d.isNew) outlined(d, false, true); }
   if (sel?.type === 'step' && s) poly(s.p.map((p) => at2(p[0], p[1], s.h)), 'sel');
   if (draft?.to) { poly(quad(draft.to).map((p) => at2(p[0], p[1], 0)), 'sel'); label(...at(draft.to, span(draft.to) / 2, -24 * perPx(...middle(draft.to))), 0, len(span(draft.to)), '', 'dim'); }
   if (tool === 'wall' && dot3) { const [a, b] = at2(...dot3.p, 0); svg('circle', { cx: a, cy: b, r: dot3.on ? 7 : 5, class: dot3.on ? 'start on' : 'start' }); }
   for (const d of dims) { line2(d.a, d.b, d.z, 'dimline'); label((d.a[0] + d.b[0]) / 2, (d.a[1] + d.b[1]) / 2, d.z, len(d.len), '', d.walk && d.len > 100 && d.len < CLEAR ? 'dim red' : 'dim'); }
-  if (!drag?.go && !draft && !place) for (const r of ROOMS) if (r.area > (wide() ? 1.4 : 2)) label(r.spot[0], r.spot[1], top() ? 30 : wallTop(), r.name, `${r.area.toFixed(1)}㎡`);
+  if (!drag?.go && !draft && !place) for (const r of ROOMS) if (r.area > (wide() ? 1.4 : 2)) label(r.spot[0], r.spot[1], top() ? 30 : wallTop(), r.name, shutIn(r) ? '出入口なし' : `${r.area.toFixed(1)}㎡`, shutIn(r) ? 'red' : '');
   for (let i = used; i < pool.length; i++) pool[i].hidden = true;
   for (const [k, g] of Object.entries(grips)) if (!g.dataset.on) { g.remove(); delete grips[k]; }
 }
@@ -513,11 +513,10 @@ function hull(p) {  // round all of them
   const q = [...p].sort((a, b) => a[0] - b[0] || a[1] - b[1]), half = (l) => { const o = []; for (const c of l) { while (o.length > 1 && (o.at(-1)[0] - o.at(-2)[0]) * (c[1] - o.at(-2)[1]) - (o.at(-1)[1] - o.at(-2)[1]) * (c[0] - o.at(-2)[0]) <= 0) o.pop(); o.push(c); } return o.slice(0, -1); };
   return [...half(q), ...half(q.reverse())];
 }
-function outlined(d, grips_, bare_) {  // an opening from the floor to its head, both faces of the wall; how it swings; how far to either side
+function outlined(d, grips_) {  // an opening from the floor to its head, both faces of the wall; how it swings; how far to either side
   const w = M.wall.get(d.wall), [a, b] = d.s, [z0, z1] = d.z, g = w.t / 2 + 14, face = (o) => [[a, z0], [b, z0], [b, z1], [a, z1]].map(([s, z]) => at2(...at(w, s, o), z)), F = face(-g), B = face(g);
   if (d.isNew && d.kind === 'door') { const far = d.flip & 2, side = d.flip & 1 ? -1 : 1, h = far ? b - 30 : a + 30, l = b - a - 60, arc = [[h, side * g]]; for (let k = 0; k <= 12; k++) { const t = k / 12 * Math.PI / 2; arc.push([h + (far ? -1 : 1) * Math.cos(t) * l, side * (g + Math.sin(t) * l)]); } poly(arc.map(([s, o]) => at2(...at(w, s, o), z0 + 5)), 'swing'); }
   poly(hull([...F, ...B]), 'body'); poly(F, 'edge'); poly(B, 'edge');
-  if (bare_) return;
   const [lo, hi] = P.roomBeside(M, d), z = top() ? H : z1, px = perPx(...at(w, (a + b) / 2), z);
   for (const [p, q] of [[lo, a], [b, hi]]) if (q - p > 60) { line2(at(w, p), at(w, q), z, 'dimline'); if (q - p > 34 * px) label(...at(w, (p + q) / 2), z, len(q - p), '', 'dim'); }
   if (grips_ && !d.lock) { const m = top() ? H : (z0 + z1) / 2, A = at2(...at(w, a), m), C = at2(...at(w, b), m), t = Math.atan2(C[1] - A[1], C[0] - A[0]) / RAD; if (d.isNew && off(A, C) > 96) { grip('a', ...at(w, a), m, PULL, t); grip('b', ...at(w, b), m, PULL, t); } grip('move', ...at(w, (a + b) / 2), m, SLIDE, t); }  // its sides only where they leave the middle free to be taken hold of
@@ -580,7 +579,7 @@ cv.addEventListener('pointerdown', (e) => {
   }
   lead = e.pointerType === 'touch' ? e : null; if (document.activeElement?.matches('input')) document.activeElement.blur();  // what was typed is for what is chosen still
   if (opened && !ASIDE.includes(opened)) open(null);
-  if (e.button || opened === 'changes') return;
+  if (e.button) return;
   if (place) { bringTo(e); place.down = !!place.at; if (place.down) { controls.enabled = false; cv.setPointerCapture(e.pointerId); } return; }
   if (tool === 'wall') {
     controls.enabled = false; cv.setPointerCapture(e.pointerId);
@@ -597,7 +596,6 @@ cv.addEventListener('pointerdown', (e) => {
 function begin(h, e, extra = {}) { const z = h.z ?? 0; drag = { type: h.type, id: h.id, was: clone(picked()), M, z, p: onPlane(e, z), before: clone(S), go: false, x: e.clientX, y: e.clientY, ...extra }; }
 cv.addEventListener('pointermove', (e) => {
   if (lead && e.isPrimary) lead = e;
-  if (opened === 'changes') return;
   if (place) { if (place.down || (e.pointerType !== 'touch' && !e.buttons)) bringTo(e); return; }
   if (tool === 'wall') { if (draft) stretch(e); else if (e.pointerType !== 'touch') { const p = onPlane(e); const s = P.startWall(M, p, CATCH * perPx(...p)); dot3 = s; } cv.style.cursor = 'crosshair'; return need(); }
   if (drag?.type === 'grip') return;
@@ -673,7 +671,7 @@ function startGrip(id, e) {
 }
 
 // ==== the controls: one place (#dock). The keys; above them what is chosen; above that the one thing that was opened
-const ICON = { compare: 'M2.500 4h6v12h-6zM11.500 4h6v12h-6zM5.500 7.500v5M13 9.500h3', back: 'M12.5 4 6.5 10l6 6', wall: 'M2.5 5h15v10h-15zM2.5 10h15M7.5 5v5M12.5 10v5', item: 'M4.5 9.5V6.5A1.8 1.8 0 0 1 6.3 4.7h7.4a1.8 1.8 0 0 1 1.8 1.8v3M2.5 11a1.6 1.6 0 0 1 3.2 0v1.2h8.6V11a1.6 1.6 0 0 1 3.2 0v4.3h-15zM4.5 15.3v1.5M15.5 15.3v1.5', undo: 'M7 4 3.5 7.5 7 11M4 7.5h8a4.2 4.2 0 0 1 0 8.4H7', redo: 'M13 4l3.500 3.500L13 11M16 7.500H8a4.200 4.200 0 0 0 0 8.400h5', low: 'M2.5 16.500h15M2.500 12.500h15M2.500 12.500v4M17.500 12.500v4M10 2.500v6.500M7 6.300l3 3 3-3', cube: 'M10 2.500l6.500 3.700v7.600L10 17.500l-6.500-3.700V6.200zM3.500 6.200 10 9.900l6.500-3.700M10 9.900v7.600', top: 'M3 3h14v14H3zM3 11h5.500M8.500 3v4.500M8.500 14v3M13 11h4', save: 'M3 4.500A1.500 1.500 0 0 1 4.500 3h9L17 6.500v9a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 3 15.500zM6.500 3v4h6V3M6 17v-5.500h8V17',
+const ICON = { steps: 'M4 5h.01M4 10h.01M4 15h.01M8 5h9M8 10h9M8 15h9', start: 'M5.500 17V3.500h9.500l-2.500 3 2.500 3H5.500', reset: 'M4.500 3.800v4.200h4.200M4.800 8a6 6 0 1 1-.7 3.500', back: 'M12.5 4 6.5 10l6 6', wall: 'M2.5 5h15v10h-15zM2.5 10h15M7.5 5v5M12.5 10v5', item: 'M4.5 9.5V6.5A1.8 1.8 0 0 1 6.3 4.7h7.4a1.8 1.8 0 0 1 1.8 1.8v3M2.5 11a1.6 1.6 0 0 1 3.2 0v1.2h8.6V11a1.6 1.6 0 0 1 3.2 0v4.3h-15zM4.5 15.3v1.5M15.5 15.3v1.5', undo: 'M7 4 3.5 7.5 7 11M4 7.5h8a4.2 4.2 0 0 1 0 8.4H7', redo: 'M13 4l3.500 3.500L13 11M16 7.500H8a4.200 4.200 0 0 0 0 8.400h5', low: 'M2.5 16.500h15M2.500 12.500h15M2.500 12.500v4M17.500 12.500v4M10 2.500v6.500M7 6.300l3 3 3-3', cube: 'M10 2.500l6.500 3.700v7.600L10 17.500l-6.500-3.700V6.200zM3.500 6.200 10 9.900l6.500-3.700M10 9.900v7.600', top: 'M3 3h14v14H3zM3 11h5.500M8.500 3v4.500M8.500 14v3M13 11h4', save: 'M3 4.500A1.500 1.500 0 0 1 4.500 3h9L17 6.500v9a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 3 15.500zM6.500 3v4h6V3M6 17v-5.500h8V17',
   turn: 'M15.800 11.500a6 6 0 1 1-1.700-5.700L16.500 8M16.500 4v4h-4', copy: 'M7 7h10v10H7zM13 7V3H3v10h4', del: 'M3.500 5.500h13M8 5.500V3.500h4v2M5 5.500l.8 11h8.400l.8-11M8.500 8.500v5M11.500 8.500v5', reach: 'M3 4v12M17 4v12M5.500 10h9M8 7.500 5.500 10 8 12.500M12 7.500l2.500 2.500-2.500 2.500', door: 'M5 17V3h7.500v14M3 17h11M10 10v.6M15 5h4M17 3v4', flip: 'M10 3v14M7 6 3 14h4zM13 6l4 8h-4z', flat: 'M2.500 15.500h15M10 3.500v8M7 8.700l3 3 3-3', none: 'M5 5l10 10M15 5 5 15' };
 const icon = (n) => { const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); s.setAttribute('viewBox', '0 0 20 20'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICON[n]); s.append(p); return s; };
 for (const b of document.querySelectorAll('[data-i]')) b.prepend(icon(b.dataset.i));
@@ -684,10 +682,8 @@ function open(name) {  // one at a time; opened again it closes
   if (opened === 'things') { if (tool) setTool(null); sel = null; fillPieces(); }
   for (const p of $('panel').children) if (p.id === `p-${opened}`) come(p, DOWN); else goes(p, DOWN);
   for (const b of document.querySelectorAll('[data-p]')) b.setAttribute('aria-expanded', b.dataset.p === opened);
-  if (was === 'changes') { setPeek(false); need(); }
   if (opened === 'doors') fillKinds();
-  if (opened === 'changes') { sel = null; refresh(); hint(''); glide(() => { const p = camera.position.clone(), t = controls.target.clone(); fit(BOX, top() ? FROM() : p.clone().sub(t).normalize()); back = { p, t, at: here() }; }); }
-  else if (was === 'changes') glide(() => { lens(); if (back?.at === here()) { camera.position.copy(back.p); controls.target.copy(back.t); } controls.update(); });
+  if (opened === 'steps') fillSteps(); if (opened === 'steps' || was === 'steps') glide(() => { lens(); controls.update(); });  // the picture goes up to stand clear of it
   if (opened === 'plans') { fillPlans(); renew(); }
   if (opened === 'things') glide(() => { const p = camera.position.clone(), t = controls.target.clone(); lens(); refresh(true); showTray(); back = { p, t, at: here() }; });
   else if (was === 'things') glide(() => { lens(); if (back?.at === here()) { camera.position.copy(back.p); controls.target.copy(back.t); } controls.update(); refresh(true); if (trayOn()) showTray(); });  // seen as before, unless one has looked elsewhere since
@@ -728,13 +724,13 @@ function copyThing(t) { const w = Math.max(t.w, t.d) + 100, r = [[1, 0], [0, 1],
 function tools() {  // what can be done with what is chosen
   const el = $('tools'), s = picked(), key = JSON.stringify([sel, s && [s.isNew, s.flip, s.out]]);
   $('undo').disabled = !past.length; $('redo').disabled = !next.length;
-  if (el.dataset.key === key) { for (const i of el.querySelectorAll('input')) if (document.activeElement !== i) i.value = i.now(); return; }  // only while it is the same one: a wall's keys cannot read a door
+  if (el.dataset.key === key) { if (s) tell(); for (const i of el.querySelectorAll('input')) if (document.activeElement !== i) i.value = i.now(); return; }  // only while it is the same one: a wall's keys cannot read a door
   el.dataset.key = key;
   if (!s) { sel = null; goes(el, DOWN); return; }
   el.replaceChildren(); come(el, DOWN);
   const b = (i, t, fn, cls = '', title = '') => { const x = html('button', { type: 'button', className: `k ${cls}`, title }, el); x.append(icon(i), t); x.addEventListener('click', fn); };
   const num = (t, unit, now, set) => { const l = html('label', { className: 'k num' }, el), i = html('input', { type: 'number', inputMode: 'decimal', now }, l), c = html('span', { textContent: t }, l); c.append(html('small', { textContent: unit })); i.value = now(); i.addEventListener('change', () => { const v = parseFloat(i.value); if (Number.isFinite(v)) set(v); i.value = now(); }); i.addEventListener('keydown', (e) => { if (e.key === 'Enter') i.blur(); }); i.addEventListener('focus', () => i.select()); };
-  const who = (t, more) => { const w = html('div', { className: 'who' }, el); html('b', { textContent: t }, w); if (more) html('small', { textContent: more }, w); };
+  const who = (t, more) => { const w = html('div', { className: 'who' }, el); html('b', { textContent: t }, w); html('small', {}, w).dataset.t = more || ''; };
   const cm = (v) => Math.round(v / 10), it = () => picked() || s;
   if (sel.type === 'thing') {
     who(s.label.replace(/(\D)\d$/, '$1'), s.kit ? '基本モデル' : `${cm(s.w)}×${cm(s.d)}cm`);
@@ -754,25 +750,33 @@ function tools() {  // what can be done with what is chosen
     b('del', 'なくす', () => removeDoor(s), 'red', 'ドアをなくす（Delete）'); if (!M.wall.get(s.wall).lock) b('del', '壁ごと', () => removeWall(M.wall.get(picked().wall)), 'red', 'この壁ごとなくす');
   }
   if (sel.type === 'step') { who(s.name.replace(/\(.*/, ''), `床より${s.h / 10}cm高い`); b('flat', '平らに', () => edit(() => { S.flat.push(s.id); sel = null; }), '', '段差をなくす'); }
+  tell();
 }
-const list = (ul, items) => { ul.replaceChildren(); for (const t of items) html('li', { textContent: t }, ul); };
-const once = (l) => [...l.reduce((m, t) => m.set(t, (m.get(t) || 0) + 1), new Map())].map(([t, n]) => (n > 1 ? t.replace('：', `（${n}点）：`) : t));
-const waits = (c) => (c.pending.length ? [`置き場に${c.pending.length}点あります（まだ配置していません）`] : []);
-const sides = () => { for (const [id, c] of [['cmp-was', null], ['cmp-now', S]]) store.drawing(FLOOR, c).then((s) => $(id).querySelector('.pic').replaceChildren(s)); $('cmp-was').classList.toggle('on', peek); $('cmp-now').classList.toggle('on', !peek); };
-function setPeek(v) { if (peek === v) return; soft(() => { peek = v; sel = null; refresh(); }); $('cmp-was').classList.toggle('on', peek); $('cmp-now').classList.toggle('on', !peek); }
-$('cmp-was').onclick = () => setPeek(true); $('cmp-now').onclick = () => setPeek(false);
+function tell() {  // under its name: what is wrong with it, or has to be looked into, else its size
+  const e = $('tools').querySelector('.who small'), s = picked(), bad = MESS.find((m) => m.id === s.id)?.text.split('：').at(-1);
+  e.textContent = bad || (s.kind === 'wet' && (s.isNew || s.changed) ? '給排水の位置は要確認' : e.dataset.t); e.className = bad ? 'red' : '';
+}
 function panel() {
-  const c = P.changes(S, M), w = [...lost(), ...once(MESS.map((m) => m.text)), ...waits(c)], wet = P.wet(S, M), n = c.list.length, open_ = dirty();
-  list($('changes'), c.list); list($('warns'), w); list($('wets'), wet); $('sec-warn').hidden = !w.length; $('sec-wet').hidden = !wet.length;
-  $('reset').hidden = !open_; $('reset').textContent = cur ? '保存した状態に戻す' : 'すべて元に戻す'; $('save').disabled = !open_; $('save').title = own() ? `${cur.label}に上書き保存（Ctrl+S）` : '新しい案として保存（Ctrl+S）'; $('save-as').hidden = !cur?.mine;
+  $('save').disabled = !dirty(); $('save').title = own() ? `${cur.label}に上書き保存（Ctrl+S）` : '新しい案として保存（Ctrl+S）'; $('save-as').hidden = !cur?.mine;
   $('plan-name').textContent = `${D.title} ${target()}`; $('plan-sub').textContent = from();
-  $('cmp-was').querySelector('b').textContent = baseName(FLOOR); $('cmp-now').querySelector('b').textContent = target(); $('cmp-n').textContent = n ? `ちがい ${n}` : 'おなじ'; if (opened === 'changes') sides();
-  const was_ = $('b-changes').querySelector('.n')?.textContent; $('b-changes').querySelector('.n')?.remove(); const bad = w.length - waits(c).length; if (n || bad) { const m = html('i', { className: `n${bad ? ' red' : ''}`, textContent: n || '!', title: bad ? `注意 ${bad}` : '' }, $('b-changes')); if (m.textContent !== was_) appear(m, 260, { transform: 'scale(.6)' }); }
+  $('reset').lastChild.textContent = cur ? '保存した状態に戻す' : 'すべて元に戻す'; $('reset').disabled = bare(laid()) === bare(origin()); if (opened === 'steps') fillSteps();
+  const k = $('b-steps'), was = k.querySelector('.n')?.textContent; k.querySelector('.n')?.remove(); if (past.length) { const m = html('i', { className: 'n', textContent: past.length }, k); if (m.textContent !== was) appear(m, 260, { transform: 'scale(.6)' }); }
 }
-const undo = () => { if (past.length) { next.push(clone(S)); S = past.pop(); sel = null; dims = []; refresh(); keep(); } }, redo = () => { if (next.length) { past.push(clone(S)); S = next.pop(); sel = null; refresh(); keep(); } };
+// ---- 操作履歴: each step a card, from where one began to the last; a press goes back to it, or forward again
+function fillSteps() {
+  const el = $('steps'), all = [...past, laid(), ...[...next].reverse()], left = el.scrollLeft, is = (o) => bare(all[0]) === bare(o), from_ = is(P.EMPTY()) ? baseName(FLOOR) : is(BARE()) ? 'ゼロ' : cur && is(saved()) ? cur.label : ''; el.replaceChildren();
+  all.forEach((v, i) => {
+    const t = i ? P.step(all[i - 1], v) || { i: 'reset', name: 'すべて', did: '元に戻す' } : { i: 'start', name: from_ ? 'はじめ' : 'つづき', did: from_ || 'ここから' };
+    const b = html('button', { type: 'button', className: i === past.length ? 'on' : i > past.length ? 'later' : '' }, el); if (i) html('i', { textContent: i }, b); b.append(icon(t.i)); html('b', { textContent: t.name }, b); html('small', { textContent: t.did }, b);
+    b.onclick = () => { if (i !== past.length) soft(() => stepTo(i)); };
+  });
+  const on = el.children[past.length]; el.scrollLeft = left; el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: still() ? 'auto' : 'smooth' });
+}
+function stepTo(i) { while (past.length > i) { next.push(clone(S)); S = past.pop(); } while (past.length < i) { past.push(clone(S)); S = next.pop(); } sel = null; dims = []; refresh(); keep(); }
+const undo = () => { if (past.length) stepTo(past.length - 1); }, redo = () => { if (next.length) stepTo(past.length + 1); };
 $('undo').onclick = () => soft(undo); $('redo').onclick = () => soft(redo); $('b-wall').onclick = () => setTool(tool === 'wall' ? null : 'wall');
-$('reset').onclick = () => soft(() => edit(() => { S = { ...saved(), n: S.n }; sel = null; }));
-$('dock').addEventListener('click', (e) => { if (e.target.closest('[data-m],#low,#b-changes,.side')) return; if (place) setTool(null); if (peek) setPeek(false); }, true);  // whatever else is pressed is done on one's own layout
+$('reset').onclick = () => soft(() => edit(() => { S = { ...origin(), n: S.n }; sel = null; }));
+$('dock').addEventListener('click', (e) => { if (place && !e.target.closest('[data-m],#low')) setTool(null); }, true);
 for (const b of document.querySelectorAll('[data-m]')) b.onclick = () => glide(() => look(b.dataset.m));
 for (const n of ['pointerdown', 'wheel']) cv.addEventListener(n, () => { if (way && Math.abs(way.from.fov - way.to.fov) < .01) { way = null; need(); } else arrive(); }, { capture: true, passive: true });  // a hand on the picture stops it where it is; not between 3D and Top, where it is there at once
 $('back').addEventListener('click', (e) => { if (plainClick(e)) { e.preventDefault(); leave($('back').href); } });
@@ -785,7 +789,7 @@ $('low').onclick = () => { down3 = !down3; $('low').classList.toggle('on', down3
 addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (dirty()) doSave(); return; }
   if (e.target.closest('input')) return;
-  if (place && e.key !== 'Escape') setTool(null); if (peek && e.key !== 'Escape') setPeek(false);
+  if (place && e.key !== 'Escape') setTool(null);
   const k = e.key.toLowerCase(), s = picked();
   if (e.ctrlKey || e.metaKey) { if (k === 'z') { e.preventDefault(); soft(e.shiftKey ? redo : undo); } if (k === 'y') { e.preventDefault(); soft(redo); } if (k === 'd' && sel?.type === 'thing') { e.preventDefault(); copyThing(s); } return; }
   if ((k === 'delete' || k === 'backspace') && s) ({ thing: removeThing, wall: removeWall, door: removeDoor })[sel.type]?.(s);
@@ -842,7 +846,7 @@ function fillPieces() {
     b.addEventListener('click', () => { if (b.dataset.pulled) { delete b.dataset.pulled; return; } if (performance.now() - tapped > 700) add(); });
   }
 }
-for (const id of ['pieces', 'plans', 'groups', 'kinds']) $(id).addEventListener('wheel', (e) => { if (!e.deltaX && $(id).scrollWidth > $(id).clientWidth) { $(id).scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+for (const id of ['pieces', 'plans', 'groups', 'kinds', 'steps']) $(id).addEventListener('wheel', (e) => { if (!e.deltaX && $(id).scrollWidth > $(id).clientWidth) { $(id).scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 
 // ---- プラン: the building's own layouts and the saved ones, each to look at and go on from
 async function go(floor, p) {  // what was changed and not saved stays where it was, for when one comes back
@@ -936,5 +940,5 @@ refresh(); size();
 { const b = $('boot'); b.removeAttribute('id'); b.className = 'boot'; if (still()) b.remove(); else b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-out', fill: 'forwards' }).onfinish = () => b.remove(); appear($('dock'), 450); }
 if (!cur && !other && !start && !dirty()) { open('plans'); if (arrived) hint(arrived, 6000); } else hint(arrived || '設備や壁をつかんで動かせます', arrived ? 6000 : 4500);
 if (store.shared) renew();
-const report = () => { const c = P.changes(S, M); return { floor: FLOOR, changes: S, warnings: [...lost(), ...MESS.map((m) => m.text), ...waits(c)], check: P.wet(S, M), text: c.list }; };
-window.editor = { scene, camera, controls, T, renderer, need, P, get S() { return S; }, get M() { return M; }, get rooms() { return ROOMS; }, get sel() { return sel; }, get drag() { return drag; }, get cur() { return cur; }, get place() { return place; }, get peek() { return peek; }, get heights() { return [...tall, all]; }, report, link, info: () => ({ ...renderer.info.render, geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures, programs: renderer.info.programs.length }), at2, look, choose, TRAY };
+const report = () => [...lost(), ...MESS.map((m) => m.text)];
+window.editor = { scene, camera, controls, T, renderer, need, P, get S() { return S; }, get M() { return M; }, get rooms() { return ROOMS; }, get sel() { return sel; }, get drag() { return drag; }, get cur() { return cur; }, get place() { return place; }, get heights() { return [...tall, all]; }, report, link, info: () => ({ ...renderer.info.render, geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures, programs: renderer.info.programs.length }), at2, look, choose, TRAY };

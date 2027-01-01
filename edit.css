@@ -1,7 +1,7 @@
-/* The viewer's own look (style.css :root): paper, drawing indigo, one vermilion. */
-:root{--paper:#f2f2ee;--solid:#fbfbf9;--tint:#eceef5;--ink:#20264f;--ink-2:#4f5576;--ink-3:#71758f;--line:rgb(32 38 79/.14);--accent:#c8452e;--blue:#2f6fc4;--k:60px;
---shadow:0 0 0 .5px rgb(32 38 79/.16),0 2px 4px rgb(18 22 48/.06),0 14px 40px -10px rgb(18 22 48/.3);--sab:env(safe-area-inset-bottom,0px);--ease:cubic-bezier(.22,1,.36,1);
-font-family:"IBM Plex Sans JP",system-ui,"Yu Gothic UI",sans-serif;color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;font-feature-settings:"palt"}
+/* The viewer's own look: paper, drawing indigo, one vermilion. What style.css :root has too has the same value in both. */
+:root{--paper:#f2f2ee;--solid:#fbfbf9;--tint:#e6e9f3;--ink:#20264f;--ink-2:#4f5576;--ink-3:#71758f;--line:rgb(32 38 79/.11);--accent:#c8452e;--blue:#2f6fc4;--k:60px;
+--shadow:0 0 0 .5px rgb(32 38 79/.14),0 1px 2px rgb(18 22 48/.06),0 10px 28px -10px rgb(18 22 48/.22);--sab:env(safe-area-inset-bottom,0px);--ease:cubic-bezier(.22,1,.36,1);
+font-family:"IBM Plex Sans JP",system-ui,sans-serif;color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;font-feature-settings:"palt"}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--paper)}
 [hidden]{display:none!important}button,a,input{font:inherit;color:inherit}button,a{background:none;border:0;padding:0;cursor:pointer;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:transform .22s var(--ease),background .16s,color .16s,opacity .2s,border-color .16s,box-shadow .16s}
 button:active:not(:disabled),a:active{transform:scale(.95);transition-duration:.06s}.card>button:first-child:active,#pieces button:active{transform:scale(.985)}
@@ -73,7 +73,7 @@ h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 #b-steps{order:-4}#undo{order:-3}#redo{order:-2}#save{order:-1}
 #tools .who{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;padding:3px 8px 0;min-width:0}#tools .who b{overflow:hidden;text-overflow:ellipsis}.k.num input{width:100%;max-width:46px}
 #labels span{font-size:11px;padding:0 5px}#labels small{font-size:10px}
-#panel header{padding-left:14px;flex-wrap:wrap;row-gap:0}#p-things header .x{order:1}#groups{order:2;flex-basis:100%;padding-bottom:2px}.cols{grid-template-columns:1fr;padding:4px 14px 12px}.cards,#pieces{padding:4px 14px 10px;scrollbar-width:none}.row{padding:0 14px 12px}.row button{flex:1;padding:0 8px;font-size:13px}#pieces button{width:98px}#pieces img{width:84px;height:62px}.card svg{height:92px}.card{width:112px}#save-where{padding:0 14px 8px}
+#panel header{padding-left:14px;flex-wrap:wrap;row-gap:0}#p-things header .x{order:1}#groups{order:2;flex-basis:100%;padding-bottom:2px}.cols{grid-template-columns:1fr;padding:4px 14px 12px}.cards,#pieces{padding:4px 14px 10px;scrollbar-width:none}.row{padding:0 14px 12px}.row button{flex:1;padding:0 8px;font-size:13px}#pieces button{width:98px}#pieces img{width:84px;height:62px}.card svg{height:92px}.card{width:112px}.group.new .card>button:first-child::after{right:5px;bottom:11px;width:22px;height:22px}#save-where{padding:0 14px 8px}
 #plans{padding:0 14px 10px;gap:16px}#kinds{padding:2px 14px 10px}#kinds button{flex:1 0 78px;font-size:12px}#kinds svg{height:62px}#steps{padding:4px 14px 10px;scrollbar-width:none}#steps button{width:84px}#save-row .card{width:78px}#save-row .card svg{height:64px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

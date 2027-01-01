@@ -255,7 +255,7 @@ export function plan(D, kit = []) {
     const out = [], th = M.things.filter((t) => !flat(t) && !t.out), Q = new Map(th.map((t) => [t.id, corners(t)])), solid = M.high.filter((x) => x.p.length === 4);
     const boxed = (o, q) => [o, q, bounds(q)], W_ = M.walls.map((w) => boxed(w, quad(w))), D_ = M.doors.filter(isDoor).map((d) => boxed(d, doorQuad(M, d, CLEAR)));  // once for all: this runs at every move of the hand
     for (const t of th) {
-      const q = Q.get(t.id), say = (text, w) => out.push({ id: t.id, text: `${name(t)}：${text}`, key: `${t.id}|${w}` });
+      const q = Q.get(t.id), say = (text, w) => out.push({ id: t.id, text, key: `${t.id}|${w}` });
       if (t.mount) { if (!wallBehind(M, t)) say('取り付ける壁がありません', 'hang'); continue; }
       const b = bounds(q), meets = ([, r, c], by) => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1] && overlap(q, r) > by;
       for (const x of W_) if (meets(x, 25)) { const [w] = x; say('壁に当たっています', `w${w.id}`); break; }
@@ -263,7 +263,7 @@ export function plan(D, kit = []) {
       for (const x of D_) if (!(x[0].own && t.cat === 'shower-unit') && meets(x, 80)) { const [d] = x; say('ドアの前60cmがふさがります', `d${d.id}`); break; }
       for (const u of th) if (u.id > t.id && !u.mount && Math.min(t.z[1] + t.up, u.z[1] + u.up) - Math.max(t.z[0] + t.up, u.z[0] + u.up) > 20 && !(seat(t) && table(u)) && !(seat(u) && table(t)) && overlap(q, Q.get(u.id)) > 40) say(`${name(u)}と重なっています`, `t${u.id}`);
     }
-    for (const w of M.walls) if (w.changed && !w.lock && !inside(...middle(w))) out.push({ id: w.id, wall: true, text: `${wallName(w)}：建物の外にあります`, key: `${w.id}|out` });
+    for (const w of M.walls) if (w.changed && !w.lock && !inside(...middle(w))) out.push({ id: w.id, text: '建物の外にあります', key: `${w.id}|out` });
     return out;
   }
 
@@ -307,7 +307,7 @@ export function plan(D, kit = []) {
     for (const c of l) dist[c] = Math.min(v(c - 1), v(c - GW)) + 1;
     for (let k = l.length - 1; k >= 0; k--) { const c = l[k]; dist[c] = Math.min(dist[c], v(c + 1) + 1, v(c + GW) + 1); }
     let best = [-99, 0, 0];
-    for (const c of l) { const x = X(c), y = Y(c), s = Math.min(dist[c], 14) - (taken.some((b) => x > b[0] && x < b[2] && y > b[1] && y < b[3]) ? 9 : 0); if (s > best[0]) best = [s, x, y]; }
+    for (const c of l) { if (Math.min(dist[c], 14) <= best[0]) continue; const x = X(c), y = Y(c), s = Math.min(dist[c], 14) - (taken.some((b) => x > b[0] && x < b[2] && y > b[1] && y < b[3]) ? 9 : 0); if (s > best[0]) best = [s, x, y]; }
     return [best[1], best[2]];
   }
 
@@ -370,5 +370,5 @@ export function plan(D, kit = []) {
     if (Math.abs(by) < .5) return;
     for (const d of M.doors) if (d.wall === w.id) setDoor(S, d.id, { wall: w.id, s: [d.s[0] + by, d.s[1] + by] });
   }
-  return { W0, D0, T0, BOX, EMPTY, model, rooms, clashes, step, name, wallName, len, zoneAt, inside, wallBehind, joined, held, stretch, snapThing, moveWall, pullEnd, turnWall, startWall, drawWall, slideDoor, openingAt, roomBeside, clearWays, wallWays, setWall, setThing, setSize, setDoor, fit, keepDoors, STEPS };
+  return { W0, D0, T0, BOX, EMPTY, model, rooms, clashes, step, wallName, len, inside, wallBehind, held, stretch, snapThing, moveWall, pullEnd, turnWall, startWall, drawWall, slideDoor, openingAt, roomBeside, clearWays, wallWays, setWall, setThing, setSize, setDoor, fit, keepDoors, STEPS };
 }

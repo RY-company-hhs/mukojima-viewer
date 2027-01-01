@@ -5,10 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>レイアウトを試す</title>
-<link rel="stylesheet" href="./edit.css?v=9d404dcad2">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","edit-plan":"./edit-plan.js?v=c7e673f6dc","edit-kit":"./edit-kit.js?v=4184845f3f","edit-save":"./edit-save.js?v=58aa63959e","motion":"./motion.js?v=4e47b0bd66"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- as in index.html: the page does not wait for the font -->
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="./edit.css?v=1cb0b7e1aa">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","edit-plan":"./edit-plan.js?v=cf53bd46ae","edit-kit":"./edit-kit.js?v=4184845f3f","edit-save":"./edit-save.js?v=58aa63959e","motion":"./motion.js?v=4e47b0bd66"}}</script>
 <!-- what edit.js imports, asked for at once, not one after the other as each is found to be needed -->
-<link rel="modulepreload" href="./edit-plan.js?v=c7e673f6dc">
+<link rel="modulepreload" href="./edit-plan.js?v=cf53bd46ae">
 <link rel="modulepreload" href="./edit-kit.js?v=4184845f3f">
 <link rel="modulepreload" href="./edit-save.js?v=58aa63959e">
 <link rel="modulepreload" href="./motion.js?v=4e47b0bd66">
@@ -74,6 +78,6 @@
     <button type="button" class="k main" id="save" data-i="save" disabled>保存</button>
   </nav>
 </div>
-<script type="module" src="./edit.js?v=32fb9e28f5"></script>
+<script type="module" src="./edit.js?v=e5922d0d99"></script>
 </body>
 </html>

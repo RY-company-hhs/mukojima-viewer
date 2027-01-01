@@ -108,7 +108,7 @@ function put(was, r) {  // a movement's result into S, told from the model it be
 }
 
 // ==== the picture
-const renderer = new T.WebGLRenderer({ canvas: $('view'), antialias: true, preserveDrawingBuffer: false });
+const renderer = new T.WebGLRenderer({ canvas: $('view'), antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.debug.checkShaderErrors = Q.has('debug');  // asking the driver for each makes the page wait for it
 renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = .92;
@@ -255,7 +255,7 @@ const pieces = new Map(), statics = new T.Group(), doorObjs = new Map();
   const up = -D.elev / 1000;
   for (const t of D.things) { const put_ = (names) => { const g = gather(names); g.position.set(-(t.r[0] + t.r[2]) / 2000, up, -(t.r[1] + t.r[3]) / 2000); return g; }; pieces.set(t.id, { g: put_(t.objs), back: t.back && put_(t.back) }); }
   for (const d of P.D0.values()) if (d.objs.length) { const w = W0.get(d.wall), c = at(w, (d.s[0] + d.s[1]) / 2), g = gather(d.objs), k = new T.Group(), h = new T.Group(); g.position.set(-c[0] / 1000, up, -c[1] / 1000); k.add(g); h.add(k); doorObjs.set(d.id, { h, k, a: angle(w), l: d.s[1] - d.s[0] }); }
-  const g = gather(D.static); g.position.y = up; statics.add(g);
+  const g = gather(D.static); g.position.y = up; statics.add(g); found.clear();  // what was merged is not kept a second time
   const mine = pictures(glbs), load = () => { for (const m of seen.values()) for (const t of [m.map, m.emissiveMap]) if (t) renderer.initTexture(t); shut(mine); };  // the graphics card has them then: 70 to 100 MB
   load();
   // its memory was taken away (a phone's page in the background) and is given back: what was there only is fetched again. The page is not loaded anew: what was changed and not saved lives in it
@@ -370,7 +370,7 @@ function build() {
   renderer.shadowMap.needsUpdate = true;
 }
 const judge = () => P.clashes(M).filter((c) => !BASE?.has(c.key));
-const shutIn = (r) => !r.reached && r.area > .9, lost = () => ROOMS.filter(shutIn).map((r) => `${r.name}（${r.area.toFixed(1)}㎡）：出入口がありません`);
+const shutIn = (r) => !r.reached && r.area > .9;
 function refresh(quick = false) { build(); MESS = judge(); if (!quick) { ROOMS = P.rooms(M); panel(); } tools(); need(); }
 
 // ---- pictures on demand
@@ -444,7 +444,7 @@ function look(m) {
   slideInk($('bar'), $('bar').querySelector('[data-m].on'));
   $('low').disabled = top();
   controls.enableRotate = !top(); controls.maxDistance = top() ? 260 : 60;
-  controls.mouseButtons = { LEFT: top() ? T.MOUSE.PAN : T.MOUSE.ROTATE, MIDDLE: T.MOUSE.DOLLY, RIGHT: top() ? T.MOUSE.PAN : T.MOUSE.PAN };
+  controls.mouseButtons = { LEFT: top() ? T.MOUSE.PAN : T.MOUSE.ROTATE, MIDDLE: T.MOUSE.DOLLY, RIGHT: T.MOUSE.PAN };
   controls.touches = { ONE: top() ? T.TOUCH.PAN : T.TOUCH.ROTATE, TWO: T.TOUCH.DOLLY_PAN };
   fit(whole(), FROM());
 }
@@ -453,8 +453,9 @@ function showTray() {  // seen where one stands, or one steps back until it is
   if (p.every(([x, y]) => x > f.l - 10 && x < innerWidth - f.r + 10 && y > f.t - 10 && y < innerHeight - f.b + 10)) return need();
   fit(whole(), top() ? FROM() : camera.position.clone().sub(controls.target).normalize());
 }
-function size() { way = null; renderer.setSize(innerWidth, innerHeight, false); look(mode); slideInk($('bar'), $('bar').querySelector('[data-m].on'), true); }
+function size() { way = null; renderer.setSize(innerWidth, innerHeight, false); look(mode); }
 addEventListener('resize', size);
+new ResizeObserver(() => slideInk($('bar'), $('bar').querySelector('[data-m].on'), true)).observe($('bar'));  // the window turned, or the words in their own font at last
 
 // ---- over the picture: names, outlines, handles, clear widths
 const labels = $('labels'), over = $('over'), pool = [];
@@ -593,7 +594,7 @@ cv.addEventListener('pointerdown', (e) => {
   if (!mine) choose(h);
   begin(h, e);
 }, true);
-function begin(h, e, extra = {}) { const z = h.z ?? 0; drag = { type: h.type, id: h.id, was: clone(picked()), M, z, p: onPlane(e, z), before: clone(S), go: false, x: e.clientX, y: e.clientY, ...extra }; }
+function begin(h, e) { const z = h.z ?? 0; drag = { type: h.type, id: h.id, was: clone(picked()), M, z, p: onPlane(e, z), before: clone(S), go: false, x: e.clientX, y: e.clientY }; }
 cv.addEventListener('pointermove', (e) => {
   if (lead && e.isPrimary) lead = e;
   if (place) { if (place.down || (e.pointerType !== 'touch' && !e.buttons)) bringTo(e); return; }
@@ -753,7 +754,7 @@ function tools() {  // what can be done with what is chosen
   tell();
 }
 function tell() {  // under its name: what is wrong with it, or has to be looked into, else its size
-  const e = $('tools').querySelector('.who small'), s = picked(), bad = MESS.find((m) => m.id === s.id)?.text.split('：').at(-1);
+  const e = $('tools').querySelector('.who small'), s = picked(), bad = MESS.find((m) => m.id === s.id)?.text;
   e.textContent = bad || (s.kind === 'wet' && (s.isNew || s.changed) ? '給排水の位置は要確認' : e.dataset.t); e.className = bad ? 'red' : '';
 }
 function panel() {
@@ -841,7 +842,7 @@ function fillPieces() {
     b.addEventListener('pointermove', (e) => {  // pulled out of the list: it comes along under the pointer
       if (!from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 10) return;
       from = null; b.releasePointerCapture?.(e.pointerId); const before = clone(S), p = onPlane(e), id = bring(ts, { x: p[0], y: p[1], r: 0 }); sel = { type: 'thing', id }; build();
-      controls.enabled = false; cv.setPointerCapture(e.pointerId); begin({ type: 'thing', id, z: 0 }, e, { fresh: true }); drag.before = clone(S); drag.start = before; drag.go = true; b.dataset.pulled = 1;
+      controls.enabled = false; cv.setPointerCapture(e.pointerId); begin({ type: 'thing', id, z: 0 }, e); drag.before = clone(S); drag.start = before; drag.go = true; b.dataset.pulled = 1;
     });
     b.addEventListener('click', () => { if (b.dataset.pulled) { delete b.dataset.pulled; return; } if (performance.now() - tapped > 700) add(); });
   }
@@ -940,5 +941,5 @@ refresh(); size();
 { const b = $('boot'); b.removeAttribute('id'); b.className = 'boot'; if (still()) b.remove(); else b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-out', fill: 'forwards' }).onfinish = () => b.remove(); appear($('dock'), 450); }
 if (!cur && !other && !start && !dirty()) { open('plans'); if (arrived) hint(arrived, 6000); } else hint(arrived || '設備や壁をつかんで動かせます', arrived ? 6000 : 4500);
 if (store.shared) renew();
-const report = () => [...lost(), ...MESS.map((m) => m.text)];
-window.editor = { scene, camera, controls, T, renderer, need, P, get S() { return S; }, get M() { return M; }, get rooms() { return ROOMS; }, get sel() { return sel; }, get drag() { return drag; }, get cur() { return cur; }, get place() { return place; }, get heights() { return [...tall, all]; }, report, link, info: () => ({ ...renderer.info.render, geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures, programs: renderer.info.programs.length }), at2, look, choose, TRAY };
+const report = () => [...ROOMS.filter(shutIn).map((r) => r.name), ...MESS.map((m) => `${m.id} ${m.text}`)];
+window.editor = { scene, camera, controls, T, renderer, need, P, get S() { return S; }, get M() { return M; }, get sel() { return sel; }, get drag() { return drag; }, get cur() { return cur; }, get place() { return place; }, get heights() { return [...tall, all]; }, report, link, at2, look, choose, TRAY };

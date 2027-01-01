@@ -201,7 +201,6 @@ gtao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.2, thickness: 1.5, sc
 // the materials are two-sided (Blender renders both sides): a face turned inward missing from the occlusion's depth
 // and normals would let it see through to what is behind, as dark streaks
 gtao.normalMaterial.side = THREE.DoubleSide;
-gtao.normalMaterial.clippingPlanes = [];  // set to the models' planes below: what is cut away occludes nothing
 // it only works the occlusion out; the output pass lays it over the picture. Laid on by itself it would take a second
 // multisampled buffer and two more passes over the whole screen
 gtao.output = GTAOPass.OUTPUT.Off;
@@ -248,7 +247,7 @@ function setWhiteBalance(t) {
 const clipTop = new THREE.Plane(new V3(0, -1, 0), 1e5);
 const clipBottom = new THREE.Plane(new V3(0, 1, 0), 1e5);
 const CLIP = [clipTop, clipBottom];
-gtao.normalMaterial.clippingPlanes = CLIP;
+gtao.normalMaterial.clippingPlanes = CLIP;  // what is cut away occludes nothing
 // What lies under a floor and belongs to its view (the stair coming up to the top floor: export_part.py "below") is
 // seen through the opening in that floor only, never hanging under the slab: below the floor, a point counts when the
 // line from the camera to it passes the opening (floors[].well, in plan). One copy per material
@@ -1692,6 +1691,7 @@ function leaveBehind() {
 }
 function lookRound() {  // the places one can walk on to
   clearRings();
+  if (touch) composer.readBuffer.dispose();  // 75 MB nothing is drawn through in here; made again when it is next drawn to
   const f = pano.ready && !way.to && walkable();
   if (!f) return;
   const others = viewsFor(f.name).filter((v) => pano.view.next?.includes(v.name));  // build.py
@@ -2439,6 +2439,7 @@ function toExterior() {
     limits(EXTERIOR);
     goTo(ext, kind, EXTERIOR);
     setOverlay(null);
+    stackLight.shadow.map?.dispose();  // as in standUp()
   };
   if (state.mode !== STACK || reduceMotion) { done('out'); return; }
   // from the stack, the way in run backwards: the floors close back into the building's height and fade while the
@@ -2674,8 +2675,9 @@ function setHover(name) {
   clearTimeout(prefetch);
   if (name && state.mode === STACK) {
     prefetch = setTimeout(() => {  // the floor opens with its drawing over it: both on their way
-      if (!ONE_FLOOR) needModel(name);  // a phone keeps only the floor picked
-      if (floors.get(name).drawing) drawingTex(floors.get(name), BIG);
+      const to = layoutFor(name);
+      if (!ONE_FLOOR) needModel(to);  // a phone keeps only the floor picked
+      if (floors.get(to).drawing) drawingTex(floors.get(to), BIG);
     }, 250);
   }
 }
@@ -3522,6 +3524,7 @@ Promise.all(models.filter((m) => m.modes.includes(LANDMARK)).map((m) =>
   await stackPlans();
   await renderer.compileAsync(stackScene, camera);
   if (data.floors.some((f) => f.cutaway)) roomTex ??= roomLight();
+  pmrem.dispose();  // what it works with, 6 MB; made again if it is asked once more
 });
 
 // names that would overlap: the later one fades out, a place name also where it would lie on the building, under the

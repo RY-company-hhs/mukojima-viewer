@@ -10,7 +10,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { kitGeometry } from 'edit-kit';
 import * as store from 'edit-save';
-import { DOWN, still, isUp, come, goes, appear, slideInk, leave, plainClick, easeWheel, wheelPart } from 'motion';
+import { DOWN, still, isUp, come, goes, appear, slideInk, leave, plainClick, easeWheel, wheelPart, onDemand } from 'motion';
 import { clone, clamp, deg, RAD, CLEAR, T_NEW, DOORS, span, along, at, angle, middle, quad, inPoly, bounds, four, corners, overlap, flat, isDoor } from 'edit-plan';
 
 const $ = (id) => document.getElementById(id);
@@ -24,6 +24,19 @@ const CATCH = 14;  // px: so near the hand things catch
 
 // what is open: one of the building's own layouts (cur: null) or a saved one, which began as one of those (FLOOR)
 const [KIT, BASES, before] = await Promise.all([store.kit(), store.bases(STOREY), store.last(STOREY)]), named = (p) => p.id === Q.get('plan');
+// The models are on their way before anything else is waited for, and what unpacks them: the list of saved layouts can take seconds
+const coming = new Map(), loader = new GLTFLoader();
+function modelsOf(floor) {
+  loader.dracoLoader ||= new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/').preload();
+  if (!coming.has(floor)) coming.set(floor, store.floorOf(floor).then(({ D }) => {
+    const got = D.files.map(() => 0), all = D.files.map(() => 0);
+    const bar = () => { if (!$('boot-bar')) return; const t = all.reduce((a, b) => a + b, 0), g = got.reduce((a, b) => a + b, 0); $('boot-bar').style.transform = `scaleX(${Math.min(1, g / t)})`; $('boot-text').textContent = `モデルを読み込んでいます　${(g / 1e6).toFixed(1)} MB`; };
+    return Promise.all(D.files.map((f, i) => store.file(floor, `_${f}.glb`).then((u) => loader.loadAsync(u, (e) => { got[i] = e.loaded; all[i] = e.total || e.loaded; bar(); }))));
+  }));
+  return coming.get(floor);
+}
+const soon = before.find(named)?.floor || Q.get('floor'); if (BASES.some((b) => b.floor === soon)) modelsOf(soon).catch(() => {});  // told where they are needed
+let ready = false;  // the page is no longer covered
 let trouble = '';  // the saved ones could not be read: said where they are listed
 let plans = Q.get('plan') && !before.some(named) ? await store.list(STOREY).catch((e) => { trouble = e.message; return before; }) : before, cur = plans.find(named) || null;  // the list is waited for only when the layout asked for is not known yet
 const asked = cur?.floor || Q.get('floor') || BASES[0]?.floor, FLOOR = BASES.find((b) => b.floor === asked)?.floor;
@@ -31,7 +44,8 @@ if (!FLOOR) {  // never another layout in its place
   $('boot-text').textContent = 'このプランは、ここでは編集できません'; $('boot-bar').parentElement.remove(); $('boot').append(html('a', { href: './index.html', textContent: 'ビューアーに戻る', className: 'line' }));
   throw new Error(`not a floor to be changed: ${asked}`);
 }
-const { D, P } = await store.floorOf(FLOOR), { W0, T0, BOX, len } = P, H = D.h, LOW = D.low || 400;  // mm: a wall that would hide the rooms is shown LOW
+modelsOf(FLOOR).catch(() => {});
+const { D, P } = await store.floorOf(FLOOR), { W0, T0, BOX, len } = P, H = D.h, LOW = D.low;  // mm: a wall that would hide the rooms is shown LOW
 
 // ---- what was changed. It is kept in this browser as one goes; 保存 makes a layout of it (edit-save.js)
 let place = null, spot = null, peek = false;  // a door or window in the hand, not in a wall yet: {kind, before, M, at}; where on a wall one pressed last; the floor as it was is shown
@@ -52,7 +66,7 @@ const baseName = (f) => BASES.find((b) => b.floor === f)?.layout || '', own = ()
 const BARE = () => ({ ...P.EMPTY(), walls: Object.fromEntries([...W0.values()].filter((w) => !w.lock).map((w) => [w.id, 0])), things: Object.fromEntries(D.things.map((t) => [t.id, 0])), flat: [...P.STEPS] });  // nothing but what must stay
 const bareNow = () => [...W0.values()].every((w) => w.lock || S.walls[w.id] === 0) && D.things.every((t) => S.things[t.id] === 0);
 const from = () => (own() && cur.name) || `${bareNow() ? 'ゼロ' : cur && !own() ? cur.label : baseName(FLOOR)}から`;
-const url = (p, f = FLOOR) => (p ? store.link(STOREY, p) : `edit.html?floor=${encodeURIComponent(f)}`);
+const url = (p, f = FLOOR) => (p ? store.link(p) : `edit.html?floor=${encodeURIComponent(f)}`);
 const pack = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unpack = (t) => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/')))));
 const bare = (o) => JSON.stringify({ ...o, n: 0, note: '' }), saved = () => (cur ? P.fit(cur.changes) : P.EMPTY()), laid = () => (place ? place.before : S), dirty = () => bare(laid()) !== bare(saved());  // laid: without what is only in the hand
@@ -95,13 +109,15 @@ function put(was, r) {  // a movement's result into S, told from the model it be
 // ==== the picture
 const renderer = new T.WebGLRenderer({ canvas: $('view'), antialias: true, preserveDrawingBuffer: false });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.debug.checkShaderErrors = Q.has('debug');  // asking the driver for each makes the page wait for it
 renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = .92;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
 const scene = new T.Scene(); scene.background = new T.Color('#f2f2ee');
-scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .86;
+const light = () => { const g = new T.PMREMGenerator(renderer); scene.environment = g.fromScene(new RoomEnvironment(), .04).texture; g.dispose(); }; light(); scene.environmentIntensity = .86;
 const camera = new T.PerspectiveCamera(35, 1, .5, 400), controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = .16; controls.maxPolarAngle = 1.35; controls.minDistance = 3; controls.zoomToCursor = true;
 easeWheel(renderer.domElement, () => controls.enabled, (px, e) => wheelPart(renderer.domElement, px, e));
+const need = onDemand(controls, frame);
 const MID = new T.Vector3((BOX[0] + BOX[2]) / 2000, 0, (BOX[1] + BOX[3]) / 2000), WIDE = Math.hypot(BOX[2] - BOX[0], BOX[3] - BOX[1]) / 2000 + 3.2;  // m: the building's middle; as far as the sun has to light, the place beside it (TRAY) too
 const sun = new T.DirectionalLight('#fff1de', 2.25); sun.position.copy(MID).add(new T.Vector3(-5.2, 11, -4.6).setLength(8 + WIDE)); sun.target.position.copy(MID); sun.castShadow = true;
 sun.shadow.mapSize.setScalar(touch ? 2048 : 4096); Object.assign(sun.shadow.camera, { left: -WIDE, right: WIDE, top: WIDE, bottom: -WIDE, near: 1, far: 16 + 2 * WIDE }); sun.shadow.normalBias = .02; sun.shadow.radius = 4;
@@ -120,10 +136,11 @@ function mats(color, px = 256) {  // borderless half mats, laid with the weave t
   for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { g.save(); g.translate((x + .5) * px, (y + .5) * px); if ((x + y) % 2) g.rotate(Math.PI / 2); for (let i = 0; i < px; i += 2) { g.fillStyle = f(.93 + .1 * ((i * 7919) % 13) / 13 + ((x + y) % 2 ? .03 : 0)); g.fillRect(-px / 2, i - px / 2, px, 2); } g.restore(); g.strokeStyle = f(.72); g.lineWidth = 2; g.strokeRect(x * px, y * px, px, px); }
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.setScalar(1 / 1.76); t.anisotropy = 8; return t;
 }
-// where two surfaces lie in one plane they would flicker as the view turns: a piece is before a wall, a wall before a step
-const MID_ = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }, BACK = { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 6 };
-const MAT = { plaster: std('#f0ece4', .85, MID_), cap: new T.MeshBasicMaterial({ color: '#2b2e31', toneMapped: false }), added: std('#dfe8f5', .85, MID_),
-  sel: std('#6f9bdb', .85, { transparent: true, opacity: .62, ...MID_ }), selCap: new T.MeshBasicMaterial({ color: '#2f6fc4', toneMapped: false }),
+// where two surfaces lie in one plane they would flicker as the view turns: a piece is before a wall, a wall before a step, the
+// dark top of a wall before all (the glass blocks by a stair end at its height too)
+const FRONT = { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -16 }, MID_ = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }, BACK = { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 6 };
+const MAT = { plaster: std('#f0ece4', .85, MID_), cap: new T.MeshBasicMaterial({ color: '#2b2e31', toneMapped: false, ...FRONT }), added: std('#dfe8f5', .85, MID_),
+  sel: std('#6f9bdb', .85, { transparent: true, opacity: .62, ...MID_ }), selCap: new T.MeshBasicMaterial({ color: '#2f6fc4', toneMapped: false, ...FRONT }),
   can: std('#cfe0f8', .85, MID_), glass: std('#a9cbea', .15, { transparent: true, opacity: .42, depthWrite: false }),
   oak: std('#c39d70', .6), kerb: std('#c39d70', .6, BACK), slab: std('#cfcac0'), stepSide: std('#cfcac0', .85, BACK), tray: std('#b9c2d6', .95), kit: std('#ececea', .8) };
 // ---- the outer walls that hide the rooms sink and rise again (the viewer's own way: lowerNear in app.js). A wall is built once, whole;
@@ -199,11 +216,10 @@ const mesh = (geo, mats) => { const m = new T.Mesh(geo, mats); m.castShadow = m.
 // ---- the pieces: each a group of its own, turned about its middle
 const pieces = new Map(), statics = new T.Group(), doorObjs = new Map();
 {
-  const draco = new DRACOLoader(); draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
-  const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
-  const files = D.files || ['things', 'fixtures', 'fixed'], got = files.map(() => 0), all = files.map(() => 0);
-  const bar = () => { const t = all.reduce((a, b) => a + b, 0) || 7.3e6, g = got.reduce((a, b) => a + b, 0); $('boot-bar').style.transform = `scaleX(${Math.min(1, g / t)})`; $('boot-text').textContent = `モデルを読み込んでいます　${(g / 1e6).toFixed(1)} MB`; };
-  const glbs = await Promise.all(files.map((f, i) => store.file(FLOOR, `_${f}.glb`).then((u) => loader.loadAsync(u, (e) => { got[i] = e.loaded; all[i] = e.total || e.loaded; bar(); }))));
+  const glbs = await modelsOf(FLOOR);
+  const pictures = (list) => [...new Set(list.flatMap((g) => { const all = []; g.scene.traverse((o) => { if (o.isMesh) all.push(...Object.values(o.material).filter((t) => t?.isTexture)); }); return all; }))], shut = (list) => { for (const t of list) t.source.data.close?.(); };
+  const unpacked = () => Promise.allSettled([...coming].map(([f, g]) => (f === FLOOR ? g : g.then((l) => shut(pictures(l)))))).then(() => { coming.clear(); loader.dracoLoader?.dispose(); loader.dracoLoader = null; });  // what was asked for too soon, and the workers, which hold a lot of memory
+  unpacked();
   const found = new Map();
   for (const g of glbs) { g.scene.updateMatrixWorld(true); for (const o of g.scene.children) found.set(o.userData.name ?? o.name, o); }
   const seen = new Map();
@@ -211,7 +227,7 @@ const pieces = new Map(), statics = new T.Group(), doorObjs = new Map();
     if (!seen.has(m)) {
       const clear = m.transmission > .3 || m.transparent;
       const n = new T.MeshStandardMaterial({ name: m.name, color: m.color, map: m.map, roughness: m.roughness, metalness: m.metalness, emissive: m.emissive, emissiveIntensity: Math.min(m.emissiveIntensity ?? 1, 1.5), emissiveMap: m.emissiveMap, vertexColors: m.vertexColors, side: T.DoubleSide,
-        ...(clear ? { transparent: true, opacity: m.transmission > .3 ? .28 : m.opacity, depthWrite: false } : m.alphaTest ? { alphaTest: m.alphaTest } : {}) });
+        ...(clear ? { transparent: true, forceSinglePass: true, opacity: m.transmission > .3 ? .28 : m.opacity, depthWrite: false } : m.alphaTest ? { alphaTest: m.alphaTest } : {}) });
       seen.set(m, n);
     }
     return seen.get(m);
@@ -226,9 +242,9 @@ const pieces = new Map(), statics = new T.Group(), doorObjs = new Map();
         if (!c.isMesh) return;
         const m = plain(c.material);
         if (m.map || m.transparent || m.alphaTest || m.emissive.getHex() || m.vertexColors) { const k = new T.Mesh(c.geometry, m); k.applyMatrix4(c.matrixWorld); k.castShadow = !m.transparent; k.receiveShadow = true; g.add(k); return; }
-        const src = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry, p = src.attributes.position, q = src.attributes.normal, b = new T.BufferGeometry(), P = new Float32Array(p.count * 3), N = new Float32Array(p.count * 3), C = new Float32Array(p.count * 3);
-        for (let i = 0; i < p.count; i++) { P.set([p.getX(i), p.getY(i), p.getZ(i)], i * 3); N.set([q.getX(i), q.getY(i), q.getZ(i)], i * 3); C.set([m.color.r, m.color.g, m.color.b], i * 3); }
-        b.setAttribute('position', new T.BufferAttribute(P, 3)); b.setAttribute('normal', new T.BufferAttribute(N, 3)); b.setAttribute('color', new T.BufferAttribute(C, 3)); b.applyMatrix4(c.matrixWorld);
+        const { index, attributes: { position, normal } } = c.geometry, C = new Float32Array(position.count * 3), b = new T.BufferGeometry().setIndex(index);
+        for (let i = 0; i < C.length; i += 3) { C[i] = m.color.r; C[i + 1] = m.color.g; C[i + 2] = m.color.b; }
+        b.setAttribute('position', position.clone()); b.setAttribute('normal', normal.clone()); b.setAttribute('color', new T.BufferAttribute(C, 3)); b.applyMatrix4(c.matrixWorld);
         lots[m.metalness > .5 ? 'metal' : m.roughness < .35 ? 'shiny' : 'soft'].push(b);
       });
     }
@@ -239,6 +255,14 @@ const pieces = new Map(), statics = new T.Group(), doorObjs = new Map();
   for (const t of D.things) { const put_ = (names) => { const g = gather(names); g.position.set(-(t.r[0] + t.r[2]) / 2000, up, -(t.r[1] + t.r[3]) / 2000); return g; }; pieces.set(t.id, { g: put_(t.objs), back: t.back && put_(t.back) }); }
   for (const d of P.D0.values()) if (d.objs.length) { const w = W0.get(d.wall), c = at(w, (d.s[0] + d.s[1]) / 2), g = gather(d.objs), k = new T.Group(), h = new T.Group(); g.position.set(-c[0] / 1000, up, -c[1] / 1000); k.add(g); h.add(k); doorObjs.set(d.id, { h, k, a: angle(w), l: d.s[1] - d.s[0] }); }
   const g = gather(D.static); g.position.y = up; statics.add(g);
+  const mine = pictures(glbs), load = () => { for (const m of seen.values()) for (const t of [m.map, m.emissiveMap]) if (t) renderer.initTexture(t); shut(mine); };  // the graphics card has them then: 70 to 100 MB
+  load();
+  // its memory was taken away (a phone's page in the background) and is given back: what was there only is fetched again. The page is not loaded anew: what was changed and not saved lives in it
+  renderer.domElement.addEventListener('webglcontextrestored', async () => {
+    ready = false; roll++; light();
+    try { pictures(await modelsOf(FLOOR)).forEach((t, i) => { mine[i].source.data = t.source.data; mine[i].needsUpdate = true; }); load(); await unpacked(); } catch { hint('画像を読み込めませんでした。保存してから、ページを再読み込みしてください', 9000); }
+    ready = true; renderer.shadowMap.needsUpdate = true; need();
+  });
 }
 scene.add(statics);
 const world = new T.Group(), nodes = new Map();
@@ -284,11 +308,12 @@ function slot(src, not, size) {  // the first free place in it, lengthwise when 
 
 // ---- the scene follows the model: only what differs from the last time is made anew
 let M = null, MESS = [], ROOMS = [], BASE = null;
+const drop = (o) => o.traverse((m) => { if (m.isMesh) m.geometry.dispose(); });
 const drawn = new Map(), hides = [];  // key -> {sign, obj}; the walls, with what goes when one is low
 function sync(key, sign, make) {
   const old = drawn.get(key);
   if (old && old.sign === sign) { old.live = true; return old.obj; }
-  if (old) { world.remove(old.obj); old.obj.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); }
+  if (old) { world.remove(old.obj); drop(old.obj); }
   const obj = make(); obj.name = key; world.add(obj); drawn.set(key, { sign, obj, live: true }); return obj;
 }
 const sg = (o) => JSON.stringify(o);
@@ -321,7 +346,7 @@ function build() {
     flush(); return g; });
   for (const d of M.doors) if (d.isNew) { const w = M.wall.get(d.wall), g = inWall(w, sync(`d${d.id}`, sg([d.s, d.z, d.kind, d.flip, w.t]), () => newDoor(d, w))); of.get(w.id).extra.push(g); }
   if (trayOn()) { const r = TRAY(); sync('tray', sg(r), () => { const m = slab(four(r), -40, -6, MAT.tray); m.castShadow = false; return m; }); }
-  for (const [k, v] of drawn) if (!v.live) { world.remove(v.obj); drawn.delete(k); }
+  for (const [k, v] of drawn) if (!v.live) { world.remove(v.obj); drop(v.obj); drawn.delete(k); }
   const live = new Map(M.doors.map((d) => [d.id, d]));
   for (const [id, o] of doorObjs) {  // one of the drawn doors: carried from where it was drawn to where it is
     const d = live.get(id); o.h.visible = !!d;
@@ -333,12 +358,12 @@ function build() {
   for (const t of M.things) {
     there.add(t.id);
     let n = nodes.get(t.id); const sign = t.kit ? sg([t.src, t.w, t.d, t.z]) : '';
-    if (n && n.userData.sign !== sign) { scene.remove(n); if (t.kit) n.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); n = null; }
+    if (n && n.userData.sign !== sign) { scene.remove(n); if (n.userData.sign) drop(n); n = null; }
     if (!n) { n = new T.Group(); if (t.kit) n.add(piece(T0.get(t.src), [t.w, t.d, t.z[1] - t.z[0]])); else { const first = T0.has(t.id), p = pieces.get(t.src); n.add(first ? p.g : p.g.clone()); if (p.back) n.add(first ? p.back : p.back.clone()); } n.name = t.id; n.userData.sign = sign; nodes.set(t.id, n); scene.add(n); }
     n.visible = true; n.position.set(t.x / 1000, t.up / 1000, t.y / 1000); n.rotation.y = -t.r * RAD;
     if (t.mount || n.children[1]) { const w = t.out ? null : of.get(P.wallBehind(M, t, 140)), x = t.mount ? n : n.children[1]; x.visible = true; cutTo(x, w ? w.mask : null); w?.extra.push(x); }
   }
-  for (const [id, n] of nodes) if (!there.has(id)) n.visible = false;
+  for (const [id, n] of nodes) if (!there.has(id)) { if (n.userData.sign) { scene.remove(n); drop(n); nodes.delete(id); } else n.visible = false; }  // sign: a plain piece, its shape is its own
   for (const e of hides) for (const x of e.extra) if (x.userData.cut !== e.mask) cutTo(x, e.mask);
   heights();
   renderer.shadowMap.needsUpdate = true;
@@ -349,11 +374,10 @@ function refresh(quick = false) { build(); MESS = judge(); if (!quick) { ROOMS =
 
 // ---- pictures on demand
 const ASIDE = ['things', 'changes'];  // panels the picture makes room for
-let awaited = false, mode = '3d', down3 = false, opened = null;  // opened: which of the dock's panels
-function need() { if (!awaited) { awaited = true; requestAnimationFrame(frame); } }
+let mode = '3d', down3 = false, opened = null;  // opened: which of the dock's panels
 const v3 = new T.Vector3(), top = () => mode === 'top', wallTop = () => (top() ? H : all);
 function frame() {
-  awaited = false;
+  if (!ready) return;  // its shaders are being built, its pictures are on their way
   if (way ? onTheWay() : controls.update()) need();  // it still glides
   const far = camera.position.distanceTo(controls.target); camera.near = Math.max(.3, far - 22); camera.far = far + 40; camera.updateProjectionMatrix();
   if (settle()) { need(); renderer.shadowMap.needsUpdate = true; }
@@ -428,7 +452,6 @@ function showTray() {  // seen where one stands, or one steps back until it is
   if (p.every(([x, y]) => x > f.l - 10 && x < innerWidth - f.r + 10 && y > f.t - 10 && y < innerHeight - f.b + 10)) return need();
   fit(whole(), top() ? FROM() : camera.position.clone().sub(controls.target).normalize());
 }
-controls.addEventListener('change', need);
 function size() { way = null; renderer.setSize(innerWidth, innerHeight, false); look(mode); slideInk($('bar'), $('bar').querySelector('[data-m].on'), true); }
 addEventListener('resize', size);
 
@@ -617,7 +640,7 @@ function finish(e) {
   down = null;
 }
 cv.addEventListener('pointerup', finish);
-cv.addEventListener('pointercancel', () => { if (place) { place.down = false; offer(null); } draft = null; controls.enabled = true; if (drag) cancel(); down = null; });
+cv.addEventListener('pointercancel', () => { if (place) { place.down = false; offer(null); } if (draft) { draft = null; lines = []; need(); } controls.enabled = true; if (drag) cancel(); down = null; });
 cv.addEventListener('pointerleave', () => { if (place && !place.down) offer(null); if (dot3) { dot3 = null; need(); } });
 
 function pullSide(k, e) {  // one side of a door or window: the other stays
@@ -778,21 +801,23 @@ const GROUPS = KIT.groups, SORT = [/ベッド|布団|ナイト/, /ソファ|テ�
 const kinds = (() => { const seen = new Map(); for (const t of D.things) { const l = [t.r[2] - t.r[0], t.r[3] - t.r[1]].sort((a, b) => a - b), k = `${t.label.replace(/\d+$/, '')}|${Math.round(l[0] / 200)}|${Math.round(l[1] / 300)}`; if (!seen.has(k)) seen.set(k, []); seen.get(k).push(t); } return [...seen.values()]; })();
 const SOURCES = [['基本', KIT.items.map((k) => [T0.get(`kit:${k.id}`)])], ['この物件', kinds]], shots = new Map();
 let source = 0, group = 0;
-function shoot(ts) {  // each piece alone, from the front above
-  if (!ts.length) return;
+let roll = 0;  // the cards that were filled last: what was still to be taken for others is let be
+async function shoot(ts, done) {  // each piece alone, from the front above; one a picture of the page, or it stands still for them all
+  const mine = ++roll; if (!ts.length) return;
   const s = new T.Scene(), c = new T.PerspectiveCamera(24, 92 / 74, .1, 100), target = new T.WebGLRenderTarget(184, 148, { samples: 4, colorSpace: T.SRGBColorSpace }), px = new Uint8Array(184 * 148 * 4);
   s.environment = scene.environment; const light = new T.DirectionalLight('#fff', 2.2); s.add(light, light.target);
   const cvs = Object.assign(document.createElement('canvas'), { width: 184, height: 148 }), g = cvs.getContext('2d');
   for (const t of ts) {
+    await new Promise(requestAnimationFrame); if (mine !== roll) break;
     light.intensity = t.kit ? 1.5 : 2.2; s.environmentIntensity = t.kit ? .42 : 1;
     const o = t.kit ? piece(t) : pieces.get(t.id).g.clone(); if (!t.kit) cutTo(o, null);
     const b = new T.Box3().setFromObject(o), m = b.getCenter(new T.Vector3()), r = b.getSize(new T.Vector3()).length() / 2, f = ((t.front ?? 90) + 28) * RAD; s.add(o);
     c.position.copy(m).add(new T.Vector3(Math.cos(f), t.mount ? .25 : .62, Math.sin(f)).normalize().multiplyScalar(r / Math.sin(12 * RAD) * .92)); c.lookAt(m); light.position.copy(c.position).add(new T.Vector3(-3, 5, 0)); light.target.position.copy(m); light.target.updateMatrixWorld();
     renderer.setRenderTarget(target); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(s, c); renderer.readRenderTargetPixels(target, 0, 0, 184, 148, px); s.remove(o); if (t.kit) o.children[0].geometry.dispose();
     const im = g.createImageData(184, 148); for (let y = 0; y < 148; y++) im.data.set(px.subarray((147 - y) * 736, (148 - y) * 736), y * 736);
-    g.putImageData(im, 0, 0); shots.set(t.id, cvs.toDataURL());
+    g.putImageData(im, 0, 0); shots.set(t.id, cvs.toDataURL()); renderer.setRenderTarget(null); done(t);
   }
-  renderer.setRenderTarget(null); target.dispose(); need();
+  target.dispose();
 }
 const bring = (ts, p) => { const away = ts.find((x) => S.things[x.id] === 0); if (away) { P.setThing(S, away.id, p); return away.id; } const id = `t${++S.n}`, k = ts[0].kit; S.nt.push({ id, src: ts[0].id, ...(k ? { size: [k.w, k.d, k.h] } : {}), ...p }); return id; };
 let tapped = -1e4;  // when a finger last put a piece down. Kept for all cards: they are made anew by it, and the browser's own click then falls on the new one
@@ -800,10 +825,10 @@ function fillPieces() {
   const el = $('pieces'), has = (i) => SOURCES[source][1].filter(([t]) => groupOf(t) === i); if (!has(group).length) group = GROUPS.findIndex((_, i) => has(i).length);
   const keys = (to, names, now, set) => { const has_ = names.join('|'); if (to.dataset.has !== has_) { to.dataset.has = has_; to.replaceChildren(); names.forEach((t, i) => { if (t) { const b = html('button', { type: 'button', textContent: t }, to); b.dataset.n = i; b.onclick = () => { set(i); fillPieces(); el.scrollLeft = 0; appear(el, 200); }; } }); } for (const b of to.children) b.className = +b.dataset.n === now ? 'on' : ''; };
   keys($('sources'), SOURCES.map(([t]) => t), source, (i) => { source = i; }); keys($('groups'), GROUPS.map((t, i) => has(i).length && t), group, (i) => { group = i; });
-  shoot(has(group).map(([t]) => t).filter((t) => !shots.has(t.id))); el.replaceChildren();
+  const pics = new Map(); shoot(has(group).map(([t]) => t).filter((t) => !shots.has(t.id)), (t) => { const i = pics.get(t.id); i.src = shots.get(t.id); i.style.visibility = ''; appear(i, 160); }); el.replaceChildren();
   for (const ts of has(group)) {
     const t = ts[0], away = ts.filter((x) => S.things[x.id] === 0).length, b = html('button', { type: 'button', title: 'クリックで置き場へ、ドラッグで好きな場所へ' }, el), l = [t.r[2] - t.r[0], t.r[3] - t.r[1]];
-    html('img', { src: shots.get(t.id), alt: '', draggable: false }, b); html('span', { textContent: t.kit ? t.label : t.label.replace(/\d+$/, '') }, b); html('small', { textContent: away ? `外した${away}点を戻す` : `${Math.round(l[0] / 10)}×${Math.round(l[1] / 10)}cm` }, b);
+    const pic = html('img', { alt: '', draggable: false }, b); pics.set(t.id, pic); if (shots.has(t.id)) pic.src = shots.get(t.id); else pic.style.visibility = 'hidden'; html('span', { textContent: t.kit ? t.label : t.label.replace(/\d+$/, '') }, b); html('small', { textContent: away ? `外した${away}点を戻す` : `${Math.round(l[0] / 10)}×${Math.round(l[1] / 10)}cm` }, b);
     let from = null, tap = null;
     const add = () => { edit(() => { sel = { type: 'thing', id: bring(ts, slot(t.id)) }; }); fillPieces(); glide(showTray); hint('置き場に出しました。部屋へドラッグしてください', 3500); };
     b.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') tap = [e.clientX, e.clientY]; else if (!e.button) { from = [e.clientX, e.clientY]; b.setPointerCapture(e.pointerId); } });  // held, or one quick pull is out of the card before it is noticed
@@ -906,7 +931,7 @@ mode = wide() ? '3d' : 'top';
 refresh(); size();
 {  // what a wall looks like when it is chosen, or can take a door, and a window's glass: drawn once while the page is still covered, for the first time costs a pause
   const g = new T.Group(), at_ = boxes([[0, 0, 1, 1, 0, 1]]); for (const [a, b] of [[MAT.sel, MAT.selCap], [MAT.can, MAT.selCap], [MAT.added, MAT.cap]]) g.add(mesh(at_, [cutWall(a, 0), cutWall(b, 0)])); g.add(mesh(at_, [MAT.glass, MAT.oak]));
-  for (const m of g.children) m.frustumCulled = false; scene.add(g); renderer.render(scene, camera); scene.remove(g); at_.dispose(); need();
+  for (const m of g.children) m.frustumCulled = false; scene.add(g); await renderer.compileAsync(scene, camera); ready = true; renderer.render(scene, camera); scene.remove(g); at_.dispose(); need();  // all shaders at once, beside the page
 }
 { const b = $('boot'); b.removeAttribute('id'); b.className = 'boot'; if (still()) b.remove(); else b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-out', fill: 'forwards' }).onfinish = () => b.remove(); appear($('dock'), 450); }
 if (!cur && !other && !start && !dirty()) { open('plans'); if (arrived) hint(arrived, 6000); } else hint(arrived || '設備や壁をつかんで動かせます', arrived ? 6000 : 4500);

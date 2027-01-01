@@ -88,6 +88,16 @@ export function easeWheel(el, on, turn) {
 // the same handed on to three's OrbitControls, as if the wheel turned that little
 export const wheelPart = (el, px, e) => el.dispatchEvent(Object.assign(new WheelEvent('wheel', { deltaY: px, clientX: e.clientX, clientY: e.clientY, ctrlKey: e.ctrlKey, cancelable: true }), { part: true }));
 
+// A picture only when something in it changed (three.js manual, "Rendering on Demand"): ask() for one and frame(now) makes it with the
+// screen's next. The camera asks for itself: OrbitControls moves it within the hand's own events, where a loop that asks it only
+// once a picture finds nothing moved
+export function onDemand(controls, frame) {
+  let asked = false;
+  const ask = () => { if (!asked) { asked = true; requestAnimationFrame((now) => { asked = false; frame(now); }); } };
+  controls.addEventListener('change', ask);
+  return ask;
+}
+
 // from one page to the other: this one goes out into the paper the next one begins on
 export function leave(url) {
   if (still()) { location.href = url; return; }

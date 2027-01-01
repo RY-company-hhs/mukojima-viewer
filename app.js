@@ -13,7 +13,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { makeWalk } from 'walk';
-import { EASE, DOWN, FADED, still, isUp, come, goes, endMoves, appear, slideInk, leave, easeWheel, wheelPart } from 'motion';
+import { EASE, DOWN, FADED, still, isUp, come, goes, endMoves, appear, slideInk, leave, easeWheel, wheelPart, onDemand } from 'motion';
 
 // Every material is two-sided (Blender renders both sides) and models have faces turned away from where they are seen.
 // The lighting turns such a face round, the sun's shadow lookup does not: its offset along the normal (normalBias)
@@ -67,10 +67,10 @@ const mapTiles = data.geo && data.map ? Promise.allSettled(data.map.tiles.map(([
     return { x, y, layers: readTile(new Uint8Array(await new Response(body).arrayBuffer())) };
   }))) : null;
 document.title = data.title;
-// the day the site last changed (build.py); data published before build.py wrote it has none
-const [upY, upM, upD] = (data.updated || '').split('-').map(Number);
-const UPDATED = data.updated ? `${upY}年${upM}月${upD}日` : '';
-$('boot-date').textContent = UPDATED && `最終更新　${UPDATED}`;
+// the day the site last changed (build.py)
+const [upY, upM, upD] = data.updated.split('-').map(Number);
+const UPDATED = `${upY}年${upM}月${upD}日`;
+$('boot-date').textContent = `最終更新　${UPDATED}`;
 // m above a floor: a floor seen from above is cut there, like the plugin's plan renders. A floor's own model comes cut
 // and closed (build.py); the rest (the skin, the white models) is clipped just above that, so the two never meet
 const PLAN_CUT = data.cut;
@@ -202,12 +202,14 @@ gtao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.2, thickness: 1.5, sc
 // and normals would let it see through to what is behind, as dark streaks
 gtao.normalMaterial.side = THREE.DoubleSide;
 gtao.normalMaterial.clippingPlanes = [];  // set to the models' planes below: what is cut away occludes nothing
-gtao.blendIntensity = 0.85;
+// it only works the occlusion out; the output pass lays it over the picture. Laid on by itself it would take a second
+// multisampled buffer and two more passes over the whole screen
+gtao.output = GTAOPass.OUTPUT.Off;
+gtao.needsSwap = false;
 composer.addPass(gtao);
+const AO = 0.85;  // how much of it
 const outputPass = new OutputPass();
-// it draws onto the screen: no swap after it, so with no pass between (a phone: no GTAO) the scene keeps to one of the
-// two buffers and the other is never made
-outputPass.needsSwap = false;
+outputPass.needsSwap = false;  // it draws onto the screen. So no pass swaps, and of the composer's two buffers only readBuffer is ever made
 // over what is already on the screen (the map): the picture comes premultiplied (its background cleared to nothing)
 Object.assign(outputPass.material, { transparent: true, premultipliedAlpha: true });
 // white balance in scene-linear light, before the tone mapping, as Blender's view settings do: in the output pass
@@ -216,10 +218,11 @@ const wb = { uniforms: { gain: { value: new V3(1, 1, 1) } } };
 {
   const read = 'gl_FragColor = texture2D( tDiffuse, vUv );';
   const m = outputPass.material;
-  if (!m.fragmentShader.includes(read)) console.warn('three.js OutputShader changed: no white balance');
-  m.fragmentShader = m.fragmentShader.replace('uniform sampler2D tDiffuse;', 'uniform sampler2D tDiffuse; uniform vec3 gain;')
-    .replace(read, `${read} gl_FragColor.rgb *= gain;`);
-  outputPass.uniforms.gain = wb.uniforms.gain;
+  if (!m.fragmentShader.includes(read)) console.warn('three.js OutputShader changed: no white balance, no ambient occlusion');
+  m.fragmentShader = m.fragmentShader.replace('uniform sampler2D tDiffuse;', 'uniform sampler2D tDiffuse, tShade; uniform vec3 gain; uniform float shade;')
+    .replace(read, `${read} gl_FragColor.rgb *= gain;
+      if (shade > 0.0) gl_FragColor.rgb *= mix(vec3(1.0), texture2D(tShade, vUv).rgb, shade);`);
+  Object.assign(outputPass.uniforms, { gain: wb.uniforms.gain, tShade: { value: gtao.gtaoMap }, shade: { value: 0 } });
 }
 composer.addPass(outputPass);
 function kelvin(t) {  // a black body's colour, linear RGB (Tanner Helland's fit)
@@ -269,8 +272,12 @@ function throughWell(mat, f, wells) {
   }
   return wells.get(mat);
 }
+const skins = new Set();  // show(): where the skin and a floor's own model have a face in one plane, the floor's is seen
 function clipMaterial(m) {
   for (const x of Array.isArray(m) ? m : [m]) {
+    skins.add(x);
+    x.polygonOffsetFactor = 0.5;
+    x.polygonOffsetUnits = 4 + [...skins].indexOf(x) / 2;  // and where two of the skin's own lie in one plane, always the same
     x.clippingPlanes = CLIP;
     x.clipShadows = true;
     lowered(x, null);
@@ -339,19 +346,17 @@ function nearPlan(f) {
     const w = f.cutaway.walls, m = 2 * SKIN;
     const x0 = Math.min(...w.map((b) => b[1])) - m, z0 = Math.min(...w.map((b) => b[2])) - m;
     const nx = Math.ceil((Math.max(...w.map((b) => b[3])) + m - x0) / PLAN_PX), nz = Math.ceil((Math.max(...w.map((b) => b[4])) + m - z0) / PLAN_PX);
-    const px = new Uint8Array(nx * nz), d = new Float32Array(w.length);
-    for (let j = 0; j < nz; j++) {
-      for (let i = 0; i < nx; i++) {
-        const x = x0 + (i + 0.5) * PLAN_PX, z = z0 + (j + 0.5) * PLAN_PX;
-        let least = Infinity;
-        w.forEach(([, a, b, c, e], n) => {
-          d[n] = Math.max(a - x, 0, x - c, b - z, z - e);
-          least = Math.min(least, d[n]);
-        });
-        if (least <= SKIN) w.forEach(([sides], n) => { if (d[n] <= least + PLAN_PX) px[j * nx + i] |= sides; });
-        if (least > LEDGE) px[j * nx + i] |= 16;
+    const px = new Uint8Array(nx * nz), least = new Float32Array(nx * nz).fill(Infinity), reach = SKIN + 2 * PLAN_PX;
+    const each = (fn) => {  // fn(sides, cell, m to the wall), for the cells close to each
+      for (const [sides, a, b, c, e] of w) {
+        for (let j = Math.max(0, Math.floor((b - reach - z0) / PLAN_PX)), z; (z = z0 + (j + 0.5) * PLAN_PX) < e + reach && j < nz; j++) {
+          for (let i = Math.max(0, Math.floor((a - reach - x0) / PLAN_PX)), x; (x = x0 + (i + 0.5) * PLAN_PX) < c + reach && i < nx; i++) fn(sides, j * nx + i, Math.fround(Math.max(a - x, 0, x - c, b - z, z - e)));
+        }
       }
-    }
+    };
+    each((_, n, d) => { least[n] = Math.min(least[n], d); });
+    each((sides, n, d) => { if (least[n] <= SKIN && d <= least[n] + PLAN_PX) px[n] |= sides; });
+    least.forEach((d, n) => { if (d > LEDGE) px[n] |= 16; });
     const map = new THREE.DataTexture(px, nx, nz, THREE.RedFormat);
     map.unpackAlignment = 1;
     map.needsUpdate = true;
@@ -386,9 +391,20 @@ function lowerNear(dt) {  // the sides the camera stands on go down, the others 
 // fetches one at a time: furnished floors held or decoded side by side take more memory than a phone's browser lets
 // a page have, and it reloads the page
 const ONE_FLOOR = touch;
-const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
-draco.preload();  // on its way with the first model, not after it
-const loader = new GLTFLoader().setDRACOLoader(draco);
+const unpacker = () => new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
+const loader = new GLTFLoader().setDRACOLoader(unpacker().preload());  // on its way with the first model, not after it
+let unpacking = 0;
+async function unpack(file) {  // its workers keep the most a model ever took of them, 150 to 300 MB: they go once nothing is left to unpack
+  const bytes = await (await file.whole).arrayBuffer();
+  unpacking++;
+  if (!loader.dracoLoader) loader.setDRACOLoader(unpacker());
+  try { return (await loader.parseAsync(bytes, '')).scene; } finally {
+    if (!--unpacking) {
+      loader.dracoLoader.dispose();
+      loader.setDRACOLoader(null);
+    }
+  }
+}
 // a part of the group "landmark" (a far-off tower to tell the way by) is seen in the exterior only, out beyond the
 // map: fetched after the first frame, left out of the building's box, casting no shadow
 const LANDMARK = 'landmark';
@@ -400,7 +416,7 @@ const fetchModel = async (m, onBytes) => {
   const file = m === models.find((x) => x.base) ? early.model : take(`${m.file}?v=${m.v}`);
   file.on = onBytes;
   onBytes(file.got);
-  return (await loader.parseAsync(await (await file.whole).arrayBuffer(), '')).scene;
+  return unpack(file);
 };
 
 // section caps of what is clipped in the browser (the exterior part's solids marked cap: the white models' walls and
@@ -596,7 +612,7 @@ async function prepare(root) {
   while (list.length) {
     few.children = list.splice(0, 10);  // only listed, not moved: they stay the model's
     const into = renderer.getRenderTarget();
-    renderer.setRenderTarget(composer.renderTarget1);  // where the scene is drawn: a shader is built for its target
+    renderer.setRenderTarget(composer.readBuffer);  // where the scene is drawn: a shader is built for its target
     built.push(renderer.compileAsync(few, camera, scene));
     renderer.setRenderTarget(into);
     await nextFrame();
@@ -610,6 +626,7 @@ async function prepare(root) {
     renderer.initTexture(t);
   }
   await Promise.all(built);
+  return pictures;
 }
 
 {
@@ -720,6 +737,7 @@ async function loadMap() {
   const buildings = [], water = [], roads = [], edges = [], streams = [], rails = [], platforms = [], names = [];
   const far = (pts, [, r]) => pts.every((p) => Math.hypot(p.x - cE, p.y - cN) > r + 30);
   for (const { value: t } of got.filter((g) => g.status === 'fulfilled')) {
+    await nextFrame();  // one is turning the building already: a tile, a layer at a time
     for (const l of t.layers) {
       const at = ([px, py]) => new THREE.Vector2(
         (lonOf(t.x + px / l.extent) - lon) * m_lon, (latOf(t.y + py / l.extent) - lat) * m_lat);
@@ -765,16 +783,17 @@ async function loadMap() {
     const o = new Kind(geo.applyMatrix4(toScene), mat);
     o.renderOrder = order;
     mapScene.add(o);
+    return nextFrame();
   };
   const lines = (list) => new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(
     list.flatMap(({ pts }) => pts.slice(1).flatMap((p, i) => [pts[i].x, pts[i].y, 0, p.x, p.y, 0])), 3));
-  add(new THREE.CircleGeometry(MAP.wide[1], 96).translate(cE, cN, 0), mapMaterial(INK_HEX, 0.06, MAP.wide), 0);  // the land
-  if (water.length) add(new THREE.ShapeGeometry(water, 1), mapMaterial('#5b8fc4', 0.55, MAP.wide, 3), 1);
-  if (streams.length) add(lines(streams), mapMaterial('#5b8fc4', 0.75, MAP.wide), 1, THREE.LineSegments);
-  if (roads.length) add(ribbons(roads.filter((r) => r.w)), mapMaterial('#ffffff', 0.95, MAP.wide, 2), 2);
-  if (rails.length) add(ribbons(rails), mapMaterial(INK_HEX, 0.4, MAP.wide, 5), 3);
-  if (buildings.length) add(new THREE.ShapeGeometry(buildings, 1), mapMaterial(INK_HEX, 0.26, MAP.near, 1), 4);
-  if (edges.length) add(lines(edges), mapMaterial(INK_HEX, 0.22, MAP.near), 5, THREE.LineSegments);
+  await add(new THREE.CircleGeometry(MAP.wide[1], 96).translate(cE, cN, 0), mapMaterial(INK_HEX, 0.06, MAP.wide), 0);  // the land
+  if (water.length) await add(new THREE.ShapeGeometry(water, 1), mapMaterial('#5b8fc4', 0.55, MAP.wide, 3), 1);
+  if (streams.length) await add(lines(streams), mapMaterial('#5b8fc4', 0.75, MAP.wide), 1, THREE.LineSegments);
+  if (roads.length) await add(ribbons(roads.filter((r) => r.w)), mapMaterial('#ffffff', 0.95, MAP.wide, 2), 2);
+  if (rails.length) await add(ribbons(rails), mapMaterial(INK_HEX, 0.4, MAP.wide, 5), 3);
+  if (buildings.length) await add(new THREE.ShapeGeometry(buildings, 1), mapMaterial(INK_HEX, 0.26, MAP.near, 1), 4);
+  if (edges.length) await add(lines(edges), mapMaterial(INK_HEX, 0.22, MAP.near), 5, THREE.LineSegments);
   placeNames(names, platforms, new THREE.Vector2(cE, cN), toScene);
   mapReady = true;
   Object.assign($('credit-link'), { textContent: MAP.credit, href: MAP.link });
@@ -940,7 +959,7 @@ for (const f of floors.values()) {
     return k;
   };
   const cams = planCams(f);
-  const names = f.rooms ? f.rooms.map((r) => ({ text: r.name, at: r.mid ?? r.at, v: cams.find((v) => v.id === r.view) }))
+  const names = f.rooms ? f.rooms.map((r) => ({ text: r.name, at: r.mid, v: cams.find((v) => v.id === r.view) }))
     : data.labels.filter((l) => l.floor === f.name).map((l) => ({ text: l.text, at: l.pos }));
   names.sort((x, y) => !x.v - !y.v);  // where two names meet, the room one can go into keeps its
   if (touch && names.some((n) => n.v)) {
@@ -1001,31 +1020,37 @@ function drawingMaterial(tex, off = [0, 0], scl = [1, 1]) {
     transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
   });
 }
+async function bitmapOf(url, more) {  // decoded beside the page: a picture element is only decoded when it is first drawn, and the page stands still for it
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url.split('?')[0]}（${r.status}）`);
+  return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', ...more });
+}
+const sheetPictures = new Map();  // texture -> what fetches its picture: it is on the graphics card only, once it is there
+async function sheetTex(url, more) {  // a plan, a drawing
+  const t = Object.assign(new THREE.Texture(), { flipY: false, anisotropy: renderer.capabilities.getMaxAnisotropy(), onUpdate: () => t.image.close() }, more);
+  const get = async () => {
+    const image = await bitmapOf(url, { imageOrientation: 'flipY', premultiplyAlpha: 'none' });
+    if (!sheetPictures.has(t)) { image.close(); return; }  // let go meanwhile
+    t.image = image;
+    t.needsUpdate = true;
+    renderer.initTexture(t);
+  };
+  sheetPictures.set(t, get);
+  t.addEventListener('dispose', () => sheetPictures.delete(t));
+  await get();
+  return t;
+}
 const drawTex = new Map();  // `${floor}_${size}` -> Promise<Texture>
 function drawingTex(f, n) {
   const key = `${f.name}_${n}`;
-  if (!drawTex.has(key)) {
-    drawTex.set(key, new THREE.TextureLoader().loadAsync(`${f.drawing.base}_${n}.webp?v=${f.drawing.v}`).then((t) => {
-      t.format = THREE.RedFormat;  // one channel: a quarter of the memory
-      t.colorSpace = THREE.NoColorSpace;
-      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      t.needsUpdate = true;
-      return t;
-    }));
-  }
+  if (!drawTex.has(key)) drawTex.set(key, sheetTex(`${f.drawing.base}_${n}.webp?v=${f.drawing.v}`, { format: THREE.RedFormat }));  // one channel: a quarter of the memory
   return drawTex.get(key);
 }
 // the floor's drawing over the model: drawn after the picture (not tone mapped, so the paper stays paper)
 const overlayScene = new THREE.Scene();
 const planTex = new Map();  // floor -> Promise<Texture>: its plan render, for its sheet in the stack and lying flat
 function planTexture(f) {
-  if (!planTex.has(f.name)) {
-    planTex.set(f.name, new THREE.TextureLoader().loadAsync(f.plan.img).then((t) => {
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      return t;
-    }));
-  }
+  if (!planTex.has(f.name)) planTex.set(f.name, sheetTex(f.plan.img, { colorSpace: THREE.SRGBColorSpace }));
   return planTex.get(f.name);
 }
 // A floor lies flat as its plan render until its model is there, and while one floor gives way to another: rise.k is
@@ -1113,8 +1138,9 @@ function setOverlay(f) {  // the floor whose drawing the overlay shows; fetched 
 function loadOverlay() {
   const f = floors.get(overlay.userData.floor);
   if (!f || !f.drawing || state.blend <= 0 || overlay.material.uniforms.map.value) return;
-  drawingTex(f, BIG).then((tex) => {
-    if (overlay.userData.floor !== f.name) return;
+  const mine = drawingTex(f, BIG);
+  mine.then((tex) => {
+    if (overlay.userData.floor !== f.name || drawTex.get(`${f.name}_${BIG}`) !== mine) return;  // let go meanwhile, and asked for again
     overlay.material.uniforms.map.value = tex;
     overlay.visible = overlayOn();
     const u = overlay.material.uniforms.fade;  // it comes in, not on
@@ -1188,13 +1214,6 @@ const raycaster = new THREE.Raycaster();
     const iw = p.size[0] / p.ppmm / 1000, id = p.size[1] / p.ppmm / 1000;
     const ix = p.origin[0] / 1000 + iw / 2 - cx, iz = p.origin[1] / 1000 + id / 2 - cz;
     const img = new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, depthTest: false, depthWrite: false, opacity: 0 });
-    planTexture(f).then((t) => {
-      img.map = t;
-      img.needsUpdate = true;
-      img.userData.ready = true;
-      setSheetFade(sheets.get(f.name), sheets.get(f.name).fade);
-      state.dirty = true;
-    }).catch((e) => console.warn('plan', e));
     const plan = new THREE.Mesh(new THREE.PlaneGeometry(iw, id).rotateX(-Math.PI / 2), img);
     plan.position.set(ix, 0.002, iz);
     const catcher = new THREE.Mesh(catcherGeo, new THREE.ShadowMaterial({ color: 0x1b1f3a, opacity: 0.12, toneMapped: false,
@@ -1257,6 +1276,15 @@ function setSheetFade(s, a) {
   s.g.visible = a > 0.001;
   s.tag.element.style.opacity = a;
 }
+function stackPlans() {  // the plans on the sheets, once
+  return Promise.all([...sheets.values()].map((s) => (s.asked ??= planTexture(s.f).then((t) => {
+    s.img.map = t;
+    s.img.needsUpdate = true;
+    s.img.userData.ready = true;
+    setSheetFade(s, s.fade);
+    state.dirty = true;
+  }).catch((e) => console.warn('plan', e)))));
+}
 function stackDrawings() {  // the small drawings of every sheet, once
   for (const s of sheets.values()) {
     if (!s.draw || s.draw.material.uniforms.map.value || s.draw.userData.asked) continue;
@@ -1303,9 +1331,11 @@ function stackPose() {
 // how much of the drawing lies over the model whenever a floor is opened, and over the sheets when 間取り opens from
 // the outside; within a floor, and back from a floor to 間取り, it stays as the visitor set it
 const BLEND = 0.6;  // a floor opens with its drawing over the model: whoever comes sees at once that there are both
-const state = { mode: EXTERIOR, view: null, frame: null, fov: FOV, dirty: true, labels: true, ready: false, busy: false,
+const ask = onDemand(controls, onFrame);
+const state = { mode: EXTERIOR, view: null, frame: null, fov: FOV, labels: true, ready: false, busy: false,
   hover: null, blend: 0, blendLast: BLEND,
-  free: null };  // the free part of the screen on the way down into a room, whose picture has all of it
+  free: null,  // the free part of the screen on the way down into a room, whose picture has all of it
+  set dirty(v) { if (v) ask(); } };  // the picture is no longer what it should be: a new one comes (onFrame)
 const between = (a, b, e) => ({ l: lerp(a.l, b.l, e), r: lerp(a.r, b.r, e), t: lerp(a.t, b.t, e), b: lerp(a.b, b.b, e) });
 
 function viewsFor(mode) {
@@ -1458,6 +1488,7 @@ function show() {
     near.elev.value = f.elev;
     near.low.value = f.cutaway.low;
   }
+  for (const x of skins) x.polygonOffset = !!f;
   setRise(rise.k);
   stencils.forEach((s) => { s.visible = cut && s.userData.group === m; });
   capSheet.visible = cut;
@@ -1486,6 +1517,7 @@ function show() {
   grid.visible = cut;
   if (f) grid.position.y = f.elev - 0.32;
   gtao.enabled = !touch && m === EXTERIOR;
+  outputPass.uniforms.shade.value = gtao.enabled ? AO : 0;
   overlay.visible = overlayOn();
   state.dirty = true;
 }
@@ -1506,10 +1538,8 @@ const HINT_STACK = touch ? '階をタップして開く　1本指で回転' : '�
 const HINT_PANO = touch ? '指でなぞって見回す　2本指で拡大・縮小' : 'ドラッグで見回す　ホイールで拡大・縮小';
 const HINT_WALK = touch ? '床の○か矢印をタップして移動　指でなぞって見回す' : `床の○か矢印をクリックして移動　${HINT_PANO}`;
 
-async function panoTex(url, small) {  // decoded beside the page, not at its first drawing: one may be walking while it comes
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`${url.split('?')[0]}（${r.status}）`);
-  const t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' }));
+async function panoTex(url, small) {
+  const t = new THREE.Texture(await bitmapOf(url));
   t.flipY = false;  // a bitmap comes top down
   t.colorSpace = THREE.SRGBColorSpace;
   if (touch && !small) Object.assign(t, { generateMipmaps: false, minFilter: THREE.LinearFilter });  // a phone shows it larger than it is
@@ -1909,13 +1939,28 @@ easeWheel(canvas, () => pano.view || controls.enabled, (px, e) => {
 });
 // the graphics card's memory was taken away (a phone's page in the background) and is given back
 canvas.addEventListener('webglcontextrestored', () => {
-  const room = roomTex;
+  if (models.some((m) => m.root?.visible === false)) { location.reload(); return; }  // one is being made ready (prepare): three.js may never end what it was compiling
+  const held = endWay(), room = roomTex;
+  finishSwap();
   scene.environment = skyLight();
   roomTex &&= roomLight();
   scene.traverse((o) => { if (room && o.material?.envMap === room) o.material.envMap = roomTex; });
   renderer.shadowMap.needsUpdate = true;
+  shadowFor = null;
   way.walk?.rest();
-  if (pano.view) goTo(pano.view, 'cut');  // its pictures were on the card only (panoTex)
+  // what was on the card only is fetched again: the sheets, the floors' own models, a panorama
+  for (const [t, get] of sheetPictures) {
+    t.image = null;
+    get().then(() => { state.dirty = true; }).catch((e) => console.warn('sheet', e));
+  }
+  for (const m of models) if (m.root && !m.job && !m.base && !m.modes.includes(LANDMARK)) dropModel(m);
+  if (floors.has(state.mode)) {
+    settleRise();
+    show();
+    needModel(state.mode);
+  }
+  if (pano.view) goTo(pano.view, 'cut');
+  if (held) release();
   state.dirty = true;
 });
 // iOS Safari zooms the whole page on a pinch over the controls; the view's own pinch comes by pointers and stays
@@ -2368,6 +2413,7 @@ let rising = 0;
 function standUp() {  // out of its plan, once its model is ready
   const f = floors.get(state.mode);
   if (!stands(f) || !ready(f.name) || swap.to || state.busy || pano.view || rise.k === 1 || rise.job) return;
+  stackLight.shadow.map?.dispose();  // 32 MB, made again when the stack is next drawn
   // drawn once as it will stand, with its shadows, and at once again as it lies: the first drawing is the heavy one,
   // and it falls before anything moves
   const k0 = rise.k, job = ++rising, name = f.name;
@@ -2488,6 +2534,7 @@ function toStack() {
   applyProjection();
   camera.updateMatrixWorld();
   if (from === EXTERIOR) setBlend(BLEND);
+  stackPlans();
   stackDrawings();
   resetSheets(0);
   state.busy = !reduceMotion;
@@ -2542,7 +2589,6 @@ function enterFloor(storey) {
   openPart(null);
   state.busy = true;
   needModel(name);
-  setOverlay(null);
   setHover(null);
   canvas.style.cursor = '';
   // the floor's view, and where its plan lies in it: the sheet goes there, seen from here
@@ -2694,16 +2740,13 @@ function startModel(m) {
     .then(async (root) => {
       if (ONE_FLOOR && m !== wanted) { free(root); return; }  // another floor was picked while it came
       await addModel(m, root);
-      await prepare(root);
+      for (const t of await prepare(root)) t.source.data?.close?.();  // the graphics card has them: 90 MB a floor (webglcontextrestored)
       if (ONE_FLOOR && m !== wanted) { dropModel(m); return; }
       m.ready = true;
       root.visible = true;
       show();
       standUp();
-      if (m.shape) await shapesOf(m);
-      const f = walkable();
-      if (f) walker(f);  // its shaders, before the first step
-      if (pano.view) lookRound();
+      shapesOf(m);
     })
     .catch((e) => {
       m.failed = true;
@@ -2720,8 +2763,9 @@ function startModel(m) {
 // the shapes of a floor's rooms, for walk.js: camera -> {solid, mirror, outside, panes: geometries}, one for the cameras of a
 // room. Without them a panorama opens as a picture does
 async function shapesOf(m) {
-  try {
-    const root = (await loader.parseAsync(await (await take(`${m.shape.file}?v=${m.shape.v}`).whole).arrayBuffer(), '')).scene, rooms = new Map();
+  const mine = m.root;
+  if (m.shape) try {
+    const root = await unpack(take(`${m.shape.file}?v=${m.shape.v}`)), rooms = new Map();
     root.traverse((o) => {
       if (!o.isMesh) return;
       const { views, kind } = o.userData.views ? o.userData : o.parent.userData;
@@ -2729,8 +2773,11 @@ async function shapesOf(m) {
       room[kind].push(o.geometry);
       for (const v of views) rooms.set(v, room);
     });
-    if (m.root) m.rooms = rooms;
+    if (m.root === mine) m.rooms = rooms;
   } catch (e) { console.warn('shapes', e); }
+  if (m.root !== mine || !m.modes.includes(state.mode)) return;  // one is on another floor by now
+  if (walkable()) walker(walkable());  // its shaders, before the first step
+  if (pano.view) lookRound();
 }
 function dropOthers() {
   if (!ONE_FLOOR || (swap.to && state.mode !== swap.to)) return;  // the one before is still lying down
@@ -2797,7 +2844,6 @@ function openPart(name) {
   setParts();
 }
 // the screen one is on: its keys, and nothing left open from the one before
-const SCREENS = ['view', 'pano', 'photo', 'render', 'plan', 'pair'];
 const planOpen = () => $('app').classList.contains('plan-open');
 const screenNow = () => (isUp($('pair')) ? 'pair' : isUp($('render-view')) ? 'render' : planOpen() ? 'plan' : photo.on ? 'photo' : pano.view ? 'pano' : 'view');
 function showKeys() {
@@ -3149,7 +3195,7 @@ async function savedLayouts(storey, key) {
     if (p.note) html('span', { textContent: p.note }, t);
     html('small', { textContent: `${store.day(p.t)} に保存・開いて編集できます` }, t);
     store.drawing(p.floor, p.changes).then((s) => pic.append(s)).catch(() => {});  // of a floor no longer shown: without its plan
-    b.addEventListener('click', () => leave(store.link(storey, p)));
+    b.addEventListener('click', () => leave(store.link(p)));
     appear(b.parentNode);
   }
 }
@@ -3358,7 +3404,6 @@ function renderUi() {
 {  // what stays the same: the building's size, the day of the site, what 間取り is for
   const all = data.floors.map(floorStats), sum = (k) => all.reduce((s, x) => s + x[k], 0);
   $('i-size').textContent = $('totals').firstElementChild.textContent = `階 ${ALL.length}　部屋 ${sum('rooms')}　CG画像 ${sum('shots')}`;
-  $('i-date').hidden = !UPDATED;
   $('i-date').lastElementChild.textContent = UPDATED;
   $('guide').textContent = data.floors.some((x) => x.cutaway) ? '階を選ぶと、天井を外した\n3D が開きます' : `階を選ぶと、床から ${PLAN_CUT} m で\n切った 3D が開きます`;
 }
@@ -3465,9 +3510,19 @@ if (new URLSearchParams(location.search).has('debug')) {  // for checking agains
 // the model is in: it comes up out of the paper (a fade, nothing else to draw) and the controls come with it
 $('app').classList.remove('booting');
 if (mapTiles && north) loadMap().catch((e) => console.warn('map', e));
-for (const m of models.filter((m) => m.modes.includes(LANDMARK))) {
-  fetchModel(m, () => {}).then((root) => addModel(m, root)).then(show).catch((e) => console.warn('landmark', e));
-}
+Promise.all(models.filter((m) => m.modes.includes(LANDMARK)).map((m) =>
+  fetchModel(m, () => {}).then(async (root) => {
+    await addModel(m, root);
+    root.visible = false;
+    await prepare(root);
+    root.visible = true;
+    show();
+  }).catch((e) => console.warn('landmark', e)))).then(async () => {
+  // and while nobody has asked for more yet, what 間取り and a floor would stop the page for when they are first drawn
+  await stackPlans();
+  await renderer.compileAsync(stackScene, camera);
+  if (data.floors.some((f) => f.cutaway)) roomTex ??= roomLight();
+});
 
 // names that would overlap: the later one fades out, a place name also where it would lie on the building, under the
 // page's controls or across the screen's edge. No name ever moves from its place, and none blinks: one that shows goes
@@ -3478,6 +3533,7 @@ const DECLUTTER_EVERY = 200;
 const REST = 700;
 let settle = 0;
 let decluttered = 0;
+let before = 0;  // when the picture before this one was made
 const corner = new V3();
 const CONTROLS = ['#dock', '#hint', '#part-floors'];  // the list floats over the dock on a wide screen
 const boxAt = (x, y, w, h) => ({ left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2 });
@@ -3540,40 +3596,37 @@ function turnNames() {  // a river's or a bridge's name along it on the screen, 
   }
 }
 
-let before = 0;
-renderer.setAnimationLoop((now) => {
+function onFrame(now) {
   const moving = anims.size > 0;
   if (moving) tick(now);
-  near.moving = lowerNear(Math.min(0.05, (now - before) / 1000));
-  if (near.moving) state.dirty = true;
+  near.moving = lowerNear(now - before < 100 ? Math.min(0.05, (now - before) / 1000) : 1 / 60);  // the first after a rest
   before = now;
   // in a panorama the controls rest: their update() would turn the camera back to their target; so they do while
   // the camera turns between two views
   if (state.mode === EXTERIOR && !photo.on) keepOut();
-  const moved = !pano.view && !photo.on && !camAnim && controls.update();
-  if (moved || moving || state.dirty) {
-    applyProjection();
-    if (state.mode === STACK && moving) renderer.shadowMap.needsUpdate = true;
-    draw();
-    if (pano.view) pointOut();
-    if (state.mode === EXTERIOR) hideBehind();
-    labelRenderer.render(state.mode === STACK ? stackScene : labelScene, camera);
-    turnNames();
-    clearTimeout(settle);
-    if (state.mode !== STACK) {
-      settle = setTimeout(declutter, 120);
-      if (now - decluttered > DECLUTTER_EVERY) {
-        decluttered = now;
-        declutter();
-      }
+  if (!pano.view && !photo.on && !camAnim) controls.update();
+  applyProjection();
+  if (state.mode === STACK && moving) renderer.shadowMap.needsUpdate = true;
+  draw();
+  if (pano.view) pointOut();
+  if (state.mode === EXTERIOR) hideBehind();
+  labelRenderer.render(state.mode === STACK ? stackScene : labelScene, camera);
+  turnNames();
+  clearTimeout(settle);
+  if (state.mode !== STACK) {
+    settle = setTimeout(declutter, 120);
+    if (now - decluttered > DECLUTTER_EVERY) {
+      decluttered = now;
+      declutter();
     }
-    if (north) {
-      camera.getWorldDirection(look).setY(0);
-      const a = Math.atan2(look.x, -look.z) - Math.atan2(north.x, -north.z);
-      $('needle').style.transform = `rotate(${-a}rad)`;
-    }
-    $('home').classList.toggle('away', state.moved);  // there is a view to go back to
-    updateMinimapCamera();
-    state.dirty = false;
   }
-});
+  if (north) {
+    camera.getWorldDirection(look).setY(0);
+    const a = Math.atan2(look.x, -look.z) - Math.atan2(north.x, -north.z);
+    $('needle').style.transform = `rotate(${-a}rad)`;
+  }
+  $('home').classList.toggle('away', state.moved);  // there is a view to go back to
+  updateMinimapCamera();
+  if (anims.size || near.moving) ask();
+}
+ask();

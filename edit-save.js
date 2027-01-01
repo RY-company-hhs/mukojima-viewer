@@ -1,5 +1,5 @@
 // The layouts one can open: the building's own (edit/index.json) and those visitors saved (C案, D案 ...).
-import { plan, kitThings, corners, quad, bounds, flat } from 'edit-plan';
+import { plan, kitThings, corners, quad, flat } from 'edit-plan';
 
 // Where 保存 goes, for every project: the web app (scripts/site/drive/Code.gs) published by the company's Google account. Whoever published
 // it owns the Drive the layouts lie in; no password is needed here or kept. account is a note for people: build.py leaves it out of the site.
@@ -61,7 +61,7 @@ export async function remove(p) {
   if (p.here) return write(HERE, read(HERE, []).filter((x) => x.id !== p.id));
   await ask({ do: 'remove', storey: p.storey, id: p.id, key: keyOf(p.id) }); keyIs(p.id, null); seen(p.storey, read(LAST + p.storey, [], sessionStorage).filter((x) => x.id !== p.id));
 }
-export const link = (storey, p) => `edit.html?floor=${encodeURIComponent(storey)}&plan=${encodeURIComponent(p.id)}`;
+export const link = (p) => `edit.html?floor=${encodeURIComponent(p.floor)}&plan=${encodeURIComponent(p.id)}`;
 export const day = (t) => { const d = new Date(t * 1000); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
 // a layout as a small plan: drawn from its numbers, no picture has to be sent or kept

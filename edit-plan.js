@@ -54,7 +54,7 @@ export function plan(D, kit = []) {
   const W = D.walls.map((w) => { const i = Math.abs(w.a[1] - w.b[1]) < 1 ? 0 : 1; return w.a[i] <= w.b[i] ? { ...w } : { ...w, a: w.b, b: w.a }; });
   const W0 = byId(W), from = (d) => { const w = W0.get(d.wall), i = Math.abs(w.a[1] - w.b[1]) < 1 ? 0 : 1; return d.span.map((v) => v - w.a[i]); };
   const doors0 = D.doors.map((d) => ({ ...d, s: from(d) })), D0 = byId(doors0), T0 = byId([...D.things, ...kit]), Z0 = byId(D.zones);
-  const steps0 = D.solids.filter((x) => x.step), high = D.solids.filter((x) => !x.step);  // step: a raised floor one walks on (edit_floor.py)
+  const steps0 = D.solids.filter((x) => x.step);  // step: a raised floor one walks on (edit_floor.py)
   const BOX = bounds(W.flatMap((w) => quad(w)));
   const levelOf = (steps) => (x, y) => steps.reduce((h, z) => (z.h > h && inPoly(z.p, x, y) ? z.h : h), 0);
   const level0 = levelOf(steps0), zoneAt = (x, y) => D.zones.find((z) => inPoly(z.p, x, y));
@@ -253,12 +253,14 @@ export function plan(D, kit = []) {
   const doorQuad = (M, d, deep, more = 0) => { const w = M.wall.get(d.wall); return quad({ ...w, t: w.t + 2 * deep }, 0, d.s[0] - more, d.s[1] + more); };
   function clashes(M) {
     const out = [], th = M.things.filter((t) => !flat(t) && !t.out), Q = new Map(th.map((t) => [t.id, corners(t)])), solid = M.high.filter((x) => x.p.length === 4);
+    const boxed = (o, q) => [o, q, bounds(q)], W_ = M.walls.map((w) => boxed(w, quad(w))), D_ = M.doors.filter(isDoor).map((d) => boxed(d, doorQuad(M, d, CLEAR)));  // once for all: this runs at every move of the hand
     for (const t of th) {
       const q = Q.get(t.id), say = (text, w) => out.push({ id: t.id, text: `${name(t)}：${text}`, key: `${t.id}|${w}` });
       if (t.mount) { if (!wallBehind(M, t)) say('取り付ける壁がありません', 'hang'); continue; }
-      for (const w of M.walls) if (overlap(q, quad(w)) > 25) { say('壁に当たっています', `w${w.id}`); break; }
+      const b = bounds(q), meets = ([, r, c], by) => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1] && overlap(q, r) > by;
+      for (const x of W_) if (meets(x, 25)) { const [w] = x; say('壁に当たっています', `w${w.id}`); break; }
       for (const s of solid) if (overlap(q, s.p) > 25) { say('柱型・PSに当たっています', `s${s.id}`); break; }
-      for (const d of M.doors) if (isDoor(d) && !(d.own && t.cat === 'shower-unit') && overlap(q, doorQuad(M, d, CLEAR)) > 80) { say('ドアの前60cmがふさがります', `d${d.id}`); break; }
+      for (const x of D_) if (!(x[0].own && t.cat === 'shower-unit') && meets(x, 80)) { const [d] = x; say('ドアの前60cmがふさがります', `d${d.id}`); break; }
       for (const u of th) if (u.id > t.id && !u.mount && Math.min(t.z[1] + t.up, u.z[1] + u.up) - Math.max(t.z[0] + t.up, u.z[0] + u.up) > 20 && !(seat(t) && table(u)) && !(seat(u) && table(t)) && overlap(q, Q.get(u.id)) > 40) say(`${name(u)}と重なっています`, `t${u.id}`);
     }
     for (const w of M.walls) if (w.changed && !w.lock && !inside(...middle(w))) out.push({ id: w.id, wall: true, text: `${wallName(w)}：建物の外にあります`, key: `${w.id}|out` });
@@ -272,6 +274,7 @@ export function plan(D, kit = []) {
   const GX = BOX[0] - 100, GY = BOX[1] - 100, GW = Math.ceil((BOX[2] - GX + 100) / CELL), GH = Math.ceil((BOX[3] - GY + 100) / CELL);
   const X = (c) => GX + (c % GW + .5) * CELL, Y = (c) => GY + (((c / GW) | 0) + .5) * CELL;
   const cellsOf = (p, f) => { const b = bounds(p); for (let j = Math.max(0, Math.floor((b[1] - GY) / CELL)); j <= Math.min(GH - 1, Math.floor((b[3] - GY) / CELL)); j++) for (let i = Math.max(0, Math.floor((b[0] - GX) / CELL)); i <= Math.min(GW - 1, Math.floor((b[2] - GX) / CELL)); i++) { const c = j * GW + i; if (inPoly(p, X(c), Y(c))) f(c); } };
+  let zoneIn = null;  // the zone of each square: they never change
   const areaOf = (z) => { if (!z.cells) { let a = 0; z.p.forEach((p, i) => { const q = z.p[(i + 1) % z.p.length]; a += p[0] * q[1] - q[0] * p[1]; }); z.cells = Math.abs(a) / 2 / CELL / CELL; } return z.cells; };
   function found(M) {
     const g = new Int16Array(GW * GH);
@@ -289,8 +292,9 @@ export function plan(D, kit = []) {
     const link = new Map(list.map((r) => [r.n, new Set()]));
     for (const d of M.doors) { if (!isDoor(d) && d.kind !== 'ev_door') continue; const w = M.wall.get(d.wall), m = (d.s[0] + d.s[1]) / 2, o = w.t / 2 + 120, a = of(...at(w, m, -o)), b = of(...at(w, m, o)); if (a > 0 && b > 0 && a !== b) { link.get(a).add(b); link.get(b).add(a); } }
     const in_ = list.filter((r) => !r.out && r.cells.length >= 160);
+    zoneIn ??= Array.from(g, (_, c) => zoneAt(X(c), Y(c)));
     for (const r of in_) {
-      const count = new Map(); for (const c of r.cells) { const z = zoneAt(X(c), Y(c)); if (z) count.set(z.id, (count.get(z.id) || 0) + 1); }
+      const count = new Map(); for (const c of r.cells) { const z = zoneIn[c]; if (z) count.set(z.id, (count.get(z.id) || 0) + 1); }
       const most = [...count].sort((a, b) => b[1] - a[1]); r.zones = most.filter(([id, n]) => n > .4 * areaOf(Z0.get(id))).map(([id]) => id); r.main = most[0]?.[0]; r.area = r.cells.length * CELL * CELL / 1e6;
     }
     const hall = in_.find((r) => r.zones.includes(D.entry)), seen = new Set(hall ? [hall.n] : []), todo = [...seen];  // the way in: from the hall, through every door that is there
@@ -377,5 +381,5 @@ export function plan(D, kit = []) {
     if (Math.abs(by) < .5) return;
     for (const d of M.doors) if (d.wall === w.id) setDoor(S, d.id, { wall: w.id, s: [d.s[0] + by, d.s[1] + by] });
   }
-  return { W0, D0, T0, Z0, BOX, EMPTY, model, rooms, clashes, changes, wet, name, wallName, len, zoneAt, inside, level0, wallFaces, wallBehind, joined, held, stretch, snapThing, moveWall, pullEnd, turnWall, startWall, drawWall, slideDoor, openingAt, roomBeside, clearWays, wallWays, doorQuad, setWall, setThing, setSize, setDoor, fit, keepDoors, STEPS };
+  return { W0, D0, T0, BOX, EMPTY, model, rooms, clashes, changes, wet, name, wallName, len, zoneAt, inside, wallBehind, joined, held, stretch, snapThing, moveWall, pullEnd, turnWall, startWall, drawWall, slideDoor, openingAt, roomBeside, clearWays, wallWays, setWall, setThing, setSize, setDoor, fit, keepDoors, STEPS };
 }

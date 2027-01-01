@@ -6,7 +6,19 @@
 <meta name="robots" content="noindex">
 <title>レイアウトを試す</title>
 <link rel="stylesheet" href="./edit.css?v=987e6965e2">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","edit-plan":"./edit-plan.js?v=6481e4b543","edit-kit":"./edit-kit.js?v=55e9e52ebd","edit-save":"./edit-save.js?v=661ca91e35","motion":"./motion.js?v=89e0b31309"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","edit-plan":"./edit-plan.js?v=d844b51eb4","edit-kit":"./edit-kit.js?v=4184845f3f","edit-save":"./edit-save.js?v=58aa63959e","motion":"./motion.js?v=4e47b0bd66"}}</script>
+<!-- what edit.js imports, asked for at once, not one after the other as each is found to be needed -->
+<link rel="modulepreload" href="./edit-plan.js?v=d844b51eb4">
+<link rel="modulepreload" href="./edit-kit.js?v=4184845f3f">
+<link rel="modulepreload" href="./edit-save.js?v=58aa63959e">
+<link rel="modulepreload" href="./motion.js?v=4e47b0bd66">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js">
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -67,6 +79,6 @@
     <button type="button" class="k main" id="save" data-i="save" disabled>保存</button>
   </nav>
 </div>
-<script type="module" src="./edit.js?v=6f306d200a"></script>
+<script type="module" src="./edit.js?v=518d13e63e"></script>
 </body>
 </html>

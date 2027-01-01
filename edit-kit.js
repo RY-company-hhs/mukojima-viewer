@@ -50,7 +50,6 @@ const SHAPES = {
   screen: ({ B, a, b, h }) => { const n = 3, w = 2 * a / n; times(n, (i) => times(6, (k) => { const s = i % 2 ? 1 - k / 6 : k / 6, e = i % 2 ? 1 - (k + 1) / 6 : (k + 1) / 6, y0 = -b + 15 + Math.min(s, e) * (2 * b - 30), y1 = -b + 15 + Math.max(s, e) * (2 * b - 30); B(-a + i * w + k * w / 6, y0, 30, -a + i * w + (k + 1) * w / 6, Math.min(b, y1 + 8), h); })); },
   plant: ({ B, C, a, h }) => { C(0, 0, 0, h * .3, a * .5, a * .66); for (const [x, y, z, r] of [[0, 0, .72, .9], [-.35, .2, .56, .62], [.4, -.15, .6, .6], [.1, .4, .5, .5], [-.1, -.4, .62, .55]]) C(x * a, y * a, h * z - r * a * .55, h * z + r * a * .6, r * a * .55, r * a * .3, 1, 'ball'); C(0, 0, h * .28, h * .6, 14, 12); },
   bin: ({ C, a, b, h }) => { C(0, 0, 0, h, a * .8, a, b / a); C(0, 0, h - 14, h + 6, a * 1.0, a * 1.0, b / a); },
-  mirror: ({ B, a, b, h }) => B(-a, -b, 0, a, b, h),
 };
 export function kitGeometry(item, w, d, h) {  // -> one mesh's worth, standing on 0, its middle at the origin; y up
   const parts = [], a = w / 2, b = d / 2;
@@ -67,4 +66,3 @@ export function kitGeometry(item, w, d, h) {  // -> one mesh's worth, standing o
   (SHAPES[item.shape] || SHAPES.box)({ ...item, B, C, a, b, h });
   const g = mergeGeometries(parts); parts.forEach((p) => p.dispose()); g.deleteAttribute('uv'); return g;
 }
-export const SHAPE_NAMES = Object.keys(SHAPES);

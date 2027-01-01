@@ -25,27 +25,27 @@ const take = (url) => {  // a file read as it comes: got, its bytes so far, told
   });
   return file;
 };
-const early = { data: take("data/site.json?v=a6e5dc61fb"), model: take("models/exterior.glb?v=eee40f4bc2") };
+const early = { data: take("data/site.json?v=52023f9fc2"), model: take("models/exterior.glb?v=eee40f4bc2") };
 for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/${f}`);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- the script waits for a stylesheet: the words take their font when it is there -->
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=8a0e66b48d">
+<link rel="stylesheet" href="style.css?v=c31aa1a6d8">
 <script type="importmap">
 {"imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
   "walk": "./walk.js?v=5c17f4663a",
-  "motion": "./motion.js?v=89e0b31309",
-  "edit-save": "./edit-save.js?v=661ca91e35",
-  "edit-plan": "./edit-plan.js?v=6481e4b543"
+  "motion": "./motion.js?v=4e47b0bd66",
+  "edit-save": "./edit-save.js?v=58aa63959e",
+  "edit-plan": "./edit-plan.js?v=d844b51eb4"
 }}
 </script>
 <!-- the modules app.js imports and what those import, asked for at once, not one after the other as each is found to be needed -->
 <link rel="modulepreload" href="./walk.js?v=5c17f4663a">
-<link rel="modulepreload" href="./motion.js?v=89e0b31309">
+<link rel="modulepreload" href="./motion.js?v=4e47b0bd66">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js">
@@ -73,7 +73,7 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
   <canvas id="fade" class="fade" aria-hidden="true"></canvas>
   <div class="boot" id="boot" role="status">
     <p class="boot-name" id="boot-name"></p>
-    <p class="boot-date" id="boot-date"></p>
+    <p id="boot-date"></p>
     <p id="boot-text">モデルを読み込んでいます</p>
     <span class="bar"><span id="boot-bar"></span></span>
   </div>
@@ -195,6 +195,6 @@ for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm']) take(`https://c
   </div>
 </div>
 
-<script type="module" src="app.js?v=090f848ee3"></script>
+<script type="module" src="app.js?v=ab04f9cfc5"></script>
 </body>
 </html>
